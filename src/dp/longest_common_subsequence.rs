@@ -1,23 +1,31 @@
 //! Longest common subsequence.
-
-/// Builds the table where `table[i][j]` is the LCS length of `a[..i]` and `b[..j]`.
-fn lcs_table<T: PartialEq>(a: &[T], b: &[T]) -> Vec<Vec<usize>> {
-    let mut table = vec![vec![0usize; b.len() + 1]; a.len() + 1];
-    for i in 1..=a.len() {
-        for j in 1..=b.len() {
-            table[i][j] = if a[i - 1] == b[j - 1] {
-                table[i - 1][j - 1] + 1
-            } else {
-                table[i - 1][j].max(table[i][j - 1])
-            };
-        }
-    }
-    table
-}
+//!
+//! A subsequence keeps the order of elements but may skip positions. The
+//! longest common subsequence (LCS) of two sequences is the longest one that is
+//! a subsequence of both.
+//!
+//! Let `table[i][j]` be the LCS length of the prefixes `a[..i]` and `b[..j]`.
+//! If `a[i-1] == b[j-1]`, that character extends the LCS of the shorter
+//! prefixes; otherwise the answer is the larger of dropping one character from
+//! either side. [`longest_common_subsequence`] walks the full table back from
+//! the corner to recover one optimal sequence. [`lcs_length`] only needs the
+//! previous row of the table, so it runs in memory proportional to the shorter
+//! input.
+//!
+//! - Time: O(n * m)
+//! - Space: O(n * m) for the traceback, O(min(n, m)) for [`lcs_length`]
 
 /// Returns the length of the longest subsequence common to `a` and `b`.
 ///
 /// Uses two rows of the table, sized by the shorter input.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::dp::longest_common_subsequence::lcs_length;
+///
+/// assert_eq!(lcs_length(&"AGGTAB".chars().collect::<Vec<_>>(), &"GXTXAYB".chars().collect::<Vec<_>>()), 4);
+/// ```
 pub fn lcs_length<T: PartialEq>(a: &[T], b: &[T]) -> usize {
     let (short, long) = if a.len() <= b.len() { (a, b) } else { (b, a) };
     let mut prev = vec![0usize; short.len() + 1];
@@ -35,7 +43,32 @@ pub fn lcs_length<T: PartialEq>(a: &[T], b: &[T]) -> usize {
     prev[short.len()]
 }
 
+/// Builds the table where `table[i][j]` is the LCS length of `a[..i]` and `b[..j]`.
+fn lcs_table<T: PartialEq>(a: &[T], b: &[T]) -> Vec<Vec<usize>> {
+    let mut table = vec![vec![0usize; b.len() + 1]; a.len() + 1];
+    for i in 1..=a.len() {
+        for j in 1..=b.len() {
+            table[i][j] = if a[i - 1] == b[j - 1] {
+                table[i - 1][j - 1] + 1
+            } else {
+                table[i - 1][j].max(table[i][j - 1])
+            };
+        }
+    }
+    table
+}
+
 /// Returns one longest subsequence common to `a` and `b`.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::dp::longest_common_subsequence::longest_common_subsequence;
+///
+/// let a: Vec<char> = "ABCBDAB".chars().collect();
+/// let b: Vec<char> = "BDCABA".chars().collect();
+/// assert_eq!(longest_common_subsequence(&a, &b).len(), 4);
+/// ```
 pub fn longest_common_subsequence<T: PartialEq + Clone>(a: &[T], b: &[T]) -> Vec<T> {
     let table = lcs_table(a, b);
     let (mut i, mut j) = (a.len(), b.len());
