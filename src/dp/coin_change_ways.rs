@@ -3,14 +3,18 @@
 /// Returns the number of distinct multisets of `coins` that sum to `amount`.
 ///
 /// Coins may be used any number of times, and the order of coins does not matter.
+/// Zero-value coins are ignored, and the count saturates at `u64::MAX`.
 pub fn coin_change_ways(coins: &[usize], amount: usize) -> u64 {
     // ways[a] = number of combinations of the coins processed so far that sum to a.
     let mut ways = vec![0u64; amount + 1];
     ways[0] = 1;
     for &coin in coins {
+        if coin == 0 {
+            continue;
+        }
         // Forward sweep allows the same coin to be reused.
         for a in coin..=amount {
-            ways[a] += ways[a - coin];
+            ways[a] = ways[a].saturating_add(ways[a - coin]);
         }
     }
     ways[amount]
@@ -47,5 +51,10 @@ mod tests {
     fn uk_coins_for_200_pence() {
         let coins = [1, 2, 5, 10, 20, 50, 100, 200];
         assert_eq!(coin_change_ways(&coins, 200), 73_682);
+    }
+
+    #[test]
+    fn zero_coin_does_not_inflate_count() {
+        assert_eq!(coin_change_ways(&[0, 1, 2], 2), 2);
     }
 }
