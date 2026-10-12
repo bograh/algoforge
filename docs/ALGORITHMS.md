@@ -21,6 +21,7 @@
 ## strings
 
 - [`kmp`](../src/strings/kmp.rs): Linear-time substring search driven by a prefix failure table, O(n + m) time and O(m) space.
+- [`rabin_karp`](../src/strings/rabin_karp.rs): Substring search with a rolling polynomial hash, O(n + m) expected time and O(1) extra space.
 - [`z_function`](../src/strings/z_function.rs): Linear-time Z-array construction and pattern search, O(n + m) time and O(n + m) space.
 
 ## cipher
