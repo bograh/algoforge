@@ -3,6 +3,10 @@
 /// Returns the prime factors of `n` as `(prime, exponent)` pairs in ascending order.
 pub fn prime_factorization(mut n: u64) -> Vec<(u64, u32)> {
     let mut factors = Vec::new();
+    if n < 2 {
+        return factors;
+    }
+    // Strip out the factor 2 once, then only try odd candidates.
     let mut d = 2;
     while d <= n / d {
         if n % d == 0 {
@@ -13,7 +17,7 @@ pub fn prime_factorization(mut n: u64) -> Vec<(u64, u32)> {
             }
             factors.push((d, exp));
         }
-        d += 1;
+        d = if d == 2 { 3 } else { d + 2 };
     }
     if n > 1 {
         factors.push((n, 1));
@@ -27,6 +31,17 @@ mod tests {
 
     fn rebuild(factors: &[(u64, u32)]) -> u64 {
         factors.iter().map(|&(p, e)| p.pow(e)).product()
+    }
+
+    #[test]
+    fn zero_has_no_factors() {
+        assert!(prime_factorization(0).is_empty());
+    }
+
+    #[test]
+    fn mixed_odd_and_even_factors() {
+        assert_eq!(prime_factorization(1701), [(3, 5), (7, 1)]);
+        assert_eq!(prime_factorization(2 * 1_000_003), [(2, 1), (1_000_003, 1)]);
     }
 
     #[test]
