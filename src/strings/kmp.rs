@@ -17,14 +17,13 @@ pub fn failure_table<T: PartialEq>(pattern: &[T]) -> Vec<usize> {
     table
 }
 
-/// Returns the starting index of every occurrence of `pattern` in `text`,
-/// including overlapping occurrences. An empty pattern matches nothing.
-pub fn find_all<T: PartialEq>(text: &[T], pattern: &[T]) -> Vec<usize> {
+/// Calls `on_match` with the start index of each occurrence of `pattern` in
+/// `text`, in order. Stops as soon as `on_match` returns `false`.
+fn scan<T: PartialEq>(text: &[T], pattern: &[T], mut on_match: impl FnMut(usize) -> bool) {
     if pattern.is_empty() || pattern.len() > text.len() {
-        return Vec::new();
+        return;
     }
     let table = failure_table(pattern);
-    let mut matches = Vec::new();
     let mut k = 0;
     for (i, item) in text.iter().enumerate() {
         while k > 0 && *item != pattern[k] {
@@ -34,11 +33,34 @@ pub fn find_all<T: PartialEq>(text: &[T], pattern: &[T]) -> Vec<usize> {
             k += 1;
         }
         if k == pattern.len() {
-            matches.push(i + 1 - k);
+            if !on_match(i + 1 - k) {
+                return;
+            }
             k = table[k - 1];
         }
     }
+}
+
+/// Returns the starting index of every occurrence of `pattern` in `text`,
+/// including overlapping occurrences. An empty pattern matches nothing.
+pub fn find_all<T: PartialEq>(text: &[T], pattern: &[T]) -> Vec<usize> {
+    let mut matches = Vec::new();
+    scan(text, pattern, |start| {
+        matches.push(start);
+        true
+    });
     matches
+}
+
+/// Returns the index of the first occurrence of `pattern` in `text`, stopping
+/// the scan as soon as it is found.
+pub fn find_first<T: PartialEq>(text: &[T], pattern: &[T]) -> Option<usize> {
+    let mut first = None;
+    scan(text, pattern, |start| {
+        first = Some(start);
+        false
+    });
+    first
 }
 
 #[cfg(test)]
@@ -73,5 +95,12 @@ mod tests {
     #[test]
     fn empty_pattern_matches_nothing() {
         assert!(find_all(b"anything", b"").is_empty());
+    }
+
+    #[test]
+    fn find_first_stops_at_first_occurrence() {
+        assert_eq!(find_first(b"xxhelloxhello", b"hello"), Some(2));
+        assert_eq!(find_first(b"abc", b"zz"), None);
+        assert_eq!(find_first(b"abc", b""), None);
     }
 }
