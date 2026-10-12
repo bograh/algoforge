@@ -33,6 +33,7 @@
 - [`aho_corasick`](../src/strings/aho_corasick.rs): Multi-pattern substring search over a trie with failure links, O(n + z) search after O(total pattern length) build.
 - [`boyer_moore_horspool`](../src/strings/boyer_moore_horspool.rs): Right-to-left substring search with a bad-character shift table, O(n * m) worst case and sublinear on typical text.
 - [`kmp`](../src/strings/kmp.rs): Linear-time substring search driven by a prefix failure table, O(n + m) time and O(m) space.
+- [`lcp_array`](../src/strings/lcp_array.rs): Longest-common-prefix array of adjacent suffixes via Kasai's algorithm, O(n) time given the suffix array.
 - [`manacher`](../src/strings/manacher.rs): Linear-time longest palindromic substring using mirrored radii, O(n) time and O(n) space.
 - [`rabin_karp`](../src/strings/rabin_karp.rs): Substring search with a rolling polynomial hash, O(n + m) expected time and O(1) extra space.
 - [`suffix_array`](../src/strings/suffix_array.rs): Lexicographically sorted suffix start positions by prefix doubling, O(n log^2 n) time and O(n) space.
