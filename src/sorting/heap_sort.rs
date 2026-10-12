@@ -25,6 +25,15 @@ where
     }
 }
 
+/// Sorts a slice by a key extracted from each element using heap sort.
+pub fn heap_sort_by_key<T, K, F>(data: &mut [T], mut key: F)
+where
+    K: Ord,
+    F: FnMut(&T) -> K,
+{
+    heap_sort_by(data, |a, b| key(a).cmp(&key(b)));
+}
+
 /// Restores the max-heap property for the subtree rooted at `root`, considering
 /// only the first `end` elements.
 fn sift_down<T, F>(data: &mut [T], mut root: usize, end: usize, compare: &mut F)
@@ -97,5 +106,12 @@ mod tests {
         expected.sort();
         heap_sort(&mut v);
         assert_eq!(v, expected);
+    }
+
+    #[test]
+    fn by_key_orders_by_extracted_key() {
+        let mut v = vec![(3, 'c'), (1, 'a'), (2, 'b')];
+        heap_sort_by_key(&mut v, |p| std::cmp::Reverse(p.0));
+        assert_eq!(v, [(3, 'c'), (2, 'b'), (1, 'a')]);
     }
 }
