@@ -12,18 +12,17 @@ pub fn bubble_sort_by<T, F>(data: &mut [T], mut compare: F)
 where
     F: FnMut(&T, &T) -> Ordering,
 {
-    let n = data.len();
-    for pass in 0..n {
-        let mut swapped = false;
-        for i in 1..n - pass {
+    // Everything after the last swap of a pass is already in place.
+    let mut end = data.len();
+    while end > 1 {
+        let mut last_swap = 0;
+        for i in 1..end {
             if compare(&data[i - 1], &data[i]) == Ordering::Greater {
                 data.swap(i - 1, i);
-                swapped = true;
+                last_swap = i;
             }
         }
-        if !swapped {
-            break;
-        }
+        end = last_swap;
     }
 }
 
