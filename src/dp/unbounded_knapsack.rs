@@ -19,8 +19,31 @@ pub fn unbounded_knapsack(items: &[(usize, u64)], capacity: usize) -> u64 {
 }
 
 /// Like [`unbounded_knapsack`], but also returns how many copies of each item are used.
-pub fn unbounded_knapsack_counts(_items: &[(usize, u64)], _capacity: usize) -> (u64, Vec<usize>) {
-    todo!()
+pub fn unbounded_knapsack_counts(items: &[(usize, u64)], capacity: usize) -> (u64, Vec<usize>) {
+    let mut best = vec![0u64; capacity + 1];
+    // last[w] = index of the item whose copy completed the best value for weight w.
+    let mut last: Vec<Option<usize>> = vec![None; capacity + 1];
+    for w in 1..=capacity {
+        for (i, &(weight, value)) in items.iter().enumerate() {
+            if weight == 0 || weight > w {
+                continue;
+            }
+            let candidate = best[w - weight].saturating_add(value);
+            if candidate > best[w] {
+                best[w] = candidate;
+                last[w] = Some(i);
+            }
+        }
+    }
+
+    // Walk back from the full capacity, peeling off one copy at a time.
+    let mut counts = vec![0; items.len()];
+    let mut w = capacity;
+    while let Some(i) = last[w] {
+        counts[i] += 1;
+        w -= items[i].0;
+    }
+    (best[capacity], counts)
 }
 
 #[cfg(test)]
@@ -52,5 +75,16 @@ mod tests {
     #[test]
     fn zero_weight_items_are_ignored() {
         assert_eq!(unbounded_knapsack(&[(0, 100), (2, 3)], 4), 6);
+    }
+
+    #[test]
+    fn counts_match_value_and_weight() {
+        let items = [(2, 3), (3, 4)];
+        let (value, counts) = unbounded_knapsack_counts(&items, 7);
+        assert_eq!(value, 10);
+        assert_eq!(counts, [2, 1]);
+
+        let weight: usize = counts.iter().zip(&items).map(|(&c, &(w, _))| c * w).sum();
+        assert!(weight <= 7);
     }
 }
