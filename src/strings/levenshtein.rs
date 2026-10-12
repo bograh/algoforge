@@ -20,6 +20,34 @@ pub fn distance<T: PartialEq>(a: &[T], b: &[T]) -> usize {
     prev[short.len()]
 }
 
+/// Returns the edit distance if it is at most `max`, and `None` otherwise.
+///
+/// Stops as soon as every cell of a row exceeds `max`, since later rows can only
+/// be larger, so far-apart inputs are rejected cheaply.
+pub fn distance_within<T: PartialEq>(a: &[T], b: &[T], max: usize) -> Option<usize> {
+    let (short, long) = if a.len() <= b.len() { (a, b) } else { (b, a) };
+    if long.len() - short.len() > max {
+        return None;
+    }
+    let mut prev: Vec<usize> = (0..=short.len()).collect();
+    let mut cur = vec![0; short.len() + 1];
+    for (i, long_item) in long.iter().enumerate() {
+        cur[0] = i + 1;
+        for (j, short_item) in short.iter().enumerate() {
+            let substitution = prev[j] + usize::from(long_item != short_item);
+            let deletion = prev[j + 1] + 1;
+            let insertion = cur[j] + 1;
+            cur[j + 1] = substitution.min(deletion).min(insertion);
+        }
+        if cur.iter().all(|&d| d > max) {
+            return None;
+        }
+        std::mem::swap(&mut prev, &mut cur);
+    }
+    let d = prev[short.len()];
+    (d <= max).then_some(d)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -56,5 +84,18 @@ mod tests {
     fn works_on_generic_elements() {
         assert_eq!(distance(&[1, 2, 3], &[1, 3]), 1);
         assert_eq!(distance(&[1, 2, 3], &[4, 5, 6]), 3);
+    }
+
+    #[test]
+    fn distance_within_respects_bound() {
+        assert_eq!(distance_within(b"kitten", b"sitting", 3), Some(3));
+        assert_eq!(distance_within(b"kitten", b"sitting", 2), None);
+        assert_eq!(distance_within(b"", b"", 0), Some(0));
+    }
+
+    #[test]
+    fn distance_within_rejects_length_gap_early() {
+        assert_eq!(distance_within(b"a", b"abcdef", 2), None);
+        assert_eq!(distance_within(b"a", b"abcdef", 5), Some(5));
     }
 }
