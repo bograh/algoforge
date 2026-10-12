@@ -44,6 +44,7 @@
 
 ## dp
 
+- [`coin_change_min`](../src/dp/coin_change_min.rs): Fewest coins that sum to an amount, with None when impossible; O(n * amount) time and O(amount) space.
 - [`coin_change_ways`](../src/dp/coin_change_ways.rs): Counts the distinct multisets of coins summing to an amount; O(n * amount) time and O(amount) space.
 - [`fibonacci_memo`](../src/dp/fibonacci_memo.rs): Fibonacci numbers from a reusable memo table with overflow detection; O(n) time for the first lookup, O(1) afterwards.
 - [`knapsack_01`](../src/dp/knapsack_01.rs): Maximum value of items chosen at most once each under a weight capacity; O(n * W) time and O(W) space.
