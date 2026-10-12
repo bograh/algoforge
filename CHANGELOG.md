@@ -10,3 +10,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `graph::adjacency_list`: Adjacency list
 - `strings::kmp`: Knuth-Morris-Pratt
 - `math::gcd_lcm`: Greatest common divisor and least common multiple
+- `dp::fibonacci_memo`: Memoized Fibonacci

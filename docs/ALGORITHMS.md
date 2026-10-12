@@ -28,4 +28,6 @@
 
 ## dp
 
+- [`fibonacci_memo`](../src/dp/fibonacci_memo.rs): Fibonacci numbers from a reusable memo table with overflow detection; O(n) time for the first lookup, O(1) afterwards.
+
 ## collections
