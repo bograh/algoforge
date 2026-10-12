@@ -1,4 +1,13 @@
 //! All-pairs shortest paths with Johnson's algorithm.
+//!
+//! Makes weights non-negative so Dijkstra's algorithm can run from every
+//! vertex. One Bellman-Ford pass from a virtual source yields potentials `h`;
+//! the reweighted edge `w + h[u] - h[v]` is never negative. Shortest paths are
+//! preserved, and each true distance is recovered as `d' - h[s] + h[t]`.
+//! Negative cycles are detected by the Bellman-Ford step.
+//!
+//! - Time: O(V * E log V), better than Floyd-Warshall on sparse graphs
+//! - Space: O(V^2) for the output matrix
 
 use std::cmp::Reverse;
 use std::collections::BinaryHeap;
@@ -9,6 +18,17 @@ pub type Matrix = Vec<Vec<Option<i64>>>;
 /// Returns all-pairs shortest distances for a sparse weighted digraph.
 ///
 /// Returns `None` on an out-of-range endpoint or a negative cycle.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::graph::johnson::johnson;
+///
+/// let edges = [(0, 1, 3), (1, 2, -2), (0, 2, 4)];
+/// let m = johnson(3, &edges).unwrap();
+/// assert_eq!(m[0], vec![Some(0), Some(3), Some(1)]);
+/// assert_eq!(johnson(2, &[(0, 1, 1), (1, 0, -2)]), None);
+/// ```
 pub fn johnson(n: usize, edges: &[(usize, usize, i64)]) -> Option<Matrix> {
     if edges.iter().any(|&(u, v, _)| u >= n || v >= n) {
         return None;
@@ -94,6 +114,15 @@ fn row_from(adj: &[Vec<(usize, u64)>], h: &[i64], source: usize) -> Option<Vec<O
 ///
 /// Runs Bellman-Ford once and a single Dijkstra, so it is cheaper than the
 /// full matrix when only one row is needed.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::graph::johnson::johnson_row;
+///
+/// let edges = [(0, 1, 3), (1, 2, -2), (0, 2, 4)];
+/// assert_eq!(johnson_row(3, &edges, 1), Some(vec![None, Some(0), Some(-2)]));
+/// ```
 pub fn johnson_row(
     n: usize,
     edges: &[(usize, usize, i64)],
