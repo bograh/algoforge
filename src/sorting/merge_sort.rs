@@ -8,6 +8,9 @@ pub fn merge_sort<T: Ord + Clone>(data: &mut [T]) {
 }
 
 /// Sorts a slice with a custom comparator using top-down merge sort.
+///
+/// If the two sorted halves are already in order, the merge is skipped, so
+/// sorted input costs only one comparison per recursion node.
 pub fn merge_sort_by<T, F>(data: &mut [T], mut compare: F)
 where
     T: Clone,
@@ -29,6 +32,9 @@ where
     let mid = n / 2;
     merge_sort_rec(&mut data[..mid], compare);
     merge_sort_rec(&mut data[mid..], compare);
+    if compare(&data[mid], &data[mid - 1]) != Ordering::Less {
+        return;
+    }
 
     let mut merged = Vec::with_capacity(n);
     let (mut left, mut right) = (0, mid);
@@ -45,6 +51,16 @@ where
     merged.extend_from_slice(&data[left..mid]);
     merged.extend_from_slice(&data[right..]);
     data.clone_from_slice(&merged);
+}
+
+/// Sorts a slice by a key extracted from each element using merge sort.
+pub fn merge_sort_by_key<T, K, F>(data: &mut [T], mut key: F)
+where
+    T: Clone,
+    K: Ord,
+    F: FnMut(&T) -> K,
+{
+    merge_sort_by(data, |a, b| key(a).cmp(&key(b)));
 }
 
 #[cfg(test)]
@@ -87,5 +103,25 @@ mod tests {
         let mut v = vec![(2, "a"), (1, "b"), (2, "c"), (1, "d")];
         merge_sort_by(&mut v, |x, y| x.0.cmp(&y.0));
         assert_eq!(v, [(1, "b"), (1, "d"), (2, "a"), (2, "c")]);
+    }
+
+    #[test]
+    fn by_key_is_stable() {
+        let mut v = vec![("x", 3), ("y", 1), ("z", 3), ("w", 1)];
+        merge_sort_by_key(&mut v, |p| p.1);
+        assert_eq!(v, [("y", 1), ("w", 1), ("x", 3), ("z", 3)]);
+    }
+
+    #[test]
+    fn sorted_input_needs_few_comparisons() {
+        let mut calls = 0usize;
+        let mut v: Vec<u32> = (0..1000).collect();
+        merge_sort_by(&mut v, |a, b| {
+            calls += 1;
+            a.cmp(b)
+        });
+        assert_eq!(v, (0..1000).collect::<Vec<_>>());
+        // One check per internal node of the recursion tree, so n - 1 in total.
+        assert!(calls < 1000, "made {calls} comparisons");
     }
 }
