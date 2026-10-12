@@ -3,4 +3,5 @@
 pub mod adjacency_list;
 pub mod bfs;
 pub mod dfs;
+pub mod topological_sort_dfs;
 pub mod topological_sort_kahn;
