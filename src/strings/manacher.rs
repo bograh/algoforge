@@ -22,6 +22,13 @@ pub fn longest_palindrome<T: PartialEq>(s: &[T]) -> &[T] {
     &s[best.0..best.0 + best.1]
 }
 
+/// Counts the palindromic substrings of `s`. Every occurrence counts, so
+/// `"aaa"` has six: three single characters, two `"aa"` and one `"aaa"`.
+pub fn count_palindromic_substrings<T: PartialEq>(s: &[T]) -> usize {
+    let (odd, even) = radii(s);
+    odd.iter().sum::<usize>() + even.iter().sum::<usize>()
+}
+
 /// Computes Manacher radii. `odd[i]` counts palindromes centred at `i`
 /// (lengths `2 * odd[i] - 1`); `even[i]` counts those centred between `i - 1`
 /// and `i` (lengths `2 * even[i]`).
@@ -101,5 +108,13 @@ mod tests {
     fn works_on_generic_slices() {
         let v = [1, 2, 3, 2, 1, 9];
         assert_eq!(longest_palindrome(&v), [1, 2, 3, 2, 1]);
+    }
+
+    #[test]
+    fn counts_every_palindromic_substring() {
+        assert_eq!(count_palindromic_substrings(b"aaa"), 6);
+        assert_eq!(count_palindromic_substrings(b"abba"), 6);
+        assert_eq!(count_palindromic_substrings(b"abc"), 3);
+        assert_eq!(count_palindromic_substrings::<u8>(&[]), 0);
     }
 }
