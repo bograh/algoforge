@@ -1,4 +1,17 @@
 //! Minimum path sum.
+//!
+//! Given a grid of non-negative costs, find the cheapest way to walk from the
+//! top-left cell to the bottom-right cell when only moves right and down are
+//! allowed. Every cell is reached from the cell above it or the cell to its
+//! left, so `cost[r][c] = grid[r][c] + min(cost[r-1][c], cost[r][c-1])`.
+//!
+//! [`min_path_sum`] keeps a single row of costs: the row above is overwritten
+//! left to right, so only one row is live at a time. [`min_path_route`] keeps
+//! the whole table and traces back from the corner, stepping to the cheaper
+//! neighbour at each cell.
+//!
+//! - Time: O(rows * cols)
+//! - Space: O(cols) for [`min_path_sum`], O(rows * cols) for [`min_path_route`]
 
 /// Returns `(rows, cols)` for a non-empty rectangular grid.
 fn dimensions(grid: &[Vec<u64>]) -> Option<(usize, usize)> {
@@ -11,6 +24,16 @@ fn dimensions(grid: &[Vec<u64>]) -> Option<(usize, usize)> {
 
 /// Returns the minimum total cost of a right-or-down path from the top-left to
 /// the bottom-right cell, or `None` if the grid is empty or ragged.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::dp::min_path_sum::min_path_sum;
+///
+/// let grid = vec![vec![1, 3, 1], vec![1, 5, 1], vec![4, 2, 1]];
+/// assert_eq!(min_path_sum(&grid), Some(7));
+/// assert_eq!(min_path_sum(&[]), None);
+/// ```
 pub fn min_path_sum(grid: &[Vec<u64>]) -> Option<u64> {
     min_path_route(grid).map(|(cost, _)| cost)
 }
@@ -19,6 +42,17 @@ pub fn min_path_sum(grid: &[Vec<u64>]) -> Option<u64> {
 ///
 /// The full cost table is kept so the route can be traced back from the
 /// bottom-right corner, always stepping to the cheaper of the up and left cells.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::dp::min_path_sum::min_path_route;
+///
+/// let grid = vec![vec![1, 3], vec![1, 1]];
+/// let (cost, path) = min_path_route(&grid).unwrap();
+/// assert_eq!(cost, 3);
+/// assert_eq!(path, [(0, 0), (1, 0), (1, 1)]);
+/// ```
 pub fn min_path_route(grid: &[Vec<u64>]) -> Option<(u64, Vec<(usize, usize)>)> {
     let (rows, cols) = dimensions(grid)?;
     // cost[r][c] = cheapest cost to reach cell (r, c) from the top-left.
