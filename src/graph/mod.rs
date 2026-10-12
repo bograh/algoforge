@@ -1,6 +1,7 @@
 //! Graph algorithms: traversal, shortest paths, flows and trees.
 
 pub mod adjacency_list;
+pub mod bellman_ford;
 pub mod bfs;
 pub mod dfs;
 pub mod dijkstra;
