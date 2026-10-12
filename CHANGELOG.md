@@ -59,3 +59,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `numeric::matrix`: Matrix multiplication
 - `sorting::heap_sort`: Heap sort
 - `searching::quickselect`: Quickselect
+- `graph::prim_mst`: Prim's minimum spanning tree
