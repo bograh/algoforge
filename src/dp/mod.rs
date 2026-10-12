@@ -6,4 +6,5 @@ pub mod fibonacci_memo;
 pub mod knapsack_01;
 pub mod longest_common_subsequence;
 pub mod longest_increasing_subsequence;
+pub mod min_path_sum;
 pub mod unbounded_knapsack;
