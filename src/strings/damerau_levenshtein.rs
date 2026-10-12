@@ -1,4 +1,19 @@
-//! Damerau-Levenshtein edit distance (optimal string alignment variant).
+//! Damerau-Levenshtein edit distance.
+//!
+//! Extends Levenshtein with one more operation: swapping two adjacent elements
+//! costs a single edit, which matches how people make typos.
+//!
+//! Two variants are provided:
+//!
+//! - [`distance`] is the optimal string alignment (restricted) form. It runs a
+//!   plain dynamic program and never edits a substring twice, so it is simple
+//!   but can overestimate some distances.
+//! - [`unrestricted_distance`] is the true metric. It follows Lowrance and
+//!   Wagner and tracks, for each element, the last row where it appeared in `a`.
+//!
+//! - Time: O(n * m) for `distance`; O(n * m) expected for `unrestricted_distance`
+//!   with hashing, plus the cost of hashing each element
+//! - Space: O(n * m) for the full table in both variants
 
 use std::collections::HashMap;
 use std::hash::Hash;
@@ -6,6 +21,14 @@ use std::hash::Hash;
 /// Returns the minimum number of insertions, deletions, substitutions and
 /// adjacent transpositions needed to turn `a` into `b`. Each substring may be
 /// edited at most once, so `"ca"` to `"abc"` costs 3.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::strings::damerau_levenshtein::distance;
+///
+/// assert_eq!(distance(b"receive", b"recieve"), 1);
+/// ```
 pub fn distance<T: PartialEq>(a: &[T], b: &[T]) -> usize {
     let (n, m) = (a.len(), b.len());
     let mut d = vec![vec![0usize; m + 1]; n + 1];
@@ -32,6 +55,14 @@ pub fn distance<T: PartialEq>(a: &[T], b: &[T]) -> usize {
 /// Returns the unrestricted Damerau-Levenshtein distance, where a substring may
 /// be edited again after a transposition. `"ca"` to `"abc"` costs 2 here (swap
 /// to `"ac"`, then insert `b`), while [`distance`] gives 3.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::strings::damerau_levenshtein::unrestricted_distance;
+///
+/// assert_eq!(unrestricted_distance(b"ca", b"abc"), 2);
+/// ```
 ///
 /// Uses the Lowrance-Wagner algorithm, remembering the last row where each
 /// element of `a` occurred.
