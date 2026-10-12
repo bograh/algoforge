@@ -1,29 +1,46 @@
 //! Memoized Fibonacci numbers.
 
 /// Table of Fibonacci values computed so far, reused across lookups.
+///
+/// Once a value no longer fits in a `u64` the memo records the index of the
+/// first such value, so later lookups past it return `None` immediately.
+#[derive(Debug, Clone)]
 pub struct FibMemo {
-    cache: Vec<Option<u64>>,
+    values: Vec<u64>,
+    overflow_at: Option<usize>,
+}
+
+impl Default for FibMemo {
+    fn default() -> Self {
+        Self::new()
+    }
 }
 
 impl FibMemo {
     /// Creates a memo seeded with F(0) = 0 and F(1) = 1.
     pub fn new() -> Self {
         Self {
-            cache: vec![Some(0), Some(1)],
+            values: vec![0, 1],
+            overflow_at: None,
         }
     }
 
     /// Returns F(n), or `None` if it does not fit in a `u64`.
     pub fn get(&mut self, n: usize) -> Option<u64> {
-        while self.cache.len() <= n {
-            let len = self.cache.len();
-            let next = match (self.cache[len - 2], self.cache[len - 1]) {
-                (Some(a), Some(b)) => a.checked_add(b),
-                _ => None,
-            };
-            self.cache.push(next);
+        if self.overflow_at.is_some_and(|first| n >= first) {
+            return None;
         }
-        self.cache[n]
+        while self.values.len() <= n {
+            let len = self.values.len();
+            match self.values[len - 1].checked_add(self.values[len - 2]) {
+                Some(next) => self.values.push(next),
+                None => {
+                    self.overflow_at = Some(len);
+                    return None;
+                }
+            }
+        }
+        Some(self.values[n])
     }
 }
 
@@ -61,5 +78,14 @@ mod tests {
         assert_eq!(memo.get(50), Some(12_586_269_025));
         assert_eq!(memo.get(10), Some(55));
         assert_eq!(memo.get(0), Some(0));
+    }
+
+    #[test]
+    fn overflow_point_is_remembered() {
+        let mut memo = FibMemo::default();
+        assert_eq!(memo.get(100), None);
+        assert_eq!(memo.overflow_at, Some(94));
+        assert_eq!(memo.get(94), None);
+        assert_eq!(memo.get(93), Some(12_200_160_415_121_876_738));
     }
 }
