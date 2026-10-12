@@ -25,6 +25,25 @@ pub fn euler_totient(n: u64) -> u64 {
     result
 }
 
+/// Returns `phi(i)` for every `i` in `0..=limit`, computed with a sieve.
+///
+/// Building the whole table costs O(limit log log limit), which is far cheaper
+/// than calling [`euler_totient`] once per value.
+pub fn totients_up_to(limit: usize) -> Vec<u64> {
+    let mut phi: Vec<u64> = (0..=limit as u64).collect();
+    let mut i = 2;
+    while i <= limit {
+        // A value still equal to its index has no smaller prime factor, so i is prime.
+        if phi[i] == i as u64 {
+            for j in (i..=limit).step_by(i) {
+                phi[j] -= phi[j] / i as u64;
+            }
+        }
+        i += 1;
+    }
+    phi
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -35,6 +54,31 @@ mod tests {
         assert_eq!(euler_totient(2), 1);
         assert_eq!(euler_totient(9), 6);
         assert_eq!(euler_totient(36), 12);
+    }
+
+    fn gcd(a: u64, b: u64) -> u64 {
+        if b == 0 {
+            a
+        } else {
+            gcd(b, a % b)
+        }
+    }
+
+    #[test]
+    fn table_matches_single_calls() {
+        let table = totients_up_to(300);
+        for n in 0..=300u64 {
+            assert_eq!(table[n as usize], euler_totient(n), "mismatch at {n}");
+        }
+    }
+
+    #[test]
+    fn table_matches_counting_definition() {
+        let table = totients_up_to(120);
+        for n in 1..=120u64 {
+            let count = (1..=n).filter(|&k| gcd(k, n) == 1).count() as u64;
+            assert_eq!(table[n as usize], count);
+        }
     }
 
     #[test]
