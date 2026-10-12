@@ -1,4 +1,18 @@
 //! Dense row-major matrices of `f64`.
+//!
+//! [`Matrix`] stores its `rows * cols` entries in one contiguous row-major
+//! `Vec<f64>`. Shapes are checked at construction and at every operation that
+//! combines two matrices, so the operations return `Option` instead of panicking
+//! when the dimensions disagree.
+//!
+//! Multiplication uses the `i-k-j` loop order, which keeps the inner loop over
+//! contiguous memory. [`Matrix::pow`] applies repeated squaring, so `A^n` takes
+//! O(log n) matrix products.
+//!
+//! - [`Matrix::multiply`]: O(m * k * n) time, O(m * n) space for an `m x k` by
+//!   `k x n` product
+//! - [`Matrix::pow`]: O(n^3 log e) time for an `n x n` matrix and exponent `e`
+//! - [`Matrix::transpose`]: O(m * n) time and space
 
 /// A dense matrix stored in row-major order.
 #[derive(Debug, Clone, PartialEq)]
@@ -11,6 +25,16 @@ pub struct Matrix {
 impl Matrix {
     /// Builds a `rows x cols` matrix from row-major `data`. Returns `None` if
     /// `data` does not hold exactly `rows * cols` values.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use algoforge::numeric::matrix::Matrix;
+    ///
+    /// let m = Matrix::new(2, 2, vec![1.0, 2.0, 3.0, 4.0]).unwrap();
+    /// assert_eq!(m.get(1, 0), Some(3.0));
+    /// assert!(Matrix::new(2, 2, vec![1.0]).is_none());
+    /// ```
     pub fn new(rows: usize, cols: usize, data: Vec<f64>) -> Option<Self> {
         if data.len() != rows * cols {
             return None;
@@ -71,6 +95,17 @@ impl Matrix {
     /// The loop runs in `i-k-j` order so the inner loop walks both `other` and the
     /// output row contiguously, which is much friendlier to the cache than the
     /// textbook `i-j-k` order.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use algoforge::numeric::matrix::Matrix;
+    ///
+    /// let a = Matrix::new(2, 3, vec![1.0, 2.0, 3.0, 4.0, 5.0, 6.0]).unwrap();
+    /// let b = Matrix::new(3, 2, vec![7.0, 8.0, 9.0, 10.0, 11.0, 12.0]).unwrap();
+    /// let c = a.multiply(&b).unwrap();
+    /// assert_eq!(c, Matrix::new(2, 2, vec![58.0, 64.0, 139.0, 154.0]).unwrap());
+    /// ```
     pub fn multiply(&self, other: &Matrix) -> Option<Matrix> {
         if self.cols != other.rows {
             return None;
@@ -97,6 +132,17 @@ impl Matrix {
     /// Raises a square matrix to the non-negative integer power `exp` by
     /// repeated squaring. `pow(0)` is the identity. Returns `None` if the matrix
     /// is not square.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use algoforge::numeric::matrix::Matrix;
+    ///
+    /// // The Fibonacci numbers appear in the top-right corner of M^n.
+    /// let fib = Matrix::new(2, 2, vec![1.0, 1.0, 1.0, 0.0]).unwrap();
+    /// let f10 = fib.pow(10).unwrap().get(0, 1);
+    /// assert_eq!(f10, Some(55.0));
+    /// ```
     pub fn pow(&self, mut exp: u32) -> Option<Matrix> {
         if self.rows != self.cols {
             return None;
