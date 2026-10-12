@@ -1,8 +1,30 @@
 //! Bottom-up merge sort.
+//!
+//! The iterative form of merge sort. Instead of recursing on halves, it treats
+//! every element as a sorted run of width 1, then repeatedly merges adjacent
+//! pairs of runs while doubling the width until one run covers the slice. The
+//! merge step is the same as in top-down merge sort, so the result is stable.
+//!
+//! Skipping pairs whose boundary is already ordered means sorted input is handled
+//! with a single comparison per pair and no buffer copies.
+//!
+//! - Time: O(n log n) worst, average and best
+//! - Space: O(n) for the merge buffer, no recursion stack
+//! - Stable: yes
 
 use std::cmp::Ordering;
 
 /// Sorts a slice in ascending order by merging runs of doubling width.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::sorting::bottom_up_merge_sort::bottom_up_merge_sort;
+///
+/// let mut v = vec![7, 2, 9, 4, 1];
+/// bottom_up_merge_sort(&mut v);
+/// assert_eq!(v, [1, 2, 4, 7, 9]);
+/// ```
 pub fn bottom_up_merge_sort<T: Ord + Clone>(data: &mut [T]) {
     bottom_up_merge_sort_by(data, |a, b| a.cmp(b));
 }
@@ -11,6 +33,16 @@ pub fn bottom_up_merge_sort<T: Ord + Clone>(data: &mut [T]) {
 ///
 /// A pair of runs whose boundary is already in order is left untouched, so
 /// sorted input costs one comparison per pair at every width.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::sorting::bottom_up_merge_sort::bottom_up_merge_sort_by;
+///
+/// let mut v = vec![1, 5, 2];
+/// bottom_up_merge_sort_by(&mut v, |a, b| b.cmp(a));
+/// assert_eq!(v, [5, 2, 1]);
+/// ```
 pub fn bottom_up_merge_sort_by<T, F>(data: &mut [T], mut compare: F)
 where
     T: Clone,
