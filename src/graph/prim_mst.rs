@@ -1,4 +1,11 @@
 //! Minimum spanning tree with Prim's algorithm.
+//!
+//! Grows a single tree from a root. At each step the cheapest edge that leaves
+//! the tree is added, which is safe by the cut property. A binary heap holds
+//! candidate edges; entries that point into the tree are discarded when popped.
+//!
+//! - Time: O(E log V) with a binary heap
+//! - Space: O(V + E)
 
 use std::cmp::Reverse;
 use std::collections::BinaryHeap;
@@ -11,6 +18,21 @@ pub type Mst = (u64, Vec<(usize, usize, u64)>);
 ///
 /// `adj` must be symmetric: every undirected edge appears in both lists.
 /// Returns `None` if the graph is disconnected or contains an invalid index.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::graph::prim_mst::prim_mst;
+///
+/// let adj = vec![
+///     vec![(1, 1), (2, 4)],
+///     vec![(0, 1), (2, 2)],
+///     vec![(0, 4), (1, 2)],
+/// ];
+/// let (total, edges) = prim_mst(&adj).unwrap();
+/// assert_eq!(total, 3);
+/// assert_eq!(edges.len(), 2);
+/// ```
 pub fn prim_mst(adj: &[Vec<(usize, u64)>]) -> Option<Mst> {
     let n = adj.len();
     if adj.iter().flatten().any(|&(v, _)| v >= n) {
@@ -60,6 +82,15 @@ fn grow(
 ///
 /// Unlike [`prim_mst`], disconnected graphs are accepted. Returns the total
 /// weight and all tree edges, or `None` for an invalid index.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::graph::prim_mst::prim_forest;
+///
+/// let adj = vec![vec![(1, 2)], vec![(0, 2)], vec![]];
+/// assert_eq!(prim_forest(&adj).unwrap().0, 2);
+/// ```
 pub fn prim_forest(adj: &[Vec<(usize, u64)>]) -> Option<Mst> {
     let n = adj.len();
     if adj.iter().flatten().any(|&(v, _)| v >= n) {
