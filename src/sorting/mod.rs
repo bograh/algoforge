@@ -8,3 +8,4 @@ pub mod merge_sort;
 pub mod quick_sort;
 pub mod selection_sort;
 pub mod shell_sort;
+pub mod three_way_quick_sort;
