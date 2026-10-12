@@ -27,6 +27,31 @@ pub fn topological_sort(adj: &[Vec<usize>]) -> Option<Vec<usize>> {
     (order.len() == n).then_some(order)
 }
 
+/// Like [`topological_sort`], but always picks the smallest available vertex.
+///
+/// The result is the lexicographically smallest valid order, which makes
+/// output deterministic and easy to compare in tests.
+pub fn topological_sort_smallest_first(adj: &[Vec<usize>]) -> Option<Vec<usize>> {
+    let n = adj.len();
+    let mut indegree = vec![0usize; n];
+    for &v in adj.iter().flatten() {
+        *indegree.get_mut(v)? += 1;
+    }
+    let mut ready: BinaryHeap<Reverse<usize>> =
+        (0..n).filter(|&v| indegree[v] == 0).map(Reverse).collect();
+    let mut order = Vec::with_capacity(n);
+    while let Some(Reverse(u)) = ready.pop() {
+        order.push(u);
+        for &v in &adj[u] {
+            indegree[v] -= 1;
+            if indegree[v] == 0 {
+                ready.push(Reverse(v));
+            }
+        }
+    }
+    (order.len() == n).then_some(order)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -70,5 +95,20 @@ mod tests {
     #[test]
     fn out_of_range_edge_is_rejected() {
         assert_eq!(topological_sort(&[vec![3], vec![]]), None);
+    }
+
+    #[test]
+    fn smallest_first_is_lexicographically_least() {
+        // Both 0 and 1 are free at the start, and 0 is picked first.
+        let adj = vec![vec![2], vec![2], vec![]];
+        assert_eq!(topological_sort_smallest_first(&adj), Some(vec![0, 1, 2]));
+        // Only 2 is free at the start, so it must come first.
+        let adj = vec![vec![], vec![], vec![0, 1]];
+        assert_eq!(topological_sort_smallest_first(&adj), Some(vec![2, 0, 1]));
+    }
+
+    #[test]
+    fn smallest_first_detects_cycles() {
+        assert_eq!(topological_sort_smallest_first(&[vec![1], vec![0]]), None);
     }
 }
