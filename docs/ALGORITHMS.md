@@ -3,6 +3,7 @@
 ## sorting
 
 - [`bubble_sort`](../src/sorting/bubble_sort.rs): Stable in-place exchange sort with early exit, O(n^2) worst case and O(n) on sorted input.
+- [`selection_sort`](../src/sorting/selection_sort.rs): In-place sort that repeatedly selects the minimum, O(n^2) time in every case and at most n-1 swaps.
 
 ## searching
 
