@@ -34,3 +34,47 @@ pub fn longest_increasing_subsequence<T: Ord + Clone>(items: &[T]) -> Vec<T> {
     out.reverse();
     out
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn is_strictly_increasing<T: Ord>(v: &[T]) -> bool {
+        v.windows(2).all(|w| w[0] < w[1])
+    }
+
+    #[test]
+    fn empty_input_gives_empty_result() {
+        let empty: [i32; 0] = [];
+        assert_eq!(lis_length(&empty), 0);
+        assert!(longest_increasing_subsequence(&empty).is_empty());
+    }
+
+    #[test]
+    fn sorted_input_is_its_own_lis() {
+        let v = [1, 2, 3, 4, 5];
+        assert_eq!(longest_increasing_subsequence(&v), v);
+    }
+
+    #[test]
+    fn decreasing_input_has_length_one() {
+        let v = [5, 4, 3, 2, 1];
+        assert_eq!(lis_length(&v), 1);
+    }
+
+    #[test]
+    fn duplicates_do_not_extend_a_run() {
+        let v = [2, 2, 2, 3];
+        let lis = longest_increasing_subsequence(&v);
+        assert_eq!(lis.len(), 2);
+        assert!(is_strictly_increasing(&lis));
+    }
+
+    #[test]
+    fn known_example_has_length_four() {
+        let v = [10, 9, 2, 5, 3, 7, 101, 18];
+        let lis = longest_increasing_subsequence(&v);
+        assert_eq!(lis.len(), 4);
+        assert!(is_strictly_increasing(&lis));
+    }
+}
