@@ -22,3 +22,37 @@ pub fn knapsack_01(items: &[(usize, u64)], capacity: usize) -> u64 {
 pub fn knapsack_01_selection(_items: &[(usize, u64)], _capacity: usize) -> (u64, Vec<usize>) {
     todo!()
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const ITEMS: [(usize, u64); 4] = [(1, 1), (3, 4), (4, 5), (5, 7)];
+
+    #[test]
+    fn empty_items_have_no_value() {
+        assert_eq!(knapsack_01(&[], 10), 0);
+    }
+
+    #[test]
+    fn zero_capacity_takes_nothing() {
+        assert_eq!(knapsack_01(&ITEMS, 0), 0);
+    }
+
+    #[test]
+    fn oversized_items_are_skipped() {
+        assert_eq!(knapsack_01(&[(10, 100), (2, 3)], 5), 3);
+    }
+
+    #[test]
+    fn finds_known_optimum() {
+        // Taking the items with weights 3 and 4 gives value 9.
+        assert_eq!(knapsack_01(&ITEMS, 7), 9);
+        assert_eq!(knapsack_01(&ITEMS, 12), 16);
+    }
+
+    #[test]
+    fn each_item_used_at_most_once() {
+        assert_eq!(knapsack_01(&[(2, 10)], 6), 10);
+    }
+}
