@@ -50,3 +50,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `graph::johnson`: Johnson's algorithm
 - `strings::levenshtein`: Levenshtein distance
 - `math::prime_factorization`: Prime factorisation
+- `numeric::lu_decomposition`: LU decomposition
