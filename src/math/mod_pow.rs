@@ -17,3 +17,34 @@ pub fn mod_pow(base: u64, mut exp: u64, modulus: u64) -> Option<u64> {
     }
     Some(result as u64)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn small_powers() {
+        assert_eq!(mod_pow(2, 10, 1000), Some(24));
+        assert_eq!(mod_pow(3, 0, 7), Some(1));
+        assert_eq!(mod_pow(0, 5, 7), Some(0));
+    }
+
+    #[test]
+    fn fermat_little_theorem_holds() {
+        let p = 1_000_000_007;
+        for a in [2, 3, 5, 123_456_789] {
+            assert_eq!(mod_pow(a, p - 1, p), Some(1));
+        }
+    }
+
+    #[test]
+    fn large_modulus_does_not_overflow() {
+        // u64::MAX - 1 is congruent to -1, so its square is 1.
+        assert_eq!(mod_pow(u64::MAX - 1, 2, u64::MAX), Some(1));
+    }
+
+    #[test]
+    fn zero_modulus_is_rejected() {
+        assert_eq!(mod_pow(2, 3, 0), None);
+    }
+}
