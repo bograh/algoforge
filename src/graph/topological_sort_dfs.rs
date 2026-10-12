@@ -52,3 +52,49 @@ fn dfs_order(adj: &[Vec<usize>]) -> Result<Vec<usize>, Vec<usize>> {
     finished.reverse();
     Ok(finished)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn is_valid_order(adj: &[Vec<usize>], order: &[usize]) -> bool {
+        let mut pos = vec![0; adj.len()];
+        for (i, &v) in order.iter().enumerate() {
+            pos[v] = i;
+        }
+        order.len() == adj.len()
+            && adj
+                .iter()
+                .enumerate()
+                .all(|(u, vs)| vs.iter().all(|&v| pos[u] < pos[v]))
+    }
+
+    #[test]
+    fn orders_a_dag() {
+        let adj = vec![vec![1, 2], vec![3], vec![3], vec![]];
+        let order = topological_order(&adj).unwrap();
+        assert!(is_valid_order(&adj, &order));
+    }
+
+    #[test]
+    fn rejects_cyclic_graphs() {
+        assert_eq!(topological_order(&[vec![1], vec![2], vec![1]]), None);
+    }
+
+    #[test]
+    fn rejects_out_of_range_edges() {
+        assert_eq!(topological_order(&[vec![5]]), None);
+    }
+
+    #[test]
+    fn handles_disconnected_vertices() {
+        let adj = vec![vec![], vec![0], vec![], vec![2]];
+        let order = topological_order(&adj).unwrap();
+        assert!(is_valid_order(&adj, &order));
+    }
+
+    #[test]
+    fn empty_graph_has_empty_order() {
+        assert_eq!(topological_order(&[]), Some(vec![]));
+    }
+}
