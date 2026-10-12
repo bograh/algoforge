@@ -51,3 +51,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `strings::levenshtein`: Levenshtein distance
 - `math::prime_factorization`: Prime factorisation
 - `numeric::lu_decomposition`: LU decomposition
+- `dp::matrix_chain`: Matrix chain multiplication
