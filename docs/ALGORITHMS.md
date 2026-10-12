@@ -17,6 +17,7 @@
 ## graph
 
 - [`adjacency_list`](../src/graph/adjacency_list.rs): Builds directed or undirected adjacency lists from edge lists in O(V + E), with degree and transpose helpers.
+- [`bellman_ford`](../src/graph/bellman_ford.rs): Single-source shortest paths over edge lists with negative weights in O(V * E), detecting reachable negative cycles.
 - [`bfs`](../src/graph/bfs.rs): Level-order graph traversal giving visit order, unweighted shortest distances and shortest paths in O(V + E).
 - [`dfs`](../src/graph/dfs.rs): Iterative depth-first traversal with preorder, postorder and whole-graph postorder in O(V + E).
 - [`dijkstra`](../src/graph/dijkstra.rs): Shortest paths from one source over non-negative weights using a binary heap, in O((V + E) log V).
