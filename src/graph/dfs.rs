@@ -1,8 +1,26 @@
 //! Depth-first search.
+//!
+//! Explores as far as possible along each branch before backtracking. The
+//! implementation uses an explicit stack of `(vertex, next neighbour)` pairs
+//! instead of recursion, so very deep graphs cannot overflow the call stack.
+//! Preorder records a vertex when it is discovered; postorder records it once
+//! all of its descendants are finished.
+//!
+//! - Time: O(V + E)
+//! - Space: O(V) for the visited set and the stack
 
 /// Returns vertices reachable from `source` in DFS preorder.
 ///
 /// An out-of-range source yields an empty order.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::graph::dfs::dfs_preorder;
+///
+/// let adj = vec![vec![1, 2], vec![3], vec![3], vec![]];
+/// assert_eq!(dfs_preorder(&adj, 0), vec![0, 1, 3, 2]);
+/// ```
 pub fn dfs_preorder(adj: &[Vec<usize>], source: usize) -> Vec<usize> {
     traverse(adj, source).0
 }
@@ -10,6 +28,15 @@ pub fn dfs_preorder(adj: &[Vec<usize>], source: usize) -> Vec<usize> {
 /// Returns vertices reachable from `source` in DFS postorder.
 ///
 /// A vertex appears only after all vertices discovered through it.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::graph::dfs::dfs_postorder;
+///
+/// let adj = vec![vec![1, 2], vec![3], vec![3], vec![]];
+/// assert_eq!(dfs_postorder(&adj, 0), vec![3, 1, 2, 0]);
+/// ```
 pub fn dfs_postorder(adj: &[Vec<usize>], source: usize) -> Vec<usize> {
     traverse(adj, source).1
 }
@@ -48,6 +75,15 @@ fn traverse(adj: &[Vec<usize>], source: usize) -> (Vec<usize>, Vec<usize>) {
 ///
 /// Each vertex appears exactly once. This is the building block used by
 /// strongly connected component algorithms.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::graph::dfs::postorder_all;
+///
+/// let adj = vec![vec![1], vec![], vec![0]];
+/// assert_eq!(postorder_all(&adj), vec![1, 0, 2]);
+/// ```
 pub fn postorder_all(adj: &[Vec<usize>]) -> Vec<usize> {
     let mut seen = vec![false; adj.len()];
     let mut post = Vec::with_capacity(adj.len());
