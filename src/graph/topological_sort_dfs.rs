@@ -53,6 +53,13 @@ fn dfs_order(adj: &[Vec<usize>]) -> Result<Vec<usize>, Vec<usize>> {
     Ok(finished)
 }
 
+/// Returns one directed cycle as a vertex list, or `None` if the graph is acyclic.
+///
+/// Useful for explaining why a dependency graph cannot be scheduled.
+pub fn find_cycle(adj: &[Vec<usize>]) -> Option<Vec<usize>> {
+    dfs_order(adj).err().filter(|cycle| !cycle.is_empty())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -96,5 +103,23 @@ mod tests {
     #[test]
     fn empty_graph_has_empty_order() {
         assert_eq!(topological_order(&[]), Some(vec![]));
+    }
+
+    #[test]
+    fn find_cycle_returns_a_real_cycle() {
+        // 0 -> 1 -> 2 -> 1 contains the cycle 1 -> 2 -> 1.
+        let adj = vec![vec![1], vec![2], vec![1], vec![]];
+        let cycle = find_cycle(&adj).unwrap();
+        assert_eq!(cycle.len(), 2);
+        for w in cycle.windows(2) {
+            assert!(adj[w[0]].contains(&w[1]));
+        }
+        assert!(adj[*cycle.last().unwrap()].contains(&cycle[0]));
+    }
+
+    #[test]
+    fn find_cycle_is_none_for_dags() {
+        assert_eq!(find_cycle(&[vec![1], vec![]]), None);
+        assert_eq!(find_cycle(&[vec![9]]), None);
     }
 }
