@@ -1,4 +1,15 @@
 //! Miller-Rabin primality test.
+//!
+//! Writes `n - 1 = d * 2^s` with `d` odd, then checks that a base `a` either
+//! gives `a^d == 1` or reaches `-1` after at most `s - 1` squarings. A prime
+//! passes for every base. A composite passes only for a minority of bases,
+//! the "strong liars". The twelve bases from 2 to 37 are known to contain no
+//! liar for any `n` below 2^64, so the test is deterministic over `u64`.
+//!
+//! Each modular product goes through `u128`, so no intermediate value overflows.
+//!
+//! - Time: O(k log^2 n) for k bases, here k <= 12 (per base: O(log n) squarings)
+//! - Space: O(1)
 
 const BASES: [u64; 12] = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37];
 /// Below this bound, the first four bases alone decide primality.
@@ -40,6 +51,15 @@ fn is_strong_probable_prime(n: u64, a: u64, d: u64, s: u32) -> bool {
 ///
 /// The test is deterministic for every `u64`: the twelve bases up to 37 are
 /// enough to decide primality for all inputs below 2^64.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::math::miller_rabin::is_prime;
+///
+/// assert!(is_prime(1_000_000_007));
+/// assert!(!is_prime(561)); // a Carmichael number
+/// ```
 pub fn is_prime(n: u64) -> bool {
     if n < 2 {
         return false;
