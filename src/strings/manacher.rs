@@ -1,9 +1,27 @@
 //! Manacher's algorithm for the longest palindromic substring.
+//!
+//! Every palindrome is described by its centre and radius. Manacher's algorithm
+//! keeps the rightmost palindrome found so far, `[l, r]`, and reuses the mirror
+//! image of a centre inside it to start each new radius search near its answer.
+//! The two radius passes (odd-length and even-length palindromes) each move `r`
+//! only forwards, so the total number of character comparisons is linear.
+//!
+//! - Time: O(n) for all radii and the longest palindrome
+//! - Space: O(n) for the two radius arrays
+//! - Works on any slice of `T: PartialEq`
 
 use std::cmp::min;
 
 /// Returns the longest palindromic contiguous run of `s`. When several have the
 /// same length, the leftmost one is returned. Empty input yields an empty slice.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::strings::manacher::longest_palindrome;
+///
+/// assert_eq!(longest_palindrome(b"forgeeksskeegfor"), b"geeksskeeg");
+/// ```
 pub fn longest_palindrome<T: PartialEq>(s: &[T]) -> &[T] {
     let n = s.len();
     if n == 0 {
@@ -24,6 +42,14 @@ pub fn longest_palindrome<T: PartialEq>(s: &[T]) -> &[T] {
 
 /// Counts the palindromic substrings of `s`. Every occurrence counts, so
 /// `"aaa"` has six: three single characters, two `"aa"` and one `"aaa"`.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::strings::manacher::count_palindromic_substrings;
+///
+/// assert_eq!(count_palindromic_substrings(b"abba"), 6);
+/// ```
 pub fn count_palindromic_substrings<T: PartialEq>(s: &[T]) -> usize {
     let (odd, even) = radii(s);
     odd.iter().sum::<usize>() + even.iter().sum::<usize>()
