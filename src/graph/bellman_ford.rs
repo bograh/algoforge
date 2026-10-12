@@ -53,6 +53,25 @@ fn converge(n: usize, edges: &[(usize, usize, i64)], dist: &mut [Option<i64>]) -
     !relax_all(edges, dist)
 }
 
+/// Computes feasible potentials: distances from an implicit source joined to
+/// every vertex with weight zero.
+///
+/// Every vertex starts at distance `0`, so negative cycles are detected
+/// anywhere in the graph, not only those reachable from one source. Returns
+/// `None` on a negative cycle or an out-of-range endpoint. For every edge
+/// `(u, v, w)` the result satisfies `potential[v] <= potential[u] + w`, which
+/// is the property Johnson's algorithm relies on.
+pub fn bellman_ford_all(n: usize, edges: &[(usize, usize, i64)]) -> Option<Vec<i64>> {
+    if !in_range(n, edges) {
+        return None;
+    }
+    let mut dist = vec![Some(0); n];
+    if !converge(n, edges, &mut dist) {
+        return None;
+    }
+    Some(dist.into_iter().map(|d| d.unwrap_or(0)).collect())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -90,5 +109,25 @@ mod tests {
     fn invalid_input_returns_none() {
         assert_eq!(bellman_ford(2, &[], 5), None);
         assert_eq!(bellman_ford(2, &[(0, 2, 1)], 0), None);
+    }
+
+    #[test]
+    fn potentials_satisfy_every_edge() {
+        let edges = [(0, 1, 2), (1, 2, -4), (0, 2, 1), (2, 0, 3)];
+        let pot = bellman_ford_all(3, &edges).unwrap();
+        for &(u, v, w) in &edges {
+            assert!(pot[v] <= pot[u] + w);
+        }
+    }
+
+    #[test]
+    fn potentials_detect_isolated_negative_cycles() {
+        let edges = [(0, 1, 1), (2, 3, -1), (3, 2, -1)];
+        assert_eq!(bellman_ford_all(4, &edges), None);
+    }
+
+    #[test]
+    fn potentials_of_edgeless_graph_are_zero() {
+        assert_eq!(bellman_ford_all(3, &[]), Some(vec![0, 0, 0]));
     }
 }
