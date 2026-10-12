@@ -1,6 +1,26 @@
 //! Greatest common divisor and least common multiple.
+//!
+//! [`gcd`] uses the Euclidean algorithm: `gcd(a, b) = gcd(b, a mod b)` until the
+//! remainder is zero. [`lcm`] is derived from the identity
+//! `lcm(a, b) * gcd(a, b) = a * b`, dividing first to keep intermediate values
+//! small.
+//!
+//! - Time: O(log min(a, b)) for [`gcd`], one gcd call plus one multiplication
+//!   for [`lcm`]
+//! - Space: O(1)
 
 /// Returns the greatest common divisor of `a` and `b`.
+///
+/// `gcd(0, 0)` is defined as `0`.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::math::gcd_lcm::gcd;
+///
+/// assert_eq!(gcd(84, 36), 12);
+/// assert_eq!(gcd(0, 7), 7);
+/// ```
 pub fn gcd(mut a: u64, mut b: u64) -> u64 {
     while b != 0 {
         (a, b) = (b, a % b);
@@ -8,7 +28,17 @@ pub fn gcd(mut a: u64, mut b: u64) -> u64 {
     a
 }
 
-/// Returns the least common multiple of `a` and `b`, or `None` on overflow.
+/// Returns the least common multiple of `a` and `b`, or `None` if the result
+/// does not fit in a `u64`.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::math::gcd_lcm::lcm;
+///
+/// assert_eq!(lcm(4, 6), Some(12));
+/// assert_eq!(lcm(u64::MAX, 2), None);
+/// ```
 pub fn lcm(a: u64, b: u64) -> Option<u64> {
     if a == 0 || b == 0 {
         return Some(0);
