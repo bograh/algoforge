@@ -56,3 +56,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `graph::a_star_grid`: A* grid pathfinding
 - `strings::damerau_levenshtein`: Damerau-Levenshtein distance
 - `math::euler_totient`: Euler's totient function
+- `numeric::matrix`: Matrix multiplication
