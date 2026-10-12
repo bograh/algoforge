@@ -1,13 +1,42 @@
 //! Binary insertion sort.
+//!
+//! A variant of insertion sort that finds where each element belongs with a
+//! binary search over the sorted prefix, then shifts the block in one rotation.
+//! The search needs only O(log n) comparisons per element, but moving elements
+//! still costs O(n) per insertion, so the overall running time stays quadratic.
+//!
+//! - Time: O(n log n) comparisons, O(n^2) element moves in the worst case
+//! - Space: O(1)
+//! - Stable: yes, the insertion point is placed after every equal element
 
 use std::cmp::Ordering;
 
 /// Sorts a slice in ascending order, finding each insertion point by binary search.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::sorting::binary_insertion_sort::binary_insertion_sort;
+///
+/// let mut v = vec![4, 1, 3, 2];
+/// binary_insertion_sort(&mut v);
+/// assert_eq!(v, [1, 2, 3, 4]);
+/// ```
 pub fn binary_insertion_sort<T: Ord>(data: &mut [T]) {
     binary_insertion_sort_by(data, |a, b| a.cmp(b));
 }
 
 /// Sorts a slice with a custom comparator using binary insertion sort.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::sorting::binary_insertion_sort::binary_insertion_sort_by;
+///
+/// let mut v = vec![1, 5, 2];
+/// binary_insertion_sort_by(&mut v, |a, b| b.cmp(a));
+/// assert_eq!(v, [5, 2, 1]);
+/// ```
 pub fn binary_insertion_sort_by<T, F>(data: &mut [T], mut compare: F)
 where
     F: FnMut(&T, &T) -> Ordering,
