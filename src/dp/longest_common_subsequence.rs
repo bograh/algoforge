@@ -16,8 +16,23 @@ fn lcs_table<T: PartialEq>(a: &[T], b: &[T]) -> Vec<Vec<usize>> {
 }
 
 /// Returns the length of the longest subsequence common to `a` and `b`.
+///
+/// Uses two rows of the table, sized by the shorter input.
 pub fn lcs_length<T: PartialEq>(a: &[T], b: &[T]) -> usize {
-    lcs_table(a, b)[a.len()][b.len()]
+    let (short, long) = if a.len() <= b.len() { (a, b) } else { (b, a) };
+    let mut prev = vec![0usize; short.len() + 1];
+    let mut curr = vec![0usize; short.len() + 1];
+    for x in long {
+        for (j, y) in short.iter().enumerate() {
+            curr[j + 1] = if x == y {
+                prev[j] + 1
+            } else {
+                prev[j + 1].max(curr[j])
+            };
+        }
+        std::mem::swap(&mut prev, &mut curr);
+    }
+    prev[short.len()]
 }
 
 /// Returns one longest subsequence common to `a` and `b`.
@@ -90,5 +105,14 @@ mod tests {
         let a = [1, 3, 4, 1, 2, 1, 3];
         let b = [3, 4, 1, 2, 1, 3, 3];
         assert_eq!(longest_common_subsequence(&a, &b), [3, 4, 1, 2, 1, 3]);
+    }
+
+    #[test]
+    fn length_is_symmetric_and_matches_traceback() {
+        let a = chars("AGGTAB");
+        let b = chars("GXTXAYB");
+        assert_eq!(lcs_length(&a, &b), 4);
+        assert_eq!(lcs_length(&b, &a), 4);
+        assert_eq!(lcs_length(&a, &b), longest_common_subsequence(&a, &b).len());
     }
 }
