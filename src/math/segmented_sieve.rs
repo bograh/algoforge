@@ -37,3 +37,40 @@ pub fn segmented_sieve(low: u64, high: u64) -> Vec<u64> {
         .map(|i| low + i as u64)
         .collect()
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn is_prime(n: u64) -> bool {
+        n >= 2 && (2..).take_while(|d| d * d <= n).all(|d| n % d != 0)
+    }
+
+    #[test]
+    fn primes_between_ten_and_fifty() {
+        assert_eq!(
+            segmented_sieve(10, 50),
+            [11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47]
+        );
+    }
+
+    #[test]
+    fn matches_trial_division_on_a_window() {
+        let expected: Vec<u64> = (1000..=2000).filter(|&n| is_prime(n)).collect();
+        assert_eq!(segmented_sieve(1000, 2000), expected);
+    }
+
+    #[test]
+    fn empty_when_range_is_reversed() {
+        assert!(segmented_sieve(10, 5).is_empty());
+    }
+
+    #[test]
+    fn window_far_from_zero() {
+        let (low, high) = (1_000_000_000, 1_000_000_200);
+        let expected: Vec<u64> = (low..=high).filter(|&n| is_prime(n)).collect();
+        let found = segmented_sieve(low, high);
+        assert_eq!(found, expected);
+        assert!(found.contains(&1_000_000_007));
+    }
+}
