@@ -25,3 +25,40 @@ pub fn build_adjacency_list(
 pub fn degrees(adj: &[Vec<usize>]) -> Vec<usize> {
     adj.iter().map(Vec::len).collect()
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn directed_edges_go_one_way() {
+        let adj = build_adjacency_list(3, &[(0, 1), (1, 2)], true).unwrap();
+        assert_eq!(adj, vec![vec![1], vec![2], vec![]]);
+    }
+
+    #[test]
+    fn undirected_edges_are_mirrored() {
+        let adj = build_adjacency_list(3, &[(0, 1), (1, 2)], false).unwrap();
+        assert_eq!(adj, vec![vec![1], vec![0, 2], vec![1]]);
+    }
+
+    #[test]
+    fn out_of_range_endpoint_is_rejected() {
+        assert!(build_adjacency_list(2, &[(0, 2)], true).is_none());
+        assert!(build_adjacency_list(2, &[(5, 0)], false).is_none());
+    }
+
+    #[test]
+    fn empty_graph_and_degrees() {
+        let adj = build_adjacency_list(0, &[], true).unwrap();
+        assert!(adj.is_empty());
+        let adj = build_adjacency_list(4, &[(0, 1), (0, 2), (2, 3)], true).unwrap();
+        assert_eq!(degrees(&adj), vec![2, 0, 1, 0]);
+    }
+
+    #[test]
+    fn parallel_edges_are_kept() {
+        let adj = build_adjacency_list(2, &[(0, 1), (0, 1)], true).unwrap();
+        assert_eq!(adj[0], vec![1, 1]);
+    }
+}
