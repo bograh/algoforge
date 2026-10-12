@@ -1,11 +1,32 @@
 //! Quickselect.
-
+//!
+//! Quicksort's partition step, applied to only one side at a time. A pivot is
+//! chosen and the slice is partitioned around it. If the rank `k` falls in the
+//! pivot's final region, the answer is found. Otherwise the search continues in
+//! the side that contains `k`.
+//!
+//! The median-of-three style midpoint pivot works well on typical inputs. Worst
+//! cases are possible, which is why `median_of_medians` exists as a guaranteed
+//! linear alternative.
+//!
+//! - Time: O(n) expected, O(n^2) worst case
+//! - Space: O(1) (iterative, in place)
 use std::cmp::Ordering;
 
 /// Returns the `k`-th smallest element (0-based), reordering `data` in the process.
 ///
 /// Uses a three-way partition, so runs of equal values are placed in one step and
 /// all-equal input is handled in linear time.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::searching::quickselect::quickselect;
+///
+/// let mut v = [7, 1, 5, 3, 9];
+/// // The median of five values is the element of rank 2.
+/// assert_eq!(quickselect(&mut v, 2).copied(), Some(5));
+/// ```
 pub fn quickselect<T: Ord + Clone>(data: &mut [T], k: usize) -> Option<&T> {
     if k >= data.len() {
         return None;
