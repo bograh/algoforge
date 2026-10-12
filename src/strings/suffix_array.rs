@@ -28,6 +28,16 @@ pub fn suffix_array(s: &[u8]) -> Vec<usize> {
     sa
 }
 
+/// Returns the inverse of a suffix array: `rank[i]` is the position of the
+/// suffix starting at `i` within `sa`. `sa` must be a permutation of `0..n`.
+pub fn inverse_suffix_array(sa: &[usize]) -> Vec<usize> {
+    let mut rank = vec![0; sa.len()];
+    for (position, &start) in sa.iter().enumerate() {
+        rank[start] = position;
+    }
+    rank
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -76,5 +86,12 @@ mod tests {
             })
             .collect();
         assert_eq!(suffix_array(&text), naive(&text));
+    }
+
+    #[test]
+    fn inverse_maps_suffix_to_position() {
+        let sa = suffix_array(b"banana");
+        assert_eq!(inverse_suffix_array(&sa), [3, 2, 5, 1, 4, 0]);
+        assert!(inverse_suffix_array(&[]).is_empty());
     }
 }
