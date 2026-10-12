@@ -56,6 +56,28 @@ fn grow(
     (total, edges)
 }
 
+/// Returns a minimum spanning forest: one tree per connected component.
+///
+/// Unlike [`prim_mst`], disconnected graphs are accepted. Returns the total
+/// weight and all tree edges, or `None` for an invalid index.
+pub fn prim_forest(adj: &[Vec<(usize, u64)>]) -> Option<Mst> {
+    let n = adj.len();
+    if adj.iter().flatten().any(|&(v, _)| v >= n) {
+        return None;
+    }
+    let mut in_tree = vec![false; n];
+    let mut total = 0;
+    let mut edges = Vec::new();
+    for root in 0..n {
+        if !in_tree[root] {
+            let (w, mut added) = grow(adj, root, &mut in_tree);
+            total += w;
+            edges.append(&mut added);
+        }
+    }
+    Some((total, edges))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -110,5 +132,19 @@ mod tests {
     #[test]
     fn invalid_index_is_rejected() {
         assert_eq!(prim_mst(&[vec![(3, 1)], vec![]]), None);
+    }
+
+    #[test]
+    fn forest_spans_each_component() {
+        let adj = undirected(5, &[(0, 1, 2), (1, 2, 3), (3, 4, 5)]);
+        let (total, edges) = prim_forest(&adj).unwrap();
+        assert_eq!(total, 10);
+        assert_eq!(edges.len(), 3);
+    }
+
+    #[test]
+    fn forest_matches_tree_when_connected() {
+        let adj = undirected(3, &[(0, 1, 1), (1, 2, 2), (0, 2, 3)]);
+        assert_eq!(prim_forest(&adj).unwrap().0, prim_mst(&adj).unwrap().0);
     }
 }
