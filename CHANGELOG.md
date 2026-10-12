@@ -17,3 +17,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `math::extended_gcd`: Extended Euclidean algorithm
 - `dp::knapsack_01`: 0/1 knapsack
 - `sorting::insertion_sort`: Insertion sort
+- `graph::dfs`: Depth-first search
