@@ -1,13 +1,42 @@
 //! Selection sort.
+//!
+//! Divides the slice into a sorted prefix and an unsorted suffix. On each pass
+//! it finds the minimum of the suffix and swaps it into the first unsorted
+//! position. Only one swap happens per pass, which makes it attractive when
+//! writes are expensive, but the comparison count is the same for every input.
+//!
+//! - Time: O(n^2) best, average and worst
+//! - Space: O(1)
+//! - Stable: no (the swap can move equal elements past each other)
 
 use std::cmp::Ordering;
 
 /// Sorts a slice in ascending order by repeatedly selecting the minimum.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::sorting::selection_sort::selection_sort;
+///
+/// let mut v = vec![4, 1, 3, 2];
+/// selection_sort(&mut v);
+/// assert_eq!(v, [1, 2, 3, 4]);
+/// ```
 pub fn selection_sort<T: Ord>(data: &mut [T]) {
     selection_sort_by(data, |a, b| a.cmp(b));
 }
 
 /// Sorts a slice with a custom comparator using selection sort.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::sorting::selection_sort::selection_sort_by;
+///
+/// let mut v = vec![1, 5, 2];
+/// selection_sort_by(&mut v, |a, b| b.cmp(a));
+/// assert_eq!(v, [5, 2, 1]);
+/// ```
 pub fn selection_sort_by<T, F>(data: &mut [T], mut compare: F)
 where
     F: FnMut(&T, &T) -> Ordering,
@@ -27,6 +56,16 @@ where
 }
 
 /// Sorts a slice by a key extracted from each element using selection sort.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::sorting::selection_sort::selection_sort_by_key;
+///
+/// let mut words = vec!["hello", "a", "xyz"];
+/// selection_sort_by_key(&mut words, |w| w.len());
+/// assert_eq!(words, ["a", "xyz", "hello"]);
+/// ```
 pub fn selection_sort_by_key<T, K, F>(data: &mut [T], mut key: F)
 where
     K: Ord,
