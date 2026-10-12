@@ -8,6 +8,8 @@ pub fn dual_pivot_quick_sort<T: Ord>(data: &mut [T]) {
 }
 
 /// Sorts a slice with a custom comparator using dual-pivot quicksort.
+///
+/// Slices shorter than `INSERTION_CUTOFF` are finished with insertion sort.
 pub fn dual_pivot_quick_sort_by<T, F>(data: &mut [T], mut compare: F)
 where
     F: FnMut(&T, &T) -> Ordering,
@@ -15,13 +17,16 @@ where
     dual_pivot_rec(data, &mut compare);
 }
 
+const INSERTION_CUTOFF: usize = 27;
+
 /// Recursive worker that shares one comparator across every level of the split.
 fn dual_pivot_rec<T, F>(data: &mut [T], compare: &mut F)
 where
     F: FnMut(&T, &T) -> Ordering,
 {
     let n = data.len();
-    if n < 2 {
+    if n < INSERTION_CUTOFF {
+        insertion_sort(data, compare);
         return;
     }
     let last = n - 1;
@@ -62,6 +67,20 @@ where
     dual_pivot_rec(less, compare);
     dual_pivot_rec(middle, compare);
     dual_pivot_rec(greater, compare);
+}
+
+/// Plain insertion sort used for small partitions.
+fn insertion_sort<T, F>(data: &mut [T], compare: &mut F)
+where
+    F: FnMut(&T, &T) -> Ordering,
+{
+    for i in 1..data.len() {
+        let mut j = i;
+        while j > 0 && compare(&data[j - 1], &data[j]) == Ordering::Greater {
+            data.swap(j - 1, j);
+            j -= 1;
+        }
+    }
 }
 
 #[cfg(test)]
@@ -116,5 +135,13 @@ mod tests {
             dual_pivot_quick_sort(&mut v);
             assert_eq!(v, expected, "length {len}");
         }
+    }
+
+    #[test]
+    fn large_input_with_many_duplicates() {
+        let mut v: Vec<u32> = (0..5000).map(|i| (i * 7919) % 10).collect();
+        dual_pivot_quick_sort(&mut v);
+        assert!(v.windows(2).all(|w| w[0] <= w[1]));
+        assert_eq!(v.len(), 5000);
     }
 }
