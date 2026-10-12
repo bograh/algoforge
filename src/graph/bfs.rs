@@ -48,3 +48,44 @@ pub fn bfs_distances(adj: &[Vec<usize>], source: usize) -> Vec<Option<usize>> {
     }
     dist
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn sample() -> Vec<Vec<usize>> {
+        // 0 -> 1 -> 3, 0 -> 2 -> 3, 3 -> 4, and 5 is isolated.
+        vec![vec![1, 2], vec![3], vec![3], vec![4], vec![], vec![]]
+    }
+
+    #[test]
+    fn visits_in_level_order() {
+        assert_eq!(bfs_order(&sample(), 0), vec![0, 1, 2, 3, 4]);
+    }
+
+    #[test]
+    fn computes_distances() {
+        let dist = bfs_distances(&sample(), 0);
+        assert_eq!(dist[0], Some(0));
+        assert_eq!(dist[3], Some(2));
+        assert_eq!(dist[4], Some(3));
+    }
+
+    #[test]
+    fn unreachable_vertices_are_skipped() {
+        assert_eq!(bfs_order(&sample(), 1), vec![1, 3, 4]);
+        assert_eq!(bfs_distances(&sample(), 1)[0], None);
+        assert_eq!(bfs_distances(&sample(), 0)[5], None);
+    }
+
+    #[test]
+    fn out_of_range_source_is_empty() {
+        assert!(bfs_order(&sample(), 99).is_empty());
+        assert!(bfs_distances(&sample(), 99).iter().all(Option::is_none));
+    }
+
+    #[test]
+    fn single_vertex_graph() {
+        assert_eq!(bfs_order(&[vec![]], 0), vec![0]);
+    }
+}
