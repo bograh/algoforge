@@ -1,6 +1,28 @@
 //! Extended Euclidean algorithm.
+//!
+//! Besides the gcd, the extended algorithm tracks Bezout coefficients `x` and
+//! `y` such that `a * x + b * y = gcd(a, b)`. It runs the ordinary Euclidean
+//! division steps and applies the same quotients to two extra columns of
+//! coefficients. The coefficients are bounded by the inputs in magnitude, so
+//! they are returned as `i128` and cannot overflow for `u64` inputs.
+//!
+//! [`solve_linear_diophantine`] builds on the same identity: it scales the
+//! Bezout pair by `c / gcd(a, b)` when that quotient is an integer.
+//!
+//! - Time: O(log min(a, b))
+//! - Space: O(1)
 
 /// Returns `(g, x, y)` with `g = gcd(a, b)` and `a * x + b * y == g`.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::math::extended_gcd::extended_gcd;
+///
+/// let (g, x, y) = extended_gcd(240, 46);
+/// assert_eq!((g, x, y), (2, -9, 47));
+/// assert_eq!(240 * x + 46 * y, 2);
+/// ```
 pub fn extended_gcd(a: u64, b: u64) -> (u64, i128, i128) {
     let (mut old_r, mut r) = (i128::from(a), i128::from(b));
     let (mut old_s, mut s) = (1i128, 0i128);
@@ -18,6 +40,16 @@ pub fn extended_gcd(a: u64, b: u64) -> (u64, i128, i128) {
 ///
 /// Returns one particular solution `(x, y)`, or `None` when no integer solution
 /// exists. When `a == b == 0`, only `c == 0` is solvable.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::math::extended_gcd::solve_linear_diophantine;
+///
+/// let (x, y) = solve_linear_diophantine(6, 9, 12).unwrap();
+/// assert_eq!(6 * x + 9 * y, 12);
+/// assert_eq!(solve_linear_diophantine(6, 9, 4), None);
+/// ```
 pub fn solve_linear_diophantine(a: u64, b: u64, c: u64) -> Option<(i128, i128)> {
     let (g, x, y) = extended_gcd(a, b);
     if g == 0 {
