@@ -1,3 +1,4 @@
 //! Dynamic programming problems.
 
 pub mod fibonacci_memo;
+pub mod knapsack_01;
