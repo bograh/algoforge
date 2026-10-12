@@ -96,3 +96,96 @@ pub fn lu_decompose(a: &[Vec<f64>]) -> Option<Lu> {
         permutation,
     })
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn assert_close(actual: &[f64], expected: &[f64]) {
+        assert_eq!(actual.len(), expected.len());
+        for (x, y) in actual.iter().zip(expected) {
+            assert!((x - y).abs() < 1e-9, "{x} != {y}");
+        }
+    }
+
+    fn matmul(a: &[Vec<f64>], b: &[Vec<f64>]) -> Vec<Vec<f64>> {
+        (0..a.len())
+            .map(|i| {
+                (0..b[0].len())
+                    .map(|j| (0..b.len()).map(|k| a[i][k] * b[k][j]).sum())
+                    .collect()
+            })
+            .collect()
+    }
+
+    fn sample() -> Vec<Vec<f64>> {
+        vec![
+            vec![2.0, 1.0, 1.0],
+            vec![4.0, -6.0, 0.0],
+            vec![-2.0, 7.0, 2.0],
+        ]
+    }
+
+    #[test]
+    fn factors_satisfy_p_a_equals_l_u() {
+        let a = sample();
+        let lu = lu_decompose(&a).unwrap();
+        let pa: Vec<Vec<f64>> = lu.permutation().iter().map(|&p| a[p].clone()).collect();
+        let product = matmul(lu.lower(), lu.upper());
+        for (row_pa, row_lu) in pa.iter().zip(&product) {
+            assert_close(row_lu, row_pa);
+        }
+    }
+
+    #[test]
+    fn lower_is_unit_triangular_and_upper_is_triangular() {
+        let lu = lu_decompose(&sample()).unwrap();
+        for i in 0..3 {
+            assert!((lu.lower()[i][i] - 1.0).abs() < 1e-12);
+            for j in i + 1..3 {
+                assert_eq!(lu.lower()[i][j], 0.0);
+            }
+            for j in 0..i {
+                assert_eq!(lu.upper()[i][j], 0.0);
+            }
+        }
+    }
+
+    #[test]
+    fn solve_matches_known_solution() {
+        // Choose x first, compute b = A x, then recover x from the factorisation.
+        let a = sample();
+        let x_true = [1.0, -2.0, 3.0];
+        let b: Vec<f64> = a
+            .iter()
+            .map(|row| row.iter().zip(&x_true).map(|(c, v)| c * v).sum())
+            .collect();
+        let x = lu_decompose(&a).unwrap().solve(&b).unwrap();
+        assert_close(&x, &x_true);
+    }
+
+    #[test]
+    fn solve_rejects_wrong_length() {
+        let lu = lu_decompose(&sample()).unwrap();
+        assert_eq!(lu.solve(&[1.0, 2.0]), None);
+    }
+
+    #[test]
+    fn singular_matrix_gives_none() {
+        let a = vec![vec![1.0, 2.0], vec![2.0, 4.0]];
+        assert_eq!(lu_decompose(&a), None);
+    }
+
+    #[test]
+    fn non_square_gives_none() {
+        let a = vec![vec![1.0, 2.0, 3.0], vec![4.0, 5.0, 6.0]];
+        assert_eq!(lu_decompose(&a), None);
+    }
+
+    #[test]
+    fn pivoting_records_row_order() {
+        let a = vec![vec![0.0, 1.0], vec![1.0, 0.0]];
+        let lu = lu_decompose(&a).unwrap();
+        assert_eq!(lu.permutation(), &[1, 0]);
+    }
+}
