@@ -14,6 +14,22 @@ pub fn extended_gcd(a: u64, b: u64) -> (u64, i128, i128) {
     (old_r as u64, old_s, old_t)
 }
 
+/// Solves `a * x + b * y == c` over the integers.
+///
+/// Returns one particular solution `(x, y)`, or `None` when no integer solution
+/// exists. When `a == b == 0`, only `c == 0` is solvable.
+pub fn solve_linear_diophantine(a: u64, b: u64, c: u64) -> Option<(i128, i128)> {
+    let (g, x, y) = extended_gcd(a, b);
+    if g == 0 {
+        return (c == 0).then_some((0, 0));
+    }
+    if c % g != 0 {
+        return None;
+    }
+    let k = i128::from(c / g);
+    Some((x.checked_mul(k)?, y.checked_mul(k)?))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -50,5 +66,20 @@ mod tests {
         let (g, _, _) = extended_gcd(35, 64);
         assert_eq!(g, 1);
         assert_bezout(35, 64);
+    }
+
+    #[test]
+    fn diophantine_solutions_satisfy_equation() {
+        for (a, b, c) in [(6, 9, 3), (6, 9, 12), (240, 46, 10)] {
+            let (x, y) = solve_linear_diophantine(a, b, c).unwrap();
+            assert_eq!(i128::from(a) * x + i128::from(b) * y, i128::from(c));
+        }
+    }
+
+    #[test]
+    fn diophantine_without_solution() {
+        assert_eq!(solve_linear_diophantine(6, 9, 4), None);
+        assert_eq!(solve_linear_diophantine(0, 0, 3), None);
+        assert_eq!(solve_linear_diophantine(0, 0, 0), Some((0, 0)));
     }
 }
