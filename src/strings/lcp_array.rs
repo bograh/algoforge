@@ -37,3 +37,62 @@ pub fn lcp_array(s: &[u8], sa: &[usize]) -> Option<Vec<usize>> {
     }
     Some(lcp)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Suffix array by direct sorting, used only to build inputs for the tests.
+    fn suffix_array_naive(s: &[u8]) -> Vec<usize> {
+        let mut sa: Vec<usize> = (0..s.len()).collect();
+        sa.sort_by(|&a, &b| s[a..].cmp(&s[b..]));
+        sa
+    }
+
+    #[test]
+    fn banana_lcp_values() {
+        let s = b"banana";
+        let sa = suffix_array_naive(s);
+        assert_eq!(sa, [5, 3, 1, 0, 4, 2]);
+        assert_eq!(lcp_array(s, &sa), Some(vec![0, 1, 3, 0, 0, 2]));
+    }
+
+    #[test]
+    fn empty_input_gives_empty_array() {
+        assert_eq!(lcp_array(b"", &[]), Some(Vec::new()));
+    }
+
+    #[test]
+    fn repeated_characters_grow_by_one() {
+        let s = b"aaaa";
+        let sa = suffix_array_naive(s);
+        assert_eq!(lcp_array(s, &sa), Some(vec![0, 1, 2, 3]));
+    }
+
+    #[test]
+    fn rejects_length_mismatch_and_non_permutations() {
+        assert_eq!(lcp_array(b"ab", &[0]), None);
+        assert_eq!(lcp_array(b"ab", &[0, 0]), None);
+        assert_eq!(lcp_array(b"ab", &[0, 2]), None);
+    }
+
+    #[test]
+    fn matches_direct_comparison_on_pseudo_random_text() {
+        let mut state: u64 = 11;
+        let s: Vec<u8> = (0..200)
+            .map(|_| {
+                state = state
+                    .wrapping_mul(6364136223846793005)
+                    .wrapping_add(1442695040888963407);
+                b"ab"[(state >> 33) as usize % 2]
+            })
+            .collect();
+        let sa = suffix_array_naive(&s);
+        let lcp = lcp_array(&s, &sa).unwrap();
+        for i in 1..s.len() {
+            let (a, b) = (&s[sa[i - 1]..], &s[sa[i]..]);
+            let common = a.iter().zip(b).take_while(|(x, y)| x == y).count();
+            assert_eq!(lcp[i], common);
+        }
+    }
+}
