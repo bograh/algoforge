@@ -1,4 +1,13 @@
 //! All-pairs shortest paths with the Floyd-Warshall algorithm.
+//!
+//! Dynamic programming over intermediate vertices: after allowing vertices
+//! `0..=k` as intermediates, `dist[i][j]` holds the best distance found so far.
+//! Processing one intermediate vertex `k` at a time handles every pair in a
+//! single triple loop. A negative value on the diagonal reveals a negative
+//! cycle.
+//!
+//! - Time: O(V^3)
+//! - Space: O(V^2)
 
 /// Distance matrix where `None` marks an unreachable pair.
 pub type Matrix = Vec<Vec<Option<i64>>>;
@@ -8,6 +17,17 @@ pub type Matrix = Vec<Vec<Option<i64>>>;
 /// `result[i][j]` is the shortest distance from `i` to `j`, or `None` when
 /// `j` is unreachable. Returns `None` on an out-of-range endpoint or a
 /// negative cycle.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::graph::floyd_warshall::floyd_warshall;
+///
+/// let edges = [(0, 1, 3), (1, 2, 4), (0, 2, 10)];
+/// let dist = floyd_warshall(3, &edges).unwrap();
+/// assert_eq!(dist[0][2], Some(7));
+/// assert_eq!(dist[2][0], None);
+/// ```
 pub fn floyd_warshall(n: usize, edges: &[(usize, usize, i64)]) -> Option<Matrix> {
     run(n, edges).map(|(dist, _)| dist)
 }
@@ -62,6 +82,15 @@ fn run(n: usize, edges: &[(usize, usize, i64)]) -> Option<(Matrix, Vec<Vec<Optio
 ///
 /// Uses the `next` table from the same pass that computed the distances, so
 /// the route costs exactly the distance reported by [`floyd_warshall`].
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::graph::floyd_warshall::shortest_route;
+///
+/// let edges = [(0, 1, 3), (1, 2, 4), (0, 2, 10)];
+/// assert_eq!(shortest_route(3, &edges, 0, 2), Some(vec![0, 1, 2]));
+/// ```
 pub fn shortest_route(
     n: usize,
     edges: &[(usize, usize, i64)],
