@@ -1,5 +1,8 @@
 //! Minimum spanning tree with Prim's algorithm.
 
+use std::cmp::Reverse;
+use std::collections::BinaryHeap;
+
 /// Total weight and edges `(from, to, weight)` of a spanning tree or forest.
 pub type Mst = (u64, Vec<(usize, usize, u64)>);
 
@@ -8,6 +11,47 @@ pub type Mst = (u64, Vec<(usize, usize, u64)>);
 ///
 /// `adj` must be symmetric: every undirected edge appears in both lists.
 /// Returns `None` if the graph is disconnected or contains an invalid index.
-pub fn prim_mst(_adj: &[Vec<(usize, u64)>]) -> Option<Mst> {
-    todo!()
+pub fn prim_mst(adj: &[Vec<(usize, u64)>]) -> Option<Mst> {
+    let n = adj.len();
+    if adj.iter().flatten().any(|&(v, _)| v >= n) {
+        return None;
+    }
+    if n == 0 {
+        return Some((0, Vec::new()));
+    }
+    let mut in_tree = vec![false; n];
+    let (total, edges) = grow(adj, 0, &mut in_tree);
+    (edges.len() + 1 == n).then_some((total, edges))
+}
+
+/// Grows the tree containing `root` over vertices not yet in `in_tree`.
+///
+/// Always takes the cheapest edge leaving the tree. Returns the added weight
+/// and the edges added.
+fn grow(
+    adj: &[Vec<(usize, u64)>],
+    root: usize,
+    in_tree: &mut [bool],
+) -> (u64, Vec<(usize, usize, u64)>) {
+    let mut total = 0;
+    let mut edges = Vec::new();
+    // Heap entries are (edge weight, vertex, vertex it was reached from).
+    let mut frontier = BinaryHeap::new();
+    frontier.push(Reverse((0u64, root, root)));
+    while let Some(Reverse((w, v, from))) = frontier.pop() {
+        if in_tree[v] {
+            continue;
+        }
+        in_tree[v] = true;
+        if v != from {
+            total += w;
+            edges.push((from, v, w));
+        }
+        for &(to, weight) in &adj[v] {
+            if !in_tree[to] {
+                frontier.push(Reverse((weight, to, v)));
+            }
+        }
+    }
+    (total, edges)
 }
