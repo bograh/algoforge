@@ -1,8 +1,30 @@
 //! Merge sort.
+//!
+//! Divide and conquer: split the slice in half, sort each half recursively, then
+//! merge the two sorted halves by repeatedly taking the smaller front element.
+//! The merge is stable because ties always take the element from the left half.
+//! When the halves are already in order the merge is skipped entirely.
+//!
+//! - Time: O(n log n) worst, average and best
+//! - Space: O(n) for the merge buffer
+//! - Stable: yes
+//!
+//! The implementation keeps the whole sort safe by cloning elements into the
+//! merge buffer, so `T` must implement `Clone`.
 
 use std::cmp::Ordering;
 
 /// Sorts a slice in ascending order using top-down merge sort.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::sorting::merge_sort::merge_sort;
+///
+/// let mut v = vec![6, 2, 5, 1, 4];
+/// merge_sort(&mut v);
+/// assert_eq!(v, [1, 2, 4, 5, 6]);
+/// ```
 pub fn merge_sort<T: Ord + Clone>(data: &mut [T]) {
     merge_sort_by(data, |a, b| a.cmp(b));
 }
@@ -11,6 +33,16 @@ pub fn merge_sort<T: Ord + Clone>(data: &mut [T]) {
 ///
 /// If the two sorted halves are already in order, the merge is skipped, so
 /// sorted input costs only one comparison per recursion node.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::sorting::merge_sort::merge_sort_by;
+///
+/// let mut v = vec![1, 5, 2];
+/// merge_sort_by(&mut v, |a, b| b.cmp(a));
+/// assert_eq!(v, [5, 2, 1]);
+/// ```
 pub fn merge_sort_by<T, F>(data: &mut [T], mut compare: F)
 where
     T: Clone,
@@ -54,6 +86,16 @@ where
 }
 
 /// Sorts a slice by a key extracted from each element using merge sort.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::sorting::merge_sort::merge_sort_by_key;
+///
+/// let mut v = vec![("b", 2), ("a", 1), ("c", 2)];
+/// merge_sort_by_key(&mut v, |p| p.1);
+/// assert_eq!(v, [("a", 1), ("b", 2), ("c", 2)]);
+/// ```
 pub fn merge_sort_by_key<T, K, F>(data: &mut [T], mut key: F)
 where
     T: Clone,
