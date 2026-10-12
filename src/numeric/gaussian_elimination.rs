@@ -1,15 +1,22 @@
 //! Gaussian elimination for linear systems.
 
-const SINGULAR_EPS: f64 = 1e-12;
+/// Relative pivot threshold: a pivot below this fraction of the largest matrix
+/// entry is treated as zero.
+const RELATIVE_SINGULAR_EPS: f64 = 1e-12;
 
 /// Solves `a * x = b` for `x` by Gaussian elimination with partial pivoting.
 ///
 /// Returns `None` if `a` is not square, does not match `b`, or is singular.
+/// Singularity is judged relative to the largest entry of `a`, so scaling the
+/// whole system does not change the answer.
 pub fn gaussian_elimination(a: &[Vec<f64>], b: &[f64]) -> Option<Vec<f64>> {
     let n = a.len();
     if b.len() != n || a.iter().any(|row| row.len() != n) {
         return None;
     }
+    let scale = a.iter().flatten().fold(0.0_f64, |acc, &v| acc.max(v.abs()));
+    let threshold = RELATIVE_SINGULAR_EPS * scale;
+
     let mut m: Vec<Vec<f64>> = a
         .iter()
         .zip(b)
@@ -22,7 +29,7 @@ pub fn gaussian_elimination(a: &[Vec<f64>], b: &[f64]) -> Option<Vec<f64>> {
 
     for col in 0..n {
         let pivot_row = (col..n).max_by(|&i, &j| m[i][col].abs().total_cmp(&m[j][col].abs()))?;
-        if m[pivot_row][col].abs() < SINGULAR_EPS {
+        if m[pivot_row][col].abs() <= threshold {
             return None;
         }
         m.swap(col, pivot_row);
@@ -97,5 +104,19 @@ mod tests {
     #[test]
     fn empty_system_has_empty_solution() {
         assert_eq!(gaussian_elimination(&[], &[]), Some(vec![]));
+    }
+
+    #[test]
+    fn tiny_scale_is_not_mistaken_for_singular() {
+        // Every entry is 1e-20, yet the system is perfectly well conditioned.
+        let a = vec![vec![2e-20, 1e-20], vec![1e-20, 3e-20]];
+        let x = gaussian_elimination(&a, &[4e-20, 7e-20]).unwrap();
+        assert_close(&x, &[1.0, 2.0]);
+    }
+
+    #[test]
+    fn zero_matrix_gives_none() {
+        let a = vec![vec![0.0, 0.0], vec![0.0, 0.0]];
+        assert_eq!(gaussian_elimination(&a, &[0.0, 0.0]), None);
     }
 }
