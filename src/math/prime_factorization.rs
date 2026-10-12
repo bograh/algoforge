@@ -1,6 +1,30 @@
 //! Prime factorisation by trial division.
+//!
+//! Divides out each candidate divisor `d` in increasing order. Each time `d`
+//! divides the remaining value, it is recorded together with its multiplicity.
+//! Once `d * d` exceeds what is left, the remainder is either 1 or a single
+//! prime. Because smaller primes are removed first, every recorded divisor is
+//! prime. The factor 2 is handled separately, so the remaining candidates are
+//! the odd numbers 3, 5, 7, ...
+//!
+//! The loop condition `d <= n / d` is `d * d <= n` without the risk of
+//! overflow.
+//!
+//! - Time: O(sqrt(n)) worst case (a prime or a product of two large primes)
+//! - Space: O(log n) for the output vector
 
 /// Returns the prime factors of `n` as `(prime, exponent)` pairs in ascending order.
+///
+/// `0` and `1` have no prime factors and yield an empty vector.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::math::prime_factorization::prime_factorization;
+///
+/// assert_eq!(prime_factorization(360), [(2, 3), (3, 2), (5, 1)]);
+/// assert!(prime_factorization(1).is_empty());
+/// ```
 pub fn prime_factorization(mut n: u64) -> Vec<(u64, u32)> {
     let mut factors = Vec::new();
     if n < 2 {
