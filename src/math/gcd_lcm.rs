@@ -15,3 +15,42 @@ pub fn lcm(a: u64, b: u64) -> Option<u64> {
     }
     Some(a / gcd(a, b) * b)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn gcd_of_small_values() {
+        assert_eq!(gcd(12, 18), 6);
+        assert_eq!(gcd(17, 5), 1);
+        assert_eq!(gcd(42, 42), 42);
+    }
+
+    #[test]
+    fn gcd_with_zero() {
+        assert_eq!(gcd(0, 9), 9);
+        assert_eq!(gcd(9, 0), 9);
+        assert_eq!(gcd(0, 0), 0);
+    }
+
+    #[test]
+    fn lcm_of_small_values() {
+        assert_eq!(lcm(4, 6), Some(12));
+        assert_eq!(lcm(7, 13), Some(91));
+        assert_eq!(lcm(21, 6), Some(42));
+    }
+
+    #[test]
+    fn lcm_with_zero() {
+        assert_eq!(lcm(0, 5), Some(0));
+        assert_eq!(lcm(5, 0), Some(0));
+    }
+
+    #[test]
+    fn gcd_times_lcm_equals_product() {
+        for (a, b) in [(48u64, 180u64), (99, 1001), (1, 1)] {
+            assert_eq!(gcd(a, b) * lcm(a, b).unwrap(), a * b);
+        }
+    }
+}
