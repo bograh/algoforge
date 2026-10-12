@@ -5,7 +5,8 @@ pub fn mod_inverse(a: u64, m: u64) -> Option<u64> {
     if m == 0 {
         return None;
     }
-    let (mut old_r, mut r) = (i128::from(a), i128::from(m));
+    // Reducing first keeps the Euclidean remainders small; it does not change the answer.
+    let (mut old_r, mut r) = (i128::from(a % m), i128::from(m));
     let (mut old_s, mut s) = (1i128, 0i128);
     while r != 0 {
         let q = old_r / r;
@@ -42,6 +43,16 @@ mod tests {
             let inv = mod_inverse(a, m).unwrap();
             assert_eq!(u128::from(a) * u128::from(inv) % u128::from(m), 1);
         }
+    }
+
+    #[test]
+    fn unreduced_input_gives_same_inverse() {
+        assert_eq!(mod_inverse(3 + 7 * 100, 7), mod_inverse(3, 7));
+        assert!(mod_inverse(u64::MAX, 1_000_000_007).is_some());
+        assert_eq!(
+            mod_inverse(u64::MAX, 1_000_000_007),
+            mod_inverse(u64::MAX % 1_000_000_007, 1_000_000_007)
+        );
     }
 
     #[test]
