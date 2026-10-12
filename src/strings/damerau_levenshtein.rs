@@ -25,3 +25,38 @@ pub fn distance<T: PartialEq>(a: &[T], b: &[T]) -> usize {
     }
     d[n][m]
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn adjacent_swap_costs_one() {
+        assert_eq!(distance(b"ab", b"ba"), 1);
+        assert_eq!(distance(b"abcd", b"acbd"), 1);
+    }
+
+    #[test]
+    fn plain_levenshtein_cases_still_hold() {
+        assert_eq!(distance(b"kitten", b"sitting"), 3);
+        assert_eq!(distance(b"flaw", b"lawn"), 2);
+    }
+
+    #[test]
+    fn empty_and_identical_inputs() {
+        assert_eq!(distance::<u8>(&[], &[]), 0);
+        assert_eq!(distance(b"", b"xyz"), 3);
+        assert_eq!(distance(b"same", b"same"), 0);
+    }
+
+    #[test]
+    fn typo_examples() {
+        assert_eq!(distance(b"receive", b"recieve"), 1);
+        assert_eq!(distance(b"teh", b"the"), 1);
+    }
+
+    #[test]
+    fn generic_elements() {
+        assert_eq!(distance(&[1, 2, 3, 4], &[2, 1, 3, 4]), 1);
+    }
+}
