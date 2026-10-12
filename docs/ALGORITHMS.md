@@ -41,6 +41,7 @@
 - [`gcd_lcm`](../src/math/gcd_lcm.rs): Euclidean algorithm for gcd, with lcm derived from it; O(log min(a, b)) time, O(1) space.
 - [`mod_inverse`](../src/math/mod_inverse.rs): Modular inverse via the extended Euclidean algorithm; O(log m) time, O(1) space.
 - [`mod_pow`](../src/math/mod_pow.rs): Square-and-multiply exponentiation modulo any u64; O(log exp) multiplications, O(1) space.
+- [`segmented_sieve`](../src/math/segmented_sieve.rs): Primes in an arbitrary window [low, high] using base primes up to sqrt(high); O((high - low) log log high) time, O(high - low) space.
 - [`sieve_of_eratosthenes`](../src/math/sieve_of_eratosthenes.rs): Lists all primes up to a limit by crossing out composites; O(n log log n) time, O(n) space.
 
 ## numeric
