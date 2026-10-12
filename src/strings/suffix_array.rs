@@ -1,7 +1,25 @@
 //! Suffix array construction by prefix doubling.
+//!
+//! A suffix array lists the starting positions of all suffixes in sorted order.
+//! The algorithm starts by ranking single characters, then repeatedly doubles
+//! the compared length: each suffix is sorted by the pair of ranks covering its
+//! first `k` characters and the `k` characters after them. Once every rank is
+//! distinct, the order cannot change any further and the loop stops.
+//!
+//! - Time: O(n log^2 n) with comparison sorting in each doubling round
+//! - Space: O(n)
+//! - Builds on bytes; `str` callers pass `as_bytes()`
 
 /// Returns the starting indices of all suffixes of `s`, sorted lexicographically.
 /// For `"banana"` the result is `[5, 3, 1, 0, 4, 2]`. Empty input gives an empty vector.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::strings::suffix_array::suffix_array;
+///
+/// assert_eq!(suffix_array(b"banana"), [5, 3, 1, 0, 4, 2]);
+/// ```
 pub fn suffix_array(s: &[u8]) -> Vec<usize> {
     let n = s.len();
     let mut sa: Vec<usize> = (0..n).collect();
@@ -30,6 +48,15 @@ pub fn suffix_array(s: &[u8]) -> Vec<usize> {
 
 /// Returns the inverse of a suffix array: `rank[i]` is the position of the
 /// suffix starting at `i` within `sa`. `sa` must be a permutation of `0..n`.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::strings::suffix_array::{inverse_suffix_array, suffix_array};
+///
+/// let sa = suffix_array(b"abab");
+/// assert_eq!(inverse_suffix_array(&sa), [1, 3, 0, 2]);
+/// ```
 pub fn inverse_suffix_array(sa: &[usize]) -> Vec<usize> {
     let mut rank = vec![0; sa.len()];
     for (position, &start) in sa.iter().enumerate() {
