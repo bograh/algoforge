@@ -1,4 +1,12 @@
 //! Single-source shortest paths with Dijkstra's algorithm.
+//!
+//! Grows the set of vertices with settled distances from the source, always
+//! expanding the closest unsettled vertex. A binary heap holds candidate
+//! distances and stale entries are skipped when popped. Correct only for
+//! non-negative weights; use Bellman-Ford when negative edges exist.
+//!
+//! - Time: O((V + E) log V) with a binary heap
+//! - Space: O(V + E)
 
 use std::cmp::Reverse;
 use std::collections::BinaryHeap;
@@ -10,6 +18,16 @@ type ShortestTree = (Vec<Option<u64>>, Vec<Option<usize>>);
 ///
 /// Edges are `(target, weight)` pairs. Unreachable vertices are `None`.
 /// Returns `None` if `source` or an edge target is out of range.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::graph::dijkstra::dijkstra;
+///
+/// let adj = vec![vec![(1, 4), (2, 1)], vec![(3, 1)], vec![(1, 2)], vec![]];
+/// let dist = dijkstra(&adj, 0).unwrap();
+/// assert_eq!(dist, vec![Some(0), Some(3), Some(1), Some(4)]);
+/// ```
 pub fn dijkstra(adj: &[Vec<(usize, u64)>], source: usize) -> Option<Vec<Option<u64>>> {
     shortest_tree(adj, source).map(|(dist, _)| dist)
 }
@@ -48,6 +66,15 @@ fn shortest_tree(adj: &[Vec<(usize, u64)>], source: usize) -> Option<ShortestTre
 ///
 /// The path includes both endpoints. Returns `None` if the target is
 /// unreachable or any index is out of range.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::graph::dijkstra::shortest_path_to;
+///
+/// let adj = vec![vec![(1, 4), (2, 1)], vec![(3, 1)], vec![(1, 2)], vec![]];
+/// assert_eq!(shortest_path_to(&adj, 0, 3), Some((4, vec![0, 2, 1, 3])));
+/// ```
 pub fn shortest_path_to(
     adj: &[Vec<(usize, u64)>],
     source: usize,
