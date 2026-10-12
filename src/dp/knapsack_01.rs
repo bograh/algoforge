@@ -19,8 +19,32 @@ pub fn knapsack_01(items: &[(usize, u64)], capacity: usize) -> u64 {
 }
 
 /// Like [`knapsack_01`], but also returns the indices of the chosen items in ascending order.
-pub fn knapsack_01_selection(_items: &[(usize, u64)], _capacity: usize) -> (u64, Vec<usize>) {
-    todo!()
+pub fn knapsack_01_selection(items: &[(usize, u64)], capacity: usize) -> (u64, Vec<usize>) {
+    let n = items.len();
+    // table[i][w] = best value using only the first i items with capacity w.
+    let mut table = vec![vec![0u64; capacity + 1]; n + 1];
+    for (i, &(weight, value)) in items.iter().enumerate() {
+        for w in 0..=capacity {
+            let skip = table[i][w];
+            table[i + 1][w] = if weight <= w {
+                skip.max(table[i][w - weight].saturating_add(value))
+            } else {
+                skip
+            };
+        }
+    }
+
+    // Item i was taken exactly when including it changed the optimum.
+    let mut chosen = Vec::new();
+    let mut w = capacity;
+    for i in (0..n).rev() {
+        if table[i + 1][w] != table[i][w] {
+            chosen.push(i);
+            w -= items[i].0;
+        }
+    }
+    chosen.reverse();
+    (table[n][capacity], chosen)
 }
 
 #[cfg(test)]
@@ -54,5 +78,15 @@ mod tests {
     #[test]
     fn each_item_used_at_most_once() {
         assert_eq!(knapsack_01(&[(2, 10)], 6), 10);
+    }
+
+    #[test]
+    fn selection_matches_optimum_and_items() {
+        let (value, chosen) = knapsack_01_selection(&ITEMS, 7);
+        assert_eq!(value, 9);
+        assert_eq!(chosen, [1, 2]);
+
+        let total_weight: usize = chosen.iter().map(|&i| ITEMS[i].0).sum();
+        assert!(total_weight <= 7);
     }
 }
