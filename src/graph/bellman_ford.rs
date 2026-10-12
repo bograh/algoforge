@@ -1,10 +1,28 @@
-//! Single-source shortest paths with Bellman-Ford.
+//! Single-source shortest paths with the Bellman-Ford algorithm.
+//!
+//! Relaxes every edge repeatedly. After `V - 1` passes all shortest paths
+//! (which use at most `V - 1` edges) are final. One extra pass that still
+//! improves a distance proves a reachable negative cycle. Unlike Dijkstra,
+//! negative weights are fine.
+//!
+//! - Time: O(V * E)
+//! - Space: O(V)
 
 /// Returns shortest distances from `source` over a weighted edge list.
 ///
 /// Edges are `(from, to, weight)` and may be negative. Returns `None` if
 /// `source` or an edge endpoint is out of range, or if a negative cycle is
 /// reachable from `source`.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::graph::bellman_ford::bellman_ford;
+///
+/// let edges = [(0, 1, 4), (0, 2, 5), (2, 1, -3)];
+/// assert_eq!(bellman_ford(3, &edges, 0), Some(vec![Some(0), Some(2), Some(5)]));
+/// assert_eq!(bellman_ford(2, &[(0, 1, -1), (1, 0, -1)], 0), None);
+/// ```
 pub fn bellman_ford(
     n: usize,
     edges: &[(usize, usize, i64)],
@@ -61,6 +79,15 @@ fn converge(n: usize, edges: &[(usize, usize, i64)], dist: &mut [Option<i64>]) -
 /// `None` on a negative cycle or an out-of-range endpoint. For every edge
 /// `(u, v, w)` the result satisfies `potential[v] <= potential[u] + w`, which
 /// is the property Johnson's algorithm relies on.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::graph::bellman_ford::bellman_ford_all;
+///
+/// let edges = [(0, 1, 2), (1, 2, -4)];
+/// assert_eq!(bellman_ford_all(3, &edges), Some(vec![0, 0, -4]));
+/// ```
 pub fn bellman_ford_all(n: usize, edges: &[(usize, usize, i64)]) -> Option<Vec<i64>> {
     if !in_range(n, edges) {
         return None;
