@@ -1,7 +1,25 @@
 //! Levenshtein edit distance.
+//!
+//! Let `D[i][j]` be the distance between the first `i` elements of `a` and the
+//! first `j` elements of `b`. Each cell depends only on its upper, left and
+//! upper-left neighbours: a deletion, an insertion, or a substitution (free when
+//! the elements match). Only the previous row is kept, so memory is linear in the
+//! shorter input.
+//!
+//! - Time: O(n * m)
+//! - Space: O(min(n, m))
+//! - Generic over `T: PartialEq`, so it works on bytes, chars or any slice
 
 /// Returns the minimum number of single-element insertions, deletions and
 /// substitutions needed to turn `a` into `b`.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::strings::levenshtein::distance;
+///
+/// assert_eq!(distance(b"kitten", b"sitting"), 3);
+/// ```
 pub fn distance<T: PartialEq>(a: &[T], b: &[T]) -> usize {
     // Keep the shorter sequence in the row so the buffers stay small.
     let (short, long) = if a.len() <= b.len() { (a, b) } else { (b, a) };
