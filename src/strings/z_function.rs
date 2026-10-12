@@ -1,4 +1,15 @@
 //! Z-function: linear-time pattern occurrences via the Z-array.
+//!
+//! The Z-array of a sequence stores, for each position, how far the sequence
+//! starting there agrees with its own prefix. A sliding window `[l, r)` of the
+//! rightmost match found so far lets each entry reuse earlier work, so the whole
+//! array is filled in one pass. Pattern search builds `pattern # text` with a
+//! separator that never equals an element, then reads off positions where the
+//! Z-value reaches the pattern length.
+//!
+//! - Time: O(n) for the Z-array of length n; O(n + m) for search
+//! - Space: O(n + m)
+//! - Works on any slice of `T: PartialEq`
 
 /// Computes the Z-array of `s`: `z[i]` is the length of the longest substring
 /// starting at `i` that is also a prefix of `s`. By convention `z[0] = s.len()`.
@@ -28,6 +39,14 @@ pub fn z_array<T: PartialEq>(s: &[T]) -> Vec<usize> {
 
 /// Returns the starting index of every occurrence of `pattern` in `text`,
 /// including overlapping occurrences. An empty pattern matches nothing.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::strings::z_function::find_all;
+///
+/// assert_eq!(find_all(b"abracadabra", b"abra"), [0, 7]);
+/// ```
 pub fn find_all<T: PartialEq>(text: &[T], pattern: &[T]) -> Vec<usize> {
     let m = pattern.len();
     if m == 0 || m > text.len() {
@@ -51,6 +70,14 @@ pub fn find_all<T: PartialEq>(text: &[T], pattern: &[T]) -> Vec<usize> {
 /// such that `s[i] == s[i + p]` for every valid `i`. Returns `0` for empty input.
 ///
 /// A string is a repetition of its period exactly when `p` divides `s.len()`.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::strings::z_function::smallest_period;
+///
+/// assert_eq!(smallest_period(b"abcabcabc"), 3);
+/// ```
 pub fn smallest_period<T: PartialEq>(s: &[T]) -> usize {
     let z = z_array(s);
     (1..=s.len())
