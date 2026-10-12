@@ -41,3 +41,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `strings::suffix_array`: Suffix array
 - `math::miller_rabin`: Miller-Rabin primality test
 - `dp::longest_increasing_subsequence`: Longest increasing subsequence
+- `sorting::quick_sort`: Quicksort
