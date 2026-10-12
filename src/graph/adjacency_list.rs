@@ -1,8 +1,26 @@
 //! Adjacency list construction from an edge list.
+//!
+//! Graphs are stored as `Vec<Vec<usize>>`, where `adj[u]` lists the neighbours
+//! of vertex `u`. Undirected graphs store each edge in both directions. The
+//! builder checks endpoints and returns `None` instead of panicking.
+//!
+//! - Build time: O(V + E)
+//! - Transpose time: O(V + E)
+//! - Space: O(V + E)
 
 /// Builds an adjacency list with `n` vertices from `(from, to)` edges.
 ///
 /// Returns `None` when an endpoint is out of range.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::graph::adjacency_list::build_adjacency_list;
+///
+/// let adj = build_adjacency_list(3, &[(0, 1), (1, 2)], false).unwrap();
+/// assert_eq!(adj, vec![vec![1], vec![0, 2], vec![1]]);
+/// assert!(build_adjacency_list(2, &[(0, 2)], true).is_none());
+/// ```
 pub fn build_adjacency_list(
     n: usize,
     edges: &[(usize, usize)],
@@ -27,6 +45,15 @@ pub fn degrees(adj: &[Vec<usize>]) -> Vec<usize> {
 }
 
 /// Returns the reversed graph, where every edge `u -> v` becomes `v -> u`.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::graph::adjacency_list::transpose;
+///
+/// let adj = vec![vec![1, 2], vec![2], vec![]];
+/// assert_eq!(transpose(&adj), vec![vec![], vec![0], vec![0, 1]]);
+/// ```
 pub fn transpose(adj: &[Vec<usize>]) -> Vec<Vec<usize>> {
     let mut rev = vec![Vec::new(); adj.len()];
     for (u, targets) in adj.iter().enumerate() {
