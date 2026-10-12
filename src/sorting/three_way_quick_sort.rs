@@ -1,8 +1,31 @@
 //! Three-way quicksort.
+//!
+//! A quicksort variant that splits the slice into three blocks instead of two:
+//! elements less than the pivot, elements equal to it, and elements greater than
+//! it. The equal block is never recursed into, so inputs with many duplicate
+//! keys finish in time proportional to the number of distinct keys times n.
+//!
+//! The partition is the Dijkstra three-way scheme. The pivot is parked at the
+//! end of the slice while the loop runs and then moved into the equal block.
+//! Partitions shorter than 16 elements use insertion sort.
+//!
+//! - Time: O(n log n) average, O(n^2) worst case with a poor pivot, O(n log k) for k distinct keys
+//! - Space: O(log n) stack
+//! - Stable: no
 
 use std::cmp::Ordering;
 
 /// Sorts a slice in ascending order using three-way partitioning.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::sorting::three_way_quick_sort::three_way_quick_sort;
+///
+/// let mut v = vec![2, 0, 2, 1, 0];
+/// three_way_quick_sort(&mut v);
+/// assert_eq!(v, [0, 0, 1, 2, 2]);
+/// ```
 pub fn three_way_quick_sort<T: Ord>(data: &mut [T]) {
     three_way_quick_sort_by(data, |a, b| a.cmp(b));
 }
@@ -11,6 +34,16 @@ pub fn three_way_quick_sort<T: Ord>(data: &mut [T]) {
 ///
 /// Slices shorter than `INSERTION_CUTOFF` are finished with insertion sort, which
 /// has lower constant overhead than partitioning at that size.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::sorting::three_way_quick_sort::three_way_quick_sort_by;
+///
+/// let mut v = vec![1, 3, 3, 2];
+/// three_way_quick_sort_by(&mut v, |a, b| b.cmp(a));
+/// assert_eq!(v, [3, 3, 2, 1]);
+/// ```
 pub fn three_way_quick_sort_by<T, F>(data: &mut [T], mut compare: F)
 where
     F: FnMut(&T, &T) -> Ordering,
