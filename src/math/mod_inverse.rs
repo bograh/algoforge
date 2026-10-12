@@ -1,6 +1,25 @@
 //! Modular multiplicative inverse.
+//!
+//! `a` has an inverse modulo `m` exactly when `gcd(a, m) == 1`. The inverse is
+//! found with the extended Euclidean algorithm: running it on `(a, m)` yields a
+//! Bezout coefficient `s` with `a * s + m * t = 1`, and `s mod m` is the
+//! inverse. Only the coefficient of `a` is tracked, which is all that is needed.
+//!
+//! - Time: O(log m)
+//! - Space: O(1)
 
 /// Returns `x` in `[0, m)` with `a * x % m == 1`, or `None` if no inverse exists.
+///
+/// Returns `None` when `m` is zero. Inputs `a >= m` are reduced first.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::math::mod_inverse::mod_inverse;
+///
+/// assert_eq!(mod_inverse(3, 7), Some(5));
+/// assert_eq!(mod_inverse(6, 9), None);
+/// ```
 pub fn mod_inverse(a: u64, m: u64) -> Option<u64> {
     if m == 0 {
         return None;
