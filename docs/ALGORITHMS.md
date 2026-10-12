@@ -24,6 +24,7 @@
 - [`dfs`](../src/graph/dfs.rs): Iterative depth-first traversal with preorder, postorder and whole-graph postorder in O(V + E).
 - [`dijkstra`](../src/graph/dijkstra.rs): Shortest paths from one source over non-negative weights using a binary heap, in O((V + E) log V).
 - [`floyd_warshall`](../src/graph/floyd_warshall.rs): All-pairs shortest paths over weighted directed edges with negative weights in O(V^3), with negative cycle detection.
+- [`johnson`](../src/graph/johnson.rs): All-pairs shortest paths on sparse graphs with negative weights in O(V * E log V), via Bellman-Ford reweighting and Dijkstra.
 - [`topological_sort_dfs`](../src/graph/topological_sort_dfs.rs): Topological ordering by reverse DFS finishing times in O(V + E), with back-edge cycle reporting.
 - [`topological_sort_kahn`](../src/graph/topological_sort_kahn.rs): Orders a directed graph so every edge goes forward, using in-degree removal in O(V + E); reports cycles.
 
