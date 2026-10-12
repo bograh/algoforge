@@ -86,3 +86,58 @@ fn search(
     }
     None
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn open_grid(rows: usize, cols: usize) -> Vec<Vec<bool>> {
+        vec![vec![false; cols]; rows]
+    }
+
+    #[test]
+    fn straight_path_in_open_grid() {
+        let path = a_star_grid(&open_grid(1, 4), (0, 0), (0, 3)).unwrap();
+        assert_eq!(path, vec![(0, 0), (0, 1), (0, 2), (0, 3)]);
+    }
+
+    #[test]
+    fn path_length_matches_manhattan_distance() {
+        let path = a_star_grid(&open_grid(4, 5), (0, 0), (3, 4)).unwrap();
+        assert_eq!(path.len(), 3 + 4 + 1);
+        assert_eq!(path.first(), Some(&(0, 0)));
+        assert_eq!(path.last(), Some(&(3, 4)));
+    }
+
+    #[test]
+    fn routes_around_walls() {
+        // A wall in column 1 with a gap in the bottom row.
+        let grid = vec![
+            vec![false, true, false],
+            vec![false, true, false],
+            vec![false, false, false],
+        ];
+        let path = a_star_grid(&grid, (0, 0), (0, 2)).unwrap();
+        assert!(path.len() > 3);
+        assert!(path.iter().all(|&(r, c)| !grid[r][c]));
+    }
+
+    #[test]
+    fn no_path_when_walled_off() {
+        let grid = vec![vec![false, true, false]];
+        assert_eq!(a_star_grid(&grid, (0, 0), (0, 2)), None);
+    }
+
+    #[test]
+    fn blocked_or_out_of_bounds_endpoints_are_rejected() {
+        let grid = vec![vec![true, false]];
+        assert_eq!(a_star_grid(&grid, (0, 0), (0, 1)), None);
+        assert_eq!(a_star_grid(&grid, (0, 1), (0, 5)), None);
+    }
+
+    #[test]
+    fn ragged_grid_is_rejected() {
+        let grid = vec![vec![false, false], vec![false]];
+        assert_eq!(a_star_grid(&grid, (0, 0), (1, 0)), None);
+    }
+}
