@@ -89,3 +89,39 @@ fn row_from(adj: &[Vec<(usize, u64)>], h: &[i64], source: usize) -> Option<Vec<O
         })
         .collect()
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn matches_hand_computed_matrix_with_negative_edges() {
+        let edges = [(0, 1, 3), (1, 2, -2), (0, 2, 4)];
+        let m = johnson(3, &edges).unwrap();
+        assert_eq!(m[0], vec![Some(0), Some(3), Some(1)]);
+        assert_eq!(m[1], vec![None, Some(0), Some(-2)]);
+        assert_eq!(m[2], vec![None, None, Some(0)]);
+    }
+
+    #[test]
+    fn unreachable_pairs_are_none() {
+        let m = johnson(3, &[(0, 1, 5)]).unwrap();
+        assert_eq!(m[2][0], None);
+        assert_eq!(m[0][2], None);
+    }
+
+    #[test]
+    fn detects_negative_cycles() {
+        assert_eq!(johnson(2, &[(0, 1, 1), (1, 0, -2)]), None);
+    }
+
+    #[test]
+    fn rejects_out_of_range_endpoints() {
+        assert_eq!(johnson(2, &[(0, 7, 1)]), None);
+    }
+
+    #[test]
+    fn empty_graph_gives_empty_matrix() {
+        assert_eq!(johnson(0, &[]), Some(vec![]));
+    }
+}
