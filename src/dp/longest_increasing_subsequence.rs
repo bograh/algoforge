@@ -6,30 +6,31 @@ pub fn lis_length<T: Ord + Clone>(items: &[T]) -> usize {
 }
 
 /// Returns one longest strictly increasing subsequence of `items`.
+///
+/// Patience sorting: `tails[k]` holds the index of the smallest value that ends
+/// an increasing run of length `k + 1`. Each element is placed by binary search.
 pub fn longest_increasing_subsequence<T: Ord + Clone>(items: &[T]) -> Vec<T> {
-    let n = items.len();
-    // run[i] = length of the longest increasing subsequence ending at index i.
-    let mut run = vec![1usize; n];
-    let mut prev: Vec<Option<usize>> = vec![None; n];
-    for i in 0..n {
-        for j in 0..i {
-            if items[j] < items[i] && run[j] + 1 > run[i] {
-                run[i] = run[j] + 1;
-                prev[i] = Some(j);
-            }
+    // tails is kept in increasing order of value because runs are strictly increasing.
+    let mut tails: Vec<usize> = Vec::new();
+    // prev[i] = index preceding items[i] in the run that ends at i.
+    let mut prev: Vec<Option<usize>> = vec![None; items.len()];
+    for (i, x) in items.iter().enumerate() {
+        let pos = tails.partition_point(|&t| items[t] < *x);
+        if pos > 0 {
+            prev[i] = Some(tails[pos - 1]);
+        }
+        if pos == tails.len() {
+            tails.push(i);
+        } else {
+            tails[pos] = i;
         }
     }
 
-    let Some(mut cur) = (0..n).max_by_key(|&i| run[i]) else {
-        return Vec::new();
-    };
-    let mut out = Vec::with_capacity(run[cur]);
-    loop {
-        out.push(items[cur].clone());
-        match prev[cur] {
-            Some(p) => cur = p,
-            None => break,
-        }
+    let mut out = Vec::with_capacity(tails.len());
+    let mut cur = tails.last().copied();
+    while let Some(i) = cur {
+        out.push(items[i].clone());
+        cur = prev[i];
     }
     out.reverse();
     out
@@ -76,5 +77,14 @@ mod tests {
         let lis = longest_increasing_subsequence(&v);
         assert_eq!(lis.len(), 4);
         assert!(is_strictly_increasing(&lis));
+    }
+
+    #[test]
+    fn interleaved_runs_are_found_in_order() {
+        // Two interleaved ascending runs; the longer one is 0, 2, 4, 6, 8, 10.
+        let v = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+        let evens: Vec<i32> = v.iter().copied().filter(|x| x % 2 == 0).collect();
+        assert_eq!(longest_increasing_subsequence(&evens), evens);
+        assert_eq!(lis_length(&v), 11);
     }
 }
