@@ -1,7 +1,18 @@
 //! LU decomposition with partial pivoting.
+//!
+//! Factorises a square matrix as `P * A = L * U`: `L` is unit lower triangular,
+//! `U` is upper triangular and `P` records the row swaps made by partial
+//! pivoting. The factorisation is computed once in O(n^3) and then reused: each
+//! right-hand side costs only O(n^2) to solve by forward and back substitution.
+//! That makes it the better choice over plain Gaussian elimination when many
+//! systems share the same matrix.
+//!
+//! The elimination multipliers are stored directly in `L`, so the factorisation
+//! needs no extra storage beyond the two triangular factors and the permutation.
+//!
+//! - Time: O(n^3) to factorise, O(n^2) per [`Lu::solve`]
+//! - Space: O(n^2)
 
-/// Relative pivot threshold: a pivot below this fraction of the largest matrix
-/// entry is treated as zero.
 const RELATIVE_SINGULAR_EPS: f64 = 1e-12;
 
 /// The factorisation `P * A = L * U`, where `L` is unit lower triangular, `U` is
@@ -57,6 +68,16 @@ impl Lu {
 
     /// Rebuilds the original matrix `A` from the factors. Useful for checking a
     /// factorisation or for recovering `A` after the factors were transformed.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use algoforge::numeric::lu_decomposition::lu_decompose;
+    ///
+    /// let a = vec![vec![0.0, 1.0], vec![2.0, 3.0]];
+    /// let rebuilt = lu_decompose(&a).unwrap().reconstruct();
+    /// assert_eq!(rebuilt, a);
+    /// ```
     pub fn reconstruct(&self) -> Vec<Vec<f64>> {
         let n = self.upper.len();
         let mut a = vec![vec![0.0; n]; n];
@@ -73,6 +94,20 @@ impl Lu {
 ///
 /// Returns `None` if `a` is not square or is singular. Singularity is judged
 /// relative to the largest entry of `a`.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::numeric::lu_decomposition::lu_decompose;
+///
+/// // Solve 2x + y = 4 and x + 3y = 7 by reusing one factorisation.
+/// let lu = lu_decompose(&[vec![2.0, 1.0], vec![1.0, 3.0]]).unwrap();
+/// let x = lu.solve(&[4.0, 7.0]).unwrap();
+/// assert!((x[0] - 1.0).abs() < 1e-12);
+/// assert!((x[1] - 2.0).abs() < 1e-12);
+///
+/// assert!(lu_decompose(&[vec![1.0, 2.0], vec![2.0, 4.0]]).is_none());
+/// ```
 pub fn lu_decompose(a: &[Vec<f64>]) -> Option<Lu> {
     let n = a.len();
     if a.iter().any(|row| row.len() != n) {
