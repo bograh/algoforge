@@ -1,4 +1,12 @@
-//! Topological sort with depth-first search.
+//! Topological sorting with depth-first search.
+//!
+//! Runs a DFS over every vertex and records each vertex when it finishes. The
+//! reverse of finishing order is a topological order. Vertices are marked
+//! `OnStack` while active, so an edge back to an active vertex reveals a cycle,
+//! which is then reported with its vertices.
+//!
+//! - Time: O(V + E)
+//! - Space: O(V)
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Mark {
@@ -10,6 +18,18 @@ enum Mark {
 /// Returns a topological order, or `None` if the graph has a cycle.
 ///
 /// Also returns `None` if an edge points outside the graph.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::graph::topological_sort_dfs::topological_order;
+///
+/// let adj = vec![vec![1, 2], vec![3], vec![3], vec![]];
+/// let order = topological_order(&adj).unwrap();
+/// assert_eq!(order.first(), Some(&0));
+/// assert_eq!(order.last(), Some(&3));
+/// assert_eq!(topological_order(&[vec![1], vec![0]]), None);
+/// ```
 pub fn topological_order(adj: &[Vec<usize>]) -> Option<Vec<usize>> {
     dfs_order(adj).ok()
 }
@@ -56,6 +76,15 @@ fn dfs_order(adj: &[Vec<usize>]) -> Result<Vec<usize>, Vec<usize>> {
 /// Returns one directed cycle as a vertex list, or `None` if the graph is acyclic.
 ///
 /// Useful for explaining why a dependency graph cannot be scheduled.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::graph::topological_sort_dfs::find_cycle;
+///
+/// let adj = vec![vec![1], vec![2], vec![1]];
+/// assert_eq!(find_cycle(&adj), Some(vec![1, 2]));
+/// ```
 pub fn find_cycle(adj: &[Vec<usize>]) -> Option<Vec<usize>> {
     dfs_order(adj).err().filter(|cycle| !cycle.is_empty())
 }
