@@ -12,6 +12,7 @@
 ## graph
 
 - [`adjacency_list`](../src/graph/adjacency_list.rs): Builds directed or undirected adjacency lists from edge lists in O(V + E), with degree and transpose helpers.
+- [`bfs`](../src/graph/bfs.rs): Level-order graph traversal giving visit order, unweighted shortest distances and shortest paths in O(V + E).
 
 ## geometry
 
