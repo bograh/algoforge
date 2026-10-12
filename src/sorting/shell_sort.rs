@@ -2,27 +2,43 @@
 
 use std::cmp::Ordering;
 
-/// Sorts a slice in ascending order using Shell sort with halving gaps.
+/// Sorts a slice in ascending order using Shell sort with Knuth's gap sequence.
 pub fn shell_sort<T: Ord>(data: &mut [T]) {
     shell_sort_by(data, |a, b| a.cmp(b));
 }
 
-/// Sorts a slice with a custom comparator using Shell sort.
+/// Sorts a slice with a custom comparator using Shell sort with Knuth's gap sequence.
 pub fn shell_sort_by<T, F>(data: &mut [T], mut compare: F)
 where
     F: FnMut(&T, &T) -> Ordering,
 {
-    let mut gap = data.len() / 2;
+    let n = data.len();
+    let mut gap = knuth_gap(n);
     while gap > 0 {
-        for i in gap..data.len() {
+        for i in gap..n {
             let mut j = i;
             while j >= gap && compare(&data[j - gap], &data[j]) == Ordering::Greater {
                 data.swap(j - gap, j);
                 j -= gap;
             }
         }
-        gap /= 2;
+        gap /= 3;
     }
+}
+
+/// Largest gap of the form (3^k - 1) / 2 that does not exceed `n / 3`, at least 1.
+///
+/// Growth stops before the next term would overflow `usize`, so very large
+/// slices still get a valid gap rather than wrapping around.
+fn knuth_gap(n: usize) -> usize {
+    let mut gap = 1usize;
+    while let Some(next) = gap.checked_mul(3).and_then(|g| g.checked_add(1)) {
+        if next > n / 3 {
+            break;
+        }
+        gap = next;
+    }
+    gap
 }
 
 #[cfg(test)]
@@ -75,5 +91,14 @@ mod tests {
         expected.sort();
         shell_sort(&mut v);
         assert_eq!(v, expected);
+    }
+
+    #[test]
+    fn knuth_gap_sequence_values() {
+        assert_eq!(knuth_gap(0), 1);
+        assert_eq!(knuth_gap(5), 1);
+        assert_eq!(knuth_gap(10), 1);
+        assert_eq!(knuth_gap(100), 13);
+        assert!(knuth_gap(usize::MAX) > 0);
     }
 }
