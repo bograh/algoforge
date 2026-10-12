@@ -1,8 +1,30 @@
 //! Quicksort.
+//!
+//! Partitions the slice around a pivot so that everything smaller lands to its
+//! left and everything else to its right, then recurses on both sides. This
+//! implementation uses the Lomuto partition scheme with a median-of-three pivot.
+//! The median of the first, middle and last elements is moved to the end before
+//! each partition, which avoids the quadratic case on sorted and reversed input.
+//! Recursion always descends into the smaller side and loops on the larger one,
+//! so stack depth is O(log n).
+//!
+//! - Time: O(n log n) average, O(n^2) worst case (for example, many equal keys)
+//! - Space: O(log n) stack
+//! - Stable: no, partitioning moves equal elements past each other
 
 use std::cmp::Ordering;
 
 /// Sorts a slice in ascending order using quicksort.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::sorting::quick_sort::quick_sort;
+///
+/// let mut v = vec![8, 3, 9, 1, 4];
+/// quick_sort(&mut v);
+/// assert_eq!(v, [1, 3, 4, 8, 9]);
+/// ```
 pub fn quick_sort<T: Ord>(data: &mut [T]) {
     quick_sort_by(data, |a, b| a.cmp(b));
 }
@@ -11,6 +33,16 @@ pub fn quick_sort<T: Ord>(data: &mut [T]) {
 ///
 /// Uses a median-of-three pivot so sorted and reversed input split evenly, and
 /// recurses into the smaller partition so stack depth stays O(log n).
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::sorting::quick_sort::quick_sort_by;
+///
+/// let mut v = vec![2, 7, 4];
+/// quick_sort_by(&mut v, |a, b| b.cmp(a));
+/// assert_eq!(v, [7, 4, 2]);
+/// ```
 pub fn quick_sort_by<T, F>(data: &mut [T], mut compare: F)
 where
     F: FnMut(&T, &T) -> Ordering,
