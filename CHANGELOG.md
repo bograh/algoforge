@@ -32,3 +32,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `math::sieve_of_eratosthenes`: Sieve of Eratosthenes
 - `dp::coin_change_min`: Coin change (minimum coins)
 - `sorting::merge_sort`: Merge sort
+- `graph::dijkstra`: Dijkstra's algorithm
