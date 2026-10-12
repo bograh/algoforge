@@ -1,4 +1,14 @@
 //! Knuth-Morris-Pratt (KMP) substring search.
+//!
+//! The pattern is preprocessed into a failure table: `table[i]` is the length of
+//! the longest proper prefix of `pattern[..=i]` that is also a suffix of it. When
+//! a mismatch occurs after matching `k` characters, the search falls back to
+//! `table[k - 1]` instead of re-reading the text, so the text pointer never moves
+//! backwards.
+//!
+//! - Time: O(n + m) for text length n and pattern length m
+//! - Space: O(m) for the failure table
+//! - Overlapping matches are reported
 
 /// Builds the failure table of `pattern`: for each index `i`, the length of the
 /// longest proper prefix of `pattern[..=i]` that is also a suffix of it.
@@ -43,6 +53,14 @@ fn scan<T: PartialEq>(text: &[T], pattern: &[T], mut on_match: impl FnMut(usize)
 
 /// Returns the starting index of every occurrence of `pattern` in `text`,
 /// including overlapping occurrences. An empty pattern matches nothing.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::strings::kmp::find_all;
+///
+/// assert_eq!(find_all(b"abababa", b"aba"), [0, 2, 4]);
+/// ```
 pub fn find_all<T: PartialEq>(text: &[T], pattern: &[T]) -> Vec<usize> {
     let mut matches = Vec::new();
     scan(text, pattern, |start| {
@@ -54,6 +72,15 @@ pub fn find_all<T: PartialEq>(text: &[T], pattern: &[T]) -> Vec<usize> {
 
 /// Returns the index of the first occurrence of `pattern` in `text`, stopping
 /// the scan as soon as it is found.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::strings::kmp::find_first;
+///
+/// assert_eq!(find_first(b"the cat sat", b"at"), Some(5));
+/// assert_eq!(find_first(b"the cat sat", b"dog"), None);
+/// ```
 pub fn find_first<T: PartialEq>(text: &[T], pattern: &[T]) -> Option<usize> {
     let mut first = None;
     scan(text, pattern, |start| {
