@@ -44,3 +44,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `sorting::quick_sort`: Quicksort
 - `graph::floyd_warshall`: Floyd-Warshall
 - `strings::lcp_array`: LCP array
+- `numeric::gaussian_elimination`: Gaussian elimination
