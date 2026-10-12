@@ -53,6 +53,8 @@
 
 ## numeric
 
+- [`gaussian_elimination`](../src/numeric/gaussian_elimination.rs): Solves dense linear systems by forward elimination with partial pivoting and back substitution; O(n^3) time, O(n^2) space.
+
 ## dp
 
 - [`coin_change_min`](../src/dp/coin_change_min.rs): Fewest coins that sum to an amount, with None when impossible; O(n * amount) time and O(amount) space.
