@@ -9,9 +9,10 @@ pub fn sieve_of_eratosthenes(limit: usize) -> Vec<usize> {
     is_prime[0] = false;
     is_prime[1] = false;
     let mut p = 2;
-    while p <= limit {
+    // `p <= limit / p` is `p * p <= limit` without the risk of overflow.
+    while p <= limit / p {
         if is_prime[p] {
-            for multiple in (2 * p..=limit).step_by(p) {
+            for multiple in (p * p..=limit).step_by(p) {
                 is_prime[multiple] = false;
             }
         }
@@ -43,6 +44,21 @@ mod tests {
     #[test]
     fn prime_count_below_one_thousand() {
         assert_eq!(sieve_of_eratosthenes(1000).len(), 168);
+    }
+
+    #[test]
+    fn matches_trial_division_on_larger_range() {
+        let by_trial: Vec<usize> = (2..=2000)
+            .filter(|&n| (2..n).take_while(|d| d * d <= n).all(|d| n % d != 0))
+            .collect();
+        assert_eq!(sieve_of_eratosthenes(2000), by_trial);
+    }
+
+    #[test]
+    fn square_boundary_is_handled() {
+        assert_eq!(sieve_of_eratosthenes(4), [2, 3]);
+        assert_eq!(sieve_of_eratosthenes(9), [2, 3, 5, 7]);
+        assert_eq!(sieve_of_eratosthenes(49).last(), Some(&47));
     }
 
     #[test]
