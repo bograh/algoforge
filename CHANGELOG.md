@@ -29,3 +29,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `sorting::shell_sort`: Shell sort
 - `graph::topological_sort_dfs`: Topological sort (DFS)
 - `strings::aho_corasick`: Aho-Corasick
+- `math::sieve_of_eratosthenes`: Sieve of Eratosthenes
