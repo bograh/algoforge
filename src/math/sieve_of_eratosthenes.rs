@@ -1,6 +1,25 @@
 //! Sieve of Eratosthenes.
+//!
+//! Lists all primes up to a limit by crossing out composites. A table of
+//! `limit + 1` flags starts with every entry set to prime. For each `p` still
+//! marked prime, the multiples of `p` are cleared, starting at `p * p`: any
+//! smaller multiple `k * p` with `k < p` has a prime factor below `p` and was
+//! already cleared. Once `p * p` exceeds the limit, the remaining flags are the
+//! primes.
+//!
+//! - Time: O(n log log n)
+//! - Space: O(n) flags, plus the output vector
 
 /// Returns every prime `p` with `p <= limit`, in ascending order.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::math::sieve_of_eratosthenes::sieve_of_eratosthenes;
+///
+/// assert_eq!(sieve_of_eratosthenes(20), [2, 3, 5, 7, 11, 13, 17, 19]);
+/// assert_eq!(sieve_of_eratosthenes(100).len(), 25);
+/// ```
 pub fn sieve_of_eratosthenes(limit: usize) -> Vec<usize> {
     if limit < 2 {
         return Vec::new();
