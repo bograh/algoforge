@@ -29,6 +29,11 @@ pub fn find_all(text: &[u8], pattern: &[u8]) -> Vec<usize> {
     matches
 }
 
+/// Counts the occurrences of `pattern` in `text`, overlapping ones included.
+pub fn count_occurrences(text: &[u8], pattern: &[u8]) -> usize {
+    find_all(text, pattern).len()
+}
+
 /// Polynomial hash of `bytes` modulo `MODULUS`.
 fn hash(bytes: &[u8]) -> u64 {
     bytes
@@ -104,5 +109,12 @@ mod tests {
             let pattern: Vec<u8> = (0..len).map(|_| next()).collect();
             assert_eq!(find_all(&text, &pattern), naive(&text, &pattern));
         }
+    }
+
+    #[test]
+    fn count_occurrences_includes_overlaps() {
+        assert_eq!(count_occurrences(b"aaaa", b"aa"), 3);
+        assert_eq!(count_occurrences(b"abc", b"x"), 0);
+        assert_eq!(count_occurrences(b"abc", b""), 0);
     }
 }
