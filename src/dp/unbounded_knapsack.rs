@@ -1,8 +1,29 @@
 //! Unbounded knapsack.
+//!
+//! Like the 0/1 knapsack, but every item may be used any number of times. The
+//! recurrence is `best[w] = max over items i of best[w - wi] + vi`, with `best`
+//! starting at zero. Because `best[w - wi]` is read after earlier items have
+//! already updated it, a single forward sweep over the capacity lets an item be
+//! reused as often as it fits.
+//!
+//! Items with zero weight are ignored: they would add unbounded value at no cost.
+//!
+//! - Time: O(n * W) for `n` items and capacity `W`
+//! - Space: O(W), plus O(W) extra for [`unbounded_knapsack_counts`]
 
 /// Returns the maximum total value of any multiset of items whose weight fits in `capacity`.
 ///
-/// Each item is `(weight, value)` and may be used any number of times.
+/// Each item is `(weight, value)` and may be used any number of times. Items
+/// with zero weight are ignored.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::dp::unbounded_knapsack::unbounded_knapsack;
+///
+/// // Two copies of the weight-5 item fill capacity 12 for value 20.
+/// assert_eq!(unbounded_knapsack(&[(5, 10)], 12), 20);
+/// ```
 pub fn unbounded_knapsack(items: &[(usize, u64)], capacity: usize) -> u64 {
     // best[w] = best value with total weight at most w.
     let mut best = vec![0u64; capacity + 1];
@@ -19,6 +40,17 @@ pub fn unbounded_knapsack(items: &[(usize, u64)], capacity: usize) -> u64 {
 }
 
 /// Like [`unbounded_knapsack`], but also returns how many copies of each item are used.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::dp::unbounded_knapsack::unbounded_knapsack_counts;
+///
+/// let items = [(2, 3), (3, 4)];
+/// let (value, counts) = unbounded_knapsack_counts(&items, 7);
+/// assert_eq!(value, 10);
+/// assert_eq!(counts, [2, 1]);
+/// ```
 pub fn unbounded_knapsack_counts(items: &[(usize, u64)], capacity: usize) -> (u64, Vec<usize>) {
     let mut best = vec![0u64; capacity + 1];
     // last[w] = index of the item whose copy completed the best value for weight w.
