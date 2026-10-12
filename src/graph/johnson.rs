@@ -90,6 +90,23 @@ fn row_from(adj: &[Vec<(usize, u64)>], h: &[i64], source: usize) -> Option<Vec<O
         .collect()
 }
 
+/// Returns the shortest distances from one `source` to every vertex.
+///
+/// Runs Bellman-Ford once and a single Dijkstra, so it is cheaper than the
+/// full matrix when only one row is needed.
+pub fn johnson_row(
+    n: usize,
+    edges: &[(usize, usize, i64)],
+    source: usize,
+) -> Option<Vec<Option<i64>>> {
+    if source >= n || edges.iter().any(|&(u, v, _)| u >= n || v >= n) {
+        return None;
+    }
+    let h = potentials(n, edges)?;
+    let adj = reweight(n, edges, &h)?;
+    row_from(&adj, &h, source)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -123,5 +140,19 @@ mod tests {
     #[test]
     fn empty_graph_gives_empty_matrix() {
         assert_eq!(johnson(0, &[]), Some(vec![]));
+    }
+
+    #[test]
+    fn single_row_matches_full_matrix() {
+        let edges = [(0, 1, 3), (1, 2, -2), (0, 2, 4), (2, 0, 1)];
+        let full = johnson(3, &edges).unwrap();
+        for (s, row) in full.iter().enumerate() {
+            assert_eq!(johnson_row(3, &edges, s).as_ref(), Some(row));
+        }
+    }
+
+    #[test]
+    fn single_row_rejects_bad_source() {
+        assert_eq!(johnson_row(2, &[(0, 1, 1)], 5), None);
     }
 }
