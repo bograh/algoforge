@@ -1,4 +1,13 @@
 //! Rabin-Karp substring search with a rolling hash.
+//!
+//! The hash of the pattern is compared against the hash of every window of the
+//! text. The window hash is updated in constant time when it slides one byte to
+//! the right by removing the outgoing byte and appending the incoming one. Since
+//! different strings can share a hash, every hash hit is confirmed byte by byte.
+//!
+//! - Time: O(n + m) expected, O(n * m) worst case when many hashes collide
+//! - Space: O(1) besides the returned positions
+//! - Overlapping matches are reported
 
 /// Radix used by the polynomial hash (one step per byte value).
 const BASE: u64 = 256;
@@ -7,6 +16,14 @@ const MODULUS: u64 = 1_000_000_007;
 
 /// Returns the starting index of every occurrence of `pattern` in `text`,
 /// including overlapping occurrences. An empty pattern matches nothing.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::strings::rabin_karp::find_all;
+///
+/// assert_eq!(find_all(b"abracadabra", b"abra"), [0, 7]);
+/// ```
 pub fn find_all(text: &[u8], pattern: &[u8]) -> Vec<usize> {
     let (n, m) = (text.len(), pattern.len());
     if m == 0 || m > n {
@@ -30,6 +47,14 @@ pub fn find_all(text: &[u8], pattern: &[u8]) -> Vec<usize> {
 }
 
 /// Counts the occurrences of `pattern` in `text`, overlapping ones included.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::strings::rabin_karp::count_occurrences;
+///
+/// assert_eq!(count_occurrences(b"aaaa", b"aa"), 3);
+/// ```
 pub fn count_occurrences(text: &[u8], pattern: &[u8]) -> usize {
     find_all(text, pattern).len()
 }
