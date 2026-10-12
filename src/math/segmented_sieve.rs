@@ -1,4 +1,17 @@
 //! Segmented sieve of Eratosthenes.
+//!
+//! Finds the primes in an arbitrary window `[low, high]` without sieving from
+//! zero. Composites in the window are crossed out using only the primes up to
+//! `sqrt(high)`. Those base primes are found with a small trial-division pass,
+//! so the algorithm needs no external state.
+//!
+//! For each base prime `p`, the first multiple to clear is the larger of
+//! `p * p` and the first multiple of `p` that is at least `low`. Every multiple
+//! after that is `p` apart. Arithmetic is done in `u128` so that `high` near
+//! `u64::MAX` cannot overflow.
+//!
+//! - Time: O((high - low) log log high + sqrt(high))
+//! - Space: O(high - low) flags for the window, plus the output vector
 
 /// Integer square root: the largest `r` with `r * r <= n`.
 fn isqrt(n: u64) -> u64 {
@@ -13,6 +26,18 @@ fn isqrt(n: u64) -> u64 {
 }
 
 /// Returns every prime `p` with `low <= p <= high`, in ascending order.
+///
+/// Returns an empty vector when `high < low`. The window is stored as one flag
+/// per integer, so memory grows with `high - low`.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::math::segmented_sieve::segmented_sieve;
+///
+/// assert_eq!(segmented_sieve(10, 30), [11, 13, 17, 19, 23, 29]);
+/// assert!(segmented_sieve(24, 28).is_empty());
+/// ```
 pub fn segmented_sieve(low: u64, high: u64) -> Vec<u64> {
     if high < low {
         return Vec::new();
