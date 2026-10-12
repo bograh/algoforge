@@ -1,5 +1,6 @@
 //! Number theory and combinatorics.
 
+pub mod euler_totient;
 pub mod extended_gcd;
 pub mod gcd_lcm;
 pub mod miller_rabin;

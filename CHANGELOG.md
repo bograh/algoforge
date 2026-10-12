@@ -55,3 +55,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `sorting::dual_pivot_quick_sort`: Dual-pivot quicksort
 - `graph::a_star_grid`: A* grid pathfinding
 - `strings::damerau_levenshtein`: Damerau-Levenshtein distance
+- `math::euler_totient`: Euler's totient function
