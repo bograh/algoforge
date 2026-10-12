@@ -86,3 +86,64 @@ impl Matrix {
         })
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn m(rows: usize, cols: usize, data: &[f64]) -> Matrix {
+        Matrix::new(rows, cols, data.to_vec()).unwrap()
+    }
+
+    #[test]
+    fn new_checks_data_length() {
+        assert!(Matrix::new(2, 2, vec![1.0; 4]).is_some());
+        assert_eq!(Matrix::new(2, 2, vec![1.0; 3]), None);
+    }
+
+    #[test]
+    fn get_is_bounds_checked() {
+        let a = m(2, 3, &[1.0, 2.0, 3.0, 4.0, 5.0, 6.0]);
+        assert_eq!(a.get(1, 2), Some(6.0));
+        assert_eq!(a.get(2, 0), None);
+        assert_eq!(a.get(0, 3), None);
+    }
+
+    #[test]
+    fn identity_is_neutral_for_multiplication() {
+        let a = m(2, 2, &[1.0, 2.0, 3.0, 4.0]);
+        let product = a.multiply(&Matrix::identity(2)).unwrap();
+        assert_eq!(product, a);
+    }
+
+    #[test]
+    fn multiplies_rectangular_matrices() {
+        let a = m(2, 3, &[1.0, 2.0, 3.0, 4.0, 5.0, 6.0]);
+        let b = m(3, 2, &[7.0, 8.0, 9.0, 10.0, 11.0, 12.0]);
+        let c = a.multiply(&b).unwrap();
+        assert_eq!(c, m(2, 2, &[58.0, 64.0, 139.0, 154.0]));
+    }
+
+    #[test]
+    fn mismatched_inner_dimensions_give_none() {
+        let a = m(2, 3, &[0.0; 6]);
+        let b = m(2, 2, &[0.0; 4]);
+        assert_eq!(a.multiply(&b), None);
+    }
+
+    #[test]
+    fn transpose_swaps_indices() {
+        let a = m(2, 3, &[1.0, 2.0, 3.0, 4.0, 5.0, 6.0]);
+        let t = a.transpose();
+        assert_eq!(t.rows(), 3);
+        assert_eq!(t.cols(), 2);
+        assert_eq!(t, m(3, 2, &[1.0, 4.0, 2.0, 5.0, 3.0, 6.0]));
+        assert_eq!(t.transpose(), a);
+    }
+
+    #[test]
+    fn empty_matrices_multiply_to_empty() {
+        let a = m(0, 0, &[]);
+        assert_eq!(a.multiply(&a).unwrap().rows(), 0);
+    }
+}
