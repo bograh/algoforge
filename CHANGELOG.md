@@ -49,3 +49,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `sorting::three_way_quick_sort`: Three-way quicksort
 - `graph::johnson`: Johnson's algorithm
 - `strings::levenshtein`: Levenshtein distance
+- `math::prime_factorization`: Prime factorisation
