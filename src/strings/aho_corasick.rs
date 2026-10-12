@@ -100,6 +100,22 @@ impl AhoCorasick {
         matches
     }
 
+    /// Reports whether any pattern occurs in `text`, stopping at the first hit.
+    pub fn is_match(&self, text: &[u8]) -> bool {
+        let mut state = 0;
+        for &b in text {
+            state = self.step(state, b);
+            let mut s = state;
+            while s != 0 {
+                if !self.nodes[s].ends.is_empty() {
+                    return true;
+                }
+                s = self.nodes[s].fail;
+            }
+        }
+        false
+    }
+
     /// Follows one input byte from `state`, falling back along failure links.
     fn step(&self, mut state: usize, b: u8) -> usize {
         loop {
@@ -160,5 +176,14 @@ mod tests {
         assert!(ac.find_all(b"bird").is_empty());
         let empty = AhoCorasick::new(&[]);
         assert!(empty.find_all(b"anything").is_empty());
+    }
+
+    #[test]
+    fn is_match_stops_at_first_hit() {
+        let ac = AhoCorasick::new(&[b"needle", b"pin"]);
+        assert!(ac.is_match(b"a pin in the haystack"));
+        assert!(ac.is_match(b"needle"));
+        assert!(!ac.is_match(b"haystack only"));
+        assert!(!AhoCorasick::new(&[b""]).is_match(b"text"));
     }
 }
