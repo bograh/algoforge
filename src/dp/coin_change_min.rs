@@ -4,8 +4,15 @@
 ///
 /// Coins may be used any number of times.
 pub fn coin_change_min(coins: &[usize], amount: usize) -> Option<usize> {
+    coin_change_min_coins(coins, amount).map(|picked| picked.len())
+}
+
+/// Like [`coin_change_min`], but returns the coins themselves in ascending order.
+pub fn coin_change_min_coins(coins: &[usize], amount: usize) -> Option<Vec<usize>> {
     // best[a] = fewest coins that sum to a, or None if a cannot be made.
     let mut best: Vec<Option<usize>> = vec![None; amount + 1];
+    // last[a] = the coin whose addition reached the best count for a.
+    let mut last = vec![0usize; amount + 1];
     best[0] = Some(0);
     for a in 1..=amount {
         for &coin in coins {
@@ -14,19 +21,27 @@ pub fn coin_change_min(coins: &[usize], amount: usize) -> Option<usize> {
             }
             if let Some(prev) = best[a - coin] {
                 let candidate = prev + 1;
-                best[a] = Some(match best[a] {
-                    Some(current) => current.min(candidate),
-                    None => candidate,
-                });
+                let improves = match best[a] {
+                    Some(current) => candidate < current,
+                    None => true,
+                };
+                if improves {
+                    best[a] = Some(candidate);
+                    last[a] = coin;
+                }
             }
         }
     }
-    best[amount]
-}
 
-/// Like [`coin_change_min`], but returns the coins themselves in ascending order.
-pub fn coin_change_min_coins(_coins: &[usize], _amount: usize) -> Option<Vec<usize>> {
-    todo!()
+    best[amount]?;
+    let mut picked = Vec::new();
+    let mut a = amount;
+    while a > 0 {
+        picked.push(last[a]);
+        a -= last[a];
+    }
+    picked.sort_unstable();
+    Some(picked)
 }
 
 #[cfg(test)]
@@ -43,6 +58,7 @@ mod tests {
     fn impossible_amount_is_none() {
         assert_eq!(coin_change_min(&[2], 3), None);
         assert_eq!(coin_change_min(&[], 5), None);
+        assert_eq!(coin_change_min_coins(&[2], 3), None);
     }
 
     #[test]
