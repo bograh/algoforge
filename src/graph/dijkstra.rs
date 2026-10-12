@@ -44,6 +44,27 @@ fn shortest_tree(adj: &[Vec<(usize, u64)>], source: usize) -> Option<ShortestTre
     Some((dist, parent))
 }
 
+/// Returns the shortest distance and one shortest path from `source` to `target`.
+///
+/// The path includes both endpoints. Returns `None` if the target is
+/// unreachable or any index is out of range.
+pub fn shortest_path_to(
+    adj: &[Vec<(usize, u64)>],
+    source: usize,
+    target: usize,
+) -> Option<(u64, Vec<usize>)> {
+    let (dist, parent) = shortest_tree(adj, source)?;
+    let total = dist.get(target).copied().flatten()?;
+    let mut path = vec![target];
+    let mut cur = target;
+    while let Some(p) = parent[cur] {
+        path.push(p);
+        cur = p;
+    }
+    path.reverse();
+    Some((total, path))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -86,5 +107,18 @@ mod tests {
     #[test]
     fn single_vertex() {
         assert_eq!(dijkstra(&[vec![]], 0), Some(vec![Some(0)]));
+    }
+
+    #[test]
+    fn shortest_path_reconstructs_route() {
+        let adj = sample();
+        assert_eq!(shortest_path_to(&adj, 0, 3), Some((8, vec![0, 2, 1, 3])));
+        assert_eq!(shortest_path_to(&adj, 0, 0), Some((0, vec![0])));
+    }
+
+    #[test]
+    fn shortest_path_rejects_unreachable_targets() {
+        assert_eq!(shortest_path_to(&sample(), 0, 4), None);
+        assert_eq!(shortest_path_to(&sample(), 0, 40), None);
     }
 }
