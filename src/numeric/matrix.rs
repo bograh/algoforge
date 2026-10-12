@@ -67,23 +67,52 @@ impl Matrix {
 
     /// Multiplies `self` by `other`. Returns `None` when the inner dimensions do
     /// not agree (`self.cols() != other.rows()`).
+    ///
+    /// The loop runs in `i-k-j` order so the inner loop walks both `other` and the
+    /// output row contiguously, which is much friendlier to the cache than the
+    /// textbook `i-j-k` order.
     pub fn multiply(&self, other: &Matrix) -> Option<Matrix> {
         if self.cols != other.rows {
             return None;
         }
-        let mut data = vec![0.0; self.rows * other.cols];
+        let width = other.cols;
+        let mut data = vec![0.0; self.rows * width];
         for i in 0..self.rows {
-            for j in 0..other.cols {
-                data[i * other.cols + j] = (0..self.cols)
-                    .map(|k| self.data[i * self.cols + k] * other.data[k * other.cols + j])
-                    .sum();
+            let out_row = &mut data[i * width..(i + 1) * width];
+            for k in 0..self.cols {
+                let a = self.data[i * self.cols + k];
+                let b_row = &other.data[k * width..(k + 1) * width];
+                for (out, &b) in out_row.iter_mut().zip(b_row) {
+                    *out += a * b;
+                }
             }
         }
         Some(Matrix {
             rows: self.rows,
-            cols: other.cols,
+            cols: width,
             data,
         })
+    }
+
+    /// Raises a square matrix to the non-negative integer power `exp` by
+    /// repeated squaring. `pow(0)` is the identity. Returns `None` if the matrix
+    /// is not square.
+    pub fn pow(&self, mut exp: u32) -> Option<Matrix> {
+        if self.rows != self.cols {
+            return None;
+        }
+        let mut result = Matrix::identity(self.rows);
+        let mut base = self.clone();
+        while exp > 0 {
+            if exp & 1 == 1 {
+                result = result.multiply(&base)?;
+            }
+            exp >>= 1;
+            if exp > 0 {
+                base = base.multiply(&base)?;
+            }
+        }
+        Some(result)
     }
 }
 
@@ -145,5 +174,19 @@ mod tests {
     fn empty_matrices_multiply_to_empty() {
         let a = m(0, 0, &[]);
         assert_eq!(a.multiply(&a).unwrap().rows(), 0);
+    }
+
+    #[test]
+    fn power_matches_fibonacci() {
+        // [[1, 1], [1, 0]]^10 = [[F11, F10], [F10, F9]] = [[89, 55], [55, 34]].
+        let fib = m(2, 2, &[1.0, 1.0, 1.0, 0.0]);
+        assert_eq!(fib.pow(10).unwrap(), m(2, 2, &[89.0, 55.0, 55.0, 34.0]));
+        assert_eq!(fib.pow(0).unwrap(), Matrix::identity(2));
+    }
+
+    #[test]
+    fn power_rejects_non_square() {
+        let a = m(2, 3, &[0.0; 6]);
+        assert_eq!(a.pow(2), None);
     }
 }
