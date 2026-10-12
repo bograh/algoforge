@@ -1,0 +1,12 @@
+[package]
+name = "algoforge"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.75"
+description = "A dependency-free collection of classic algorithms and data structures in Rust"
+license = "MIT"
+readme = "README.md"
+keywords = ["algorithms", "data-structures", "education"]
+categories = ["algorithms", "data-structures"]
+
+[dependencies]
