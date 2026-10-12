@@ -68,3 +68,38 @@ fn radii<T: PartialEq>(s: &[T]) -> (Vec<usize>, Vec<usize>) {
     }
     (odd, even)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn empty_and_single_element() {
+        assert!(longest_palindrome::<u8>(&[]).is_empty());
+        assert_eq!(longest_palindrome(b"x"), b"x");
+    }
+
+    #[test]
+    fn odd_and_even_centres() {
+        assert_eq!(longest_palindrome(b"cbbd"), b"bb");
+        assert_eq!(longest_palindrome(b"forgeeksskeegfor"), b"geeksskeeg");
+    }
+
+    #[test]
+    fn leftmost_wins_on_ties() {
+        assert_eq!(longest_palindrome(b"babad"), b"bab");
+        assert_eq!(longest_palindrome(b"abc"), b"a");
+    }
+
+    #[test]
+    fn whole_string_is_palindrome() {
+        assert_eq!(longest_palindrome(b"racecar"), b"racecar");
+        assert_eq!(longest_palindrome(b"aaaaaa"), b"aaaaaa");
+    }
+
+    #[test]
+    fn works_on_generic_slices() {
+        let v = [1, 2, 3, 2, 1, 9];
+        assert_eq!(longest_palindrome(&v), [1, 2, 3, 2, 1]);
+    }
+}
