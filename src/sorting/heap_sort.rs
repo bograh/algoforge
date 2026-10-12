@@ -1,13 +1,46 @@
 //! Heap sort.
+//!
+//! Views the slice as a binary max-heap stored in an array, where the children of
+//! index `i` are `2i + 1` and `2i + 2`. The heap is built bottom-up in linear
+//! time by sifting down each internal node. The sort then repeatedly swaps the
+//! maximum at the root with the last unsorted position and sifts the new root
+//! down to restore the heap.
+//!
+//! Heap sort needs no auxiliary memory and has a guaranteed bound, at the cost
+//! of poor cache locality compared with quicksort.
+//!
+//! - Time: O(n log n) worst, average and best; the build phase is O(n)
+//! - Space: O(1)
+//! - Stable: no
 
 use std::cmp::Ordering;
 
 /// Sorts a slice in ascending order by building and draining a max-heap.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::sorting::heap_sort::heap_sort;
+///
+/// let mut v = vec![4, 6, 1, 3, 5];
+/// heap_sort(&mut v);
+/// assert_eq!(v, [1, 3, 4, 5, 6]);
+/// ```
 pub fn heap_sort<T: Ord>(data: &mut [T]) {
     heap_sort_by(data, |a, b| a.cmp(b));
 }
 
 /// Sorts a slice with a custom comparator using heap sort.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::sorting::heap_sort::heap_sort_by;
+///
+/// let mut v = vec![2, 9, 4];
+/// heap_sort_by(&mut v, |a, b| b.cmp(a));
+/// assert_eq!(v, [9, 4, 2]);
+/// ```
 pub fn heap_sort_by<T, F>(data: &mut [T], mut compare: F)
 where
     F: FnMut(&T, &T) -> Ordering,
@@ -26,6 +59,16 @@ where
 }
 
 /// Sorts a slice by a key extracted from each element using heap sort.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::sorting::heap_sort::heap_sort_by_key;
+///
+/// let mut v = vec!["bb", "a", "ccc"];
+/// heap_sort_by_key(&mut v, |s| std::cmp::Reverse(s.len()));
+/// assert_eq!(v, ["ccc", "bb", "a"]);
+/// ```
 pub fn heap_sort_by_key<T, K, F>(data: &mut [T], mut key: F)
 where
     K: Ord,
