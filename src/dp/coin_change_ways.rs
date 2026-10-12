@@ -15,3 +15,37 @@ pub fn coin_change_ways(coins: &[usize], amount: usize) -> u64 {
     }
     ways[amount]
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn zero_amount_has_one_way() {
+        assert_eq!(coin_change_ways(&[1, 2, 5], 0), 1);
+        assert_eq!(coin_change_ways(&[], 0), 1);
+    }
+
+    #[test]
+    fn no_coins_cannot_make_positive_amount() {
+        assert_eq!(coin_change_ways(&[], 3), 0);
+    }
+
+    #[test]
+    fn small_case_counts_combinations() {
+        // 5, 2+2+1, 2+1+1+1 and 1+1+1+1+1.
+        assert_eq!(coin_change_ways(&[1, 2, 5], 5), 4);
+    }
+
+    #[test]
+    fn order_of_coins_does_not_multiply_ways() {
+        assert_eq!(coin_change_ways(&[2, 5, 3, 6], 10), 5);
+        assert_eq!(coin_change_ways(&[6, 3, 5, 2], 10), 5);
+    }
+
+    #[test]
+    fn uk_coins_for_200_pence() {
+        let coins = [1, 2, 5, 10, 20, 50, 100, 200];
+        assert_eq!(coin_change_ways(&coins, 200), 73_682);
+    }
+}
