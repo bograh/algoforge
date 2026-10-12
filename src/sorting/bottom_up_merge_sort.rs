@@ -49,3 +49,46 @@ where
     merged.extend_from_slice(&run[right..]);
     run.clone_from_slice(&merged);
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn sorts_empty_and_single() {
+        let mut empty: Vec<i32> = vec![];
+        bottom_up_merge_sort(&mut empty);
+        assert!(empty.is_empty());
+        let mut one = vec![7];
+        bottom_up_merge_sort(&mut one);
+        assert_eq!(one, [7]);
+    }
+
+    #[test]
+    fn sorts_unordered_with_duplicates() {
+        let mut v = vec![5, 3, 8, 3, 1, 9, 0];
+        bottom_up_merge_sort(&mut v);
+        assert_eq!(v, [0, 1, 3, 3, 5, 8, 9]);
+    }
+
+    #[test]
+    fn sorts_reversed_with_odd_length() {
+        let mut v: Vec<i32> = (0..51).rev().collect();
+        bottom_up_merge_sort(&mut v);
+        assert_eq!(v, (0..51).collect::<Vec<_>>());
+    }
+
+    #[test]
+    fn custom_comparator_descending() {
+        let mut v = vec!["pear", "apple", "fig"];
+        bottom_up_merge_sort_by(&mut v, |a, b| b.cmp(a));
+        assert_eq!(v, ["pear", "fig", "apple"]);
+    }
+
+    #[test]
+    fn is_stable() {
+        let mut v = vec![(2, "a"), (1, "b"), (2, "c"), (1, "d")];
+        bottom_up_merge_sort_by(&mut v, |x, y| x.0.cmp(&y.0));
+        assert_eq!(v, [(1, "b"), (1, "d"), (2, "a"), (2, "c")]);
+    }
+}
