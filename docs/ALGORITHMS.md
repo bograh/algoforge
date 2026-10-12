@@ -10,6 +10,7 @@
 - [`quick_sort`](../src/sorting/quick_sort.rs): In-place partitioning sort with O(n log n) average time, O(log n) stack, and O(n^2) worst case.
 - [`selection_sort`](../src/sorting/selection_sort.rs): In-place sort that repeatedly selects the minimum, O(n^2) time in every case and at most n-1 swaps.
 - [`shell_sort`](../src/sorting/shell_sort.rs): In-place gapped insertion sort; O(n^(3/2)) worst case with Knuth's gap sequence, O(1) extra space.
+- [`three_way_quick_sort`](../src/sorting/three_way_quick_sort.rs): Quicksort with a Dijkstra three-way partition that groups equal keys, so many duplicates are cheap to sort.
 
 ## searching
 
