@@ -58,6 +58,27 @@ fn run(n: usize, edges: &[(usize, usize, i64)]) -> Option<(Matrix, Vec<Vec<Optio
     Some((dist, next))
 }
 
+/// Returns one shortest route from `from` to `to`, including both endpoints.
+///
+/// Uses the `next` table from the same pass that computed the distances, so
+/// the route costs exactly the distance reported by [`floyd_warshall`].
+pub fn shortest_route(
+    n: usize,
+    edges: &[(usize, usize, i64)],
+    from: usize,
+    to: usize,
+) -> Option<Vec<usize>> {
+    let (dist, next) = run(n, edges)?;
+    dist.get(from)?.get(to)?.as_ref()?;
+    let mut route = vec![from];
+    let mut cur = from;
+    while cur != to {
+        cur = next[cur][to]?;
+        route.push(cur);
+    }
+    Some(route)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -93,5 +114,19 @@ mod tests {
     #[test]
     fn rejects_out_of_range_endpoints() {
         assert_eq!(floyd_warshall(2, &[(0, 2, 1)]), None);
+    }
+
+    #[test]
+    fn route_follows_cheapest_path() {
+        let edges = [(0, 1, 3), (1, 2, 4), (0, 2, 10)];
+        assert_eq!(shortest_route(3, &edges, 0, 2), Some(vec![0, 1, 2]));
+        assert_eq!(shortest_route(3, &edges, 2, 2), Some(vec![2]));
+    }
+
+    #[test]
+    fn route_is_none_when_unreachable() {
+        let edges = [(0, 1, 3)];
+        assert_eq!(shortest_route(3, &edges, 1, 0), None);
+        assert_eq!(shortest_route(3, &edges, 0, 9), None);
     }
 }
