@@ -36,3 +36,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `strings::manacher`: Manacher
 - `math::segmented_sieve`: Segmented sieve of Eratosthenes
 - `dp::longest_common_subsequence`: Longest common subsequence
+- `sorting::bottom_up_merge_sort`: Bottom-up merge sort

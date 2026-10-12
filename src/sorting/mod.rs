@@ -1,6 +1,7 @@
 //! Comparison and distribution sorting algorithms.
 
 pub mod binary_insertion_sort;
+pub mod bottom_up_merge_sort;
 pub mod bubble_sort;
 pub mod insertion_sort;
 pub mod merge_sort;
