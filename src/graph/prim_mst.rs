@@ -55,3 +55,60 @@ fn grow(
     }
     (total, edges)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn undirected(n: usize, edges: &[(usize, usize, u64)]) -> Vec<Vec<(usize, u64)>> {
+        let mut adj = vec![Vec::new(); n];
+        for &(u, v, w) in edges {
+            adj[u].push((v, w));
+            adj[v].push((u, w));
+        }
+        adj
+    }
+
+    #[test]
+    fn finds_minimum_total_weight() {
+        let adj = undirected(4, &[(0, 1, 1), (1, 2, 2), (2, 3, 3), (0, 3, 10), (0, 2, 5)]);
+        let (total, edges) = prim_mst(&adj).unwrap();
+        assert_eq!(total, 6);
+        assert_eq!(edges.len(), 3);
+    }
+
+    #[test]
+    fn tree_edges_connect_every_vertex() {
+        let adj = undirected(5, &[(0, 1, 4), (1, 2, 1), (2, 3, 7), (3, 4, 2), (4, 0, 9)]);
+        let (_, edges) = prim_mst(&adj).unwrap();
+        let mut dsu: Vec<usize> = (0..5).collect();
+        fn root(dsu: &[usize], mut x: usize) -> usize {
+            while dsu[x] != x {
+                x = dsu[x];
+            }
+            x
+        }
+        for &(u, v, _) in &edges {
+            let (ru, rv) = (root(&dsu, u), root(&dsu, v));
+            assert_ne!(ru, rv, "tree must not contain a cycle");
+            dsu[ru] = rv;
+        }
+    }
+
+    #[test]
+    fn disconnected_graph_has_no_tree() {
+        let adj = undirected(4, &[(0, 1, 1), (2, 3, 1)]);
+        assert_eq!(prim_mst(&adj), None);
+    }
+
+    #[test]
+    fn trivial_graphs() {
+        assert_eq!(prim_mst(&[]), Some((0, vec![])));
+        assert_eq!(prim_mst(&[vec![]]), Some((0, vec![])));
+    }
+
+    #[test]
+    fn invalid_index_is_rejected() {
+        assert_eq!(prim_mst(&[vec![(3, 1)], vec![]]), None);
+    }
+}
