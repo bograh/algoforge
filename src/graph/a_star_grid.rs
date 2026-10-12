@@ -87,6 +87,34 @@ fn search(
     None
 }
 
+/// Returns the cheapest path allowing diagonal moves, with its integer cost.
+///
+/// Straight steps cost `10` and diagonal steps cost `14`, an integer
+/// approximation of `1` and `sqrt(2)`. The octile heuristic keeps the search
+/// admissible, so the returned path is optimal under these costs.
+pub fn a_star_grid_octile(grid: &[Vec<bool>], start: Cell, goal: Cell) -> Option<(u32, Vec<Cell>)> {
+    search(grid, start, goal, &OCTILE_MOVES, octile)
+}
+
+const OCTILE_MOVES: [Move; 8] = [
+    (-1, 0, 10),
+    (1, 0, 10),
+    (0, -1, 10),
+    (0, 1, 10),
+    (-1, -1, 14),
+    (-1, 1, 14),
+    (1, -1, 14),
+    (1, 1, 14),
+];
+
+/// Octile distance: diagonal steps for the shorter axis, straight for the rest.
+fn octile(a: Cell, b: Cell) -> u32 {
+    let dr = a.0.abs_diff(b.0) as u32;
+    let dc = a.1.abs_diff(b.1) as u32;
+    let (lo, hi) = (dr.min(dc), dr.max(dc));
+    14 * lo + 10 * (hi - lo)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -139,5 +167,27 @@ mod tests {
     fn ragged_grid_is_rejected() {
         let grid = vec![vec![false, false], vec![false]];
         assert_eq!(a_star_grid(&grid, (0, 0), (1, 0)), None);
+    }
+
+    #[test]
+    fn octile_takes_diagonals_when_cheaper() {
+        let grid = open_grid(3, 3);
+        let (cost, path) = a_star_grid_octile(&grid, (0, 0), (2, 2)).unwrap();
+        assert_eq!(cost, 28);
+        assert_eq!(path, vec![(0, 0), (1, 1), (2, 2)]);
+    }
+
+    #[test]
+    fn octile_cost_for_mixed_offsets() {
+        let grid = open_grid(2, 4);
+        let (cost, path) = a_star_grid_octile(&grid, (0, 0), (1, 3)).unwrap();
+        assert_eq!(cost, 14 + 20);
+        assert_eq!(path.len(), 4);
+    }
+
+    #[test]
+    fn octile_respects_walls() {
+        let grid = vec![vec![false, true], vec![false, true]];
+        assert_eq!(a_star_grid_octile(&grid, (0, 0), (0, 1)), None);
     }
 }
