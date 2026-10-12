@@ -2,3 +2,4 @@
 
 pub mod adjacency_list;
 pub mod bfs;
+pub mod dfs;
