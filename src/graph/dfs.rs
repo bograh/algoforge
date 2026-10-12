@@ -42,3 +42,42 @@ fn traverse(adj: &[Vec<usize>], source: usize) -> (Vec<usize>, Vec<usize>) {
     }
     (pre, post)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn sample() -> Vec<Vec<usize>> {
+        // 0 -> {1, 2}, 1 -> {3}, 2 -> {3}, 3 -> {}, 4 isolated.
+        vec![vec![1, 2], vec![3], vec![3], vec![], vec![]]
+    }
+
+    #[test]
+    fn preorder_follows_first_neighbour_first() {
+        assert_eq!(dfs_preorder(&sample(), 0), vec![0, 1, 3, 2]);
+    }
+
+    #[test]
+    fn postorder_finishes_children_first() {
+        assert_eq!(dfs_postorder(&sample(), 0), vec![3, 1, 2, 0]);
+    }
+
+    #[test]
+    fn only_reachable_vertices_are_returned() {
+        assert_eq!(dfs_preorder(&sample(), 2), vec![2, 3]);
+        assert_eq!(dfs_postorder(&sample(), 4), vec![4]);
+    }
+
+    #[test]
+    fn handles_cycles_without_looping() {
+        let adj = vec![vec![1], vec![2], vec![0]];
+        assert_eq!(dfs_preorder(&adj, 0), vec![0, 1, 2]);
+        assert_eq!(dfs_postorder(&adj, 0), vec![2, 1, 0]);
+    }
+
+    #[test]
+    fn out_of_range_source_is_empty() {
+        assert!(dfs_preorder(&sample(), 10).is_empty());
+        assert!(dfs_postorder(&sample(), 10).is_empty());
+    }
+}
