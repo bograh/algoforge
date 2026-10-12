@@ -33,5 +33,6 @@
 ## dp
 
 - [`fibonacci_memo`](../src/dp/fibonacci_memo.rs): Fibonacci numbers from a reusable memo table with overflow detection; O(n) time for the first lookup, O(1) afterwards.
+- [`knapsack_01`](../src/dp/knapsack_01.rs): Maximum value of items chosen at most once each under a weight capacity; O(n * W) time and O(W) space.
 
 ## collections
