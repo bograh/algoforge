@@ -1,13 +1,41 @@
 //! Bubble sort.
+//!
+//! Repeatedly walks the slice swapping adjacent out-of-order elements until a
+//! pass makes no swaps. The scanned range shrinks to the position of the last
+//! swap, so already-sorted input finishes in a single pass.
+//!
+//! - Time: O(n^2) worst and average, O(n) best
+//! - Space: O(1)
+//! - Stable: yes
 
 use std::cmp::Ordering;
 
 /// Sorts a slice in ascending order using bubble sort.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::sorting::bubble_sort::bubble_sort;
+///
+/// let mut v = vec![4, 1, 3, 2];
+/// bubble_sort(&mut v);
+/// assert_eq!(v, [1, 2, 3, 4]);
+/// ```
 pub fn bubble_sort<T: Ord>(data: &mut [T]) {
     bubble_sort_by(data, |a, b| a.cmp(b));
 }
 
 /// Sorts a slice with a custom comparator using bubble sort.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::sorting::bubble_sort::bubble_sort_by;
+///
+/// let mut v = vec![1, 5, 2];
+/// bubble_sort_by(&mut v, |a, b| b.cmp(a));
+/// assert_eq!(v, [5, 2, 1]);
+/// ```
 pub fn bubble_sort_by<T, F>(data: &mut [T], mut compare: F)
 where
     F: FnMut(&T, &T) -> Ordering,
