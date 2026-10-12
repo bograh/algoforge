@@ -1,6 +1,8 @@
 //! Miller-Rabin primality test.
 
 const BASES: [u64; 12] = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37];
+/// Below this bound, the first four bases alone decide primality.
+const SMALL_BOUND: u64 = 3_215_031_751;
 
 fn mul_mod(a: u64, b: u64, m: u64) -> u64 {
     (u128::from(a) * u128::from(b) % u128::from(m)) as u64
@@ -49,7 +51,13 @@ pub fn is_prime(n: u64) -> bool {
     }
     let s = (n - 1).trailing_zeros();
     let d = (n - 1) >> s;
-    BASES.iter().all(|&a| is_strong_probable_prime(n, a, d, s))
+    // Bases 2, 3, 5 and 7 are a complete witness set below SMALL_BOUND.
+    let bases = if n < SMALL_BOUND {
+        &BASES[..4]
+    } else {
+        &BASES[..]
+    };
+    bases.iter().all(|&a| is_strong_probable_prime(n, a, d, s))
 }
 
 #[cfg(test)]
@@ -82,6 +90,18 @@ mod tests {
         for n in [561, 1105, 1729, 2465] {
             assert!(!is_prime(n));
         }
+    }
+
+    #[test]
+    fn strong_pseudoprime_to_first_four_bases_is_rejected() {
+        // 151 * 751 * 28351: passes the test with bases 2, 3, 5 and 7.
+        assert!(!is_prime(3_215_031_751));
+    }
+
+    #[test]
+    fn largest_u64_prime() {
+        assert!(is_prime(u64::MAX - 58));
+        assert!(!is_prime(u64::MAX));
     }
 
     #[test]
