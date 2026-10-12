@@ -1,4 +1,14 @@
 //! Aho-Corasick multi-pattern substring search.
+//!
+//! The patterns are compiled into a trie. A breadth-first pass adds a failure
+//! link from each node to the longest proper suffix of its string that is also a
+//! trie node, so a mismatch falls back instead of restarting. Scanning the text
+//! once then reports every pattern, including ones that are prefixes or suffixes
+//! of others, by walking failure links from the current state.
+//!
+//! - Build: O(total pattern length * alphabet lookups)
+//! - Search: O(n + z), where z is the number of reported matches
+//! - Space: O(total pattern length)
 
 use std::collections::{BTreeMap, VecDeque};
 
@@ -80,6 +90,17 @@ impl AhoCorasick {
 
     /// Returns every occurrence of every pattern in `text`, overlaps included.
     /// Matches are reported in the order their end positions are reached.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use algoforge::strings::aho_corasick::AhoCorasick;
+    ///
+    /// let ac = AhoCorasick::new(&[b"he", b"she", b"hers"]);
+    /// let found = ac.find_all(b"ushers");
+    /// assert_eq!(found.len(), 3);
+    /// assert_eq!(found[0].start, 1); // "she" ends first
+    /// ```
     pub fn find_all(&self, text: &[u8]) -> Vec<Match> {
         let mut matches = Vec::new();
         let mut state = 0;
@@ -101,6 +122,16 @@ impl AhoCorasick {
     }
 
     /// Reports whether any pattern occurs in `text`, stopping at the first hit.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use algoforge::strings::aho_corasick::AhoCorasick;
+    ///
+    /// let ac = AhoCorasick::new(&[b"virus", b"worm"]);
+    /// assert!(ac.is_match(b"a worm in the log"));
+    /// assert!(!ac.is_match(b"clean file"));
+    /// ```
     pub fn is_match(&self, text: &[u8]) -> bool {
         let mut state = 0;
         for &b in text {
