@@ -26,6 +26,16 @@ pub fn degrees(adj: &[Vec<usize>]) -> Vec<usize> {
     adj.iter().map(Vec::len).collect()
 }
 
+/// Returns the reversed graph, where every edge `u -> v` becomes `v -> u`.
+pub fn transpose(adj: &[Vec<usize>]) -> Vec<Vec<usize>> {
+    let mut rev = vec![Vec::new(); adj.len()];
+    for (u, targets) in adj.iter().enumerate() {
+        for &v in targets {
+            rev[v].push(u);
+        }
+    }
+    rev
+}
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -60,5 +70,18 @@ mod tests {
     fn parallel_edges_are_kept() {
         let adj = build_adjacency_list(2, &[(0, 1), (0, 1)], true).unwrap();
         assert_eq!(adj[0], vec![1, 1]);
+    }
+
+    #[test]
+    fn transpose_reverses_edges() {
+        let adj = build_adjacency_list(3, &[(0, 1), (0, 2), (2, 1)], true).unwrap();
+        let rev = transpose(&adj);
+        assert_eq!(rev, vec![vec![], vec![0, 2], vec![0]]);
+    }
+
+    #[test]
+    fn transpose_of_transpose_is_original() {
+        let adj = build_adjacency_list(4, &[(0, 3), (1, 2), (3, 1)], true).unwrap();
+        assert_eq!(transpose(&transpose(&adj)), adj);
     }
 }
