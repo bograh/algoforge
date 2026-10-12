@@ -10,6 +10,8 @@
 
 ## graph
 
+- [`adjacency_list`](../src/graph/adjacency_list.rs): Builds directed or undirected adjacency lists from edge lists in O(V + E), with degree and transpose helpers.
+
 ## geometry
 
 ## strings
