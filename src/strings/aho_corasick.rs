@@ -113,3 +113,52 @@ impl AhoCorasick {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Sorted `(start, pattern)` pairs, so tests do not depend on report order.
+    fn spans(ac: &AhoCorasick, text: &[u8]) -> Vec<(usize, usize)> {
+        let mut v: Vec<(usize, usize)> = ac
+            .find_all(text)
+            .iter()
+            .map(|m| (m.start, m.pattern))
+            .collect();
+        v.sort();
+        v
+    }
+
+    #[test]
+    fn classic_he_she_his_hers() {
+        let ac = AhoCorasick::new(&[b"he", b"she", b"his", b"hers"]);
+        // "she" at 1, "he" at 2, "hers" at 2.
+        assert_eq!(spans(&ac, b"ushers"), [(1, 1), (2, 0), (2, 3)]);
+    }
+
+    #[test]
+    fn overlapping_patterns_all_reported() {
+        let ac = AhoCorasick::new(&[b"a", b"aa"]);
+        assert_eq!(spans(&ac, b"aaa"), [(0, 0), (0, 1), (1, 0), (1, 1), (2, 0)]);
+    }
+
+    #[test]
+    fn duplicate_patterns_report_each_index() {
+        let ac = AhoCorasick::new(&[b"ab", b"ab"]);
+        assert_eq!(spans(&ac, b"ab"), [(0, 0), (0, 1)]);
+    }
+
+    #[test]
+    fn empty_patterns_never_match() {
+        let ac = AhoCorasick::new(&[b"", b"x"]);
+        assert_eq!(spans(&ac, b"xx"), [(0, 1), (1, 1)]);
+    }
+
+    #[test]
+    fn no_matches_and_no_patterns() {
+        let ac = AhoCorasick::new(&[b"cat", b"dog"]);
+        assert!(ac.find_all(b"bird").is_empty());
+        let empty = AhoCorasick::new(&[]);
+        assert!(empty.find_all(b"anything").is_empty());
+    }
+}
