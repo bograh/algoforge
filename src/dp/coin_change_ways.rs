@@ -1,9 +1,30 @@
 //! Coin change: counting ways.
+//!
+//! Counts how many different collections of coins add up to a target amount,
+//! where two collections are the same if they contain the same coins with the
+//! same multiplicities. Coins are processed one denomination at a time in the
+//! outer loop, so every combination is counted once regardless of coin order.
+//!
+//! For each coin `c`, the table is updated as `ways[a] += ways[a - c]` with a
+//! forward sweep, which lets the coin be used repeatedly. Counts saturate at
+//! `u64::MAX` rather than overflowing.
+//!
+//! - Time: O(n * amount) for `n` coins
+//! - Space: O(amount)
 
 /// Returns the number of distinct multisets of `coins` that sum to `amount`.
 ///
 /// Coins may be used any number of times, and the order of coins does not matter.
 /// Zero-value coins are ignored, and the count saturates at `u64::MAX`.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::dp::coin_change_ways::coin_change_ways;
+///
+/// // 5, 2+2+1, 2+1+1+1 and 1+1+1+1+1.
+/// assert_eq!(coin_change_ways(&[1, 2, 5], 5), 4);
+/// ```
 pub fn coin_change_ways(coins: &[usize], amount: usize) -> u64 {
     // ways[a] = number of combinations of the coins processed so far that sum to a.
     let mut ways = vec![0u64; amount + 1];
