@@ -1,4 +1,15 @@
 //! Gaussian elimination for linear systems.
+//!
+//! Solves `A x = b` in two phases. The forward phase reduces the augmented matrix
+//! `[A | b]` to upper-triangular form, choosing the largest remaining entry in
+//! each column as the pivot (partial pivoting) to limit round-off growth. The
+//! back-substitution phase then solves for the unknowns from the last row up.
+//!
+//! A pivot that is negligible relative to the matrix scale means the matrix is
+//! singular (or nearly so), and the function returns `None`.
+//!
+//! - Time: O(n^3) for an `n x n` system
+//! - Space: O(n^2) for the working copy of the augmented matrix
 
 /// Relative pivot threshold: a pivot below this fraction of the largest matrix
 /// entry is treated as zero.
@@ -9,6 +20,22 @@ const RELATIVE_SINGULAR_EPS: f64 = 1e-12;
 /// Returns `None` if `a` is not square, does not match `b`, or is singular.
 /// Singularity is judged relative to the largest entry of `a`, so scaling the
 /// whole system does not change the answer.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::numeric::gaussian_elimination::gaussian_elimination;
+///
+/// // 2x + y = 4 and x + 3y = 7.
+/// let a = vec![vec![2.0, 1.0], vec![1.0, 3.0]];
+/// let x = gaussian_elimination(&a, &[4.0, 7.0]).unwrap();
+/// assert!((x[0] - 1.0).abs() < 1e-12);
+/// assert!((x[1] - 2.0).abs() < 1e-12);
+///
+/// // A row of zeros makes the system singular.
+/// let singular = vec![vec![1.0, 2.0], vec![2.0, 4.0]];
+/// assert_eq!(gaussian_elimination(&singular, &[1.0, 2.0]), None);
+/// ```
 pub fn gaussian_elimination(a: &[Vec<f64>], b: &[f64]) -> Option<Vec<f64>> {
     let n = a.len();
     if b.len() != n || a.iter().any(|row| row.len() != n) {
