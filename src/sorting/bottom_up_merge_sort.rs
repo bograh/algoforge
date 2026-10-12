@@ -8,6 +8,9 @@ pub fn bottom_up_merge_sort<T: Ord + Clone>(data: &mut [T]) {
 }
 
 /// Sorts a slice with a custom comparator using bottom-up merge sort.
+///
+/// A pair of runs whose boundary is already in order is left untouched, so
+/// sorted input costs one comparison per pair at every width.
 pub fn bottom_up_merge_sort_by<T, F>(data: &mut [T], mut compare: F)
 where
     T: Clone,
@@ -20,7 +23,9 @@ where
         while start + width < n {
             let mid = start + width;
             let end = mid.saturating_add(width).min(n);
-            merge_runs(&mut data[start..end], width, &mut compare);
+            if compare(&data[mid], &data[mid - 1]) == Ordering::Less {
+                merge_runs(&mut data[start..end], width, &mut compare);
+            }
             start = start.saturating_add(width.saturating_mul(2));
         }
         width = width.saturating_mul(2);
@@ -90,5 +95,18 @@ mod tests {
         let mut v = vec![(2, "a"), (1, "b"), (2, "c"), (1, "d")];
         bottom_up_merge_sort_by(&mut v, |x, y| x.0.cmp(&y.0));
         assert_eq!(v, [(1, "b"), (1, "d"), (2, "a"), (2, "c")]);
+    }
+
+    #[test]
+    fn sorted_input_needs_few_comparisons() {
+        let mut calls = 0usize;
+        let mut v: Vec<u32> = (0..1000).collect();
+        bottom_up_merge_sort_by(&mut v, |a, b| {
+            calls += 1;
+            a.cmp(b)
+        });
+        assert_eq!(v, (0..1000).collect::<Vec<_>>());
+        // Each pair of runs is checked once at its boundary, so the total stays below n per pass.
+        assert!(calls < 2000, "made {calls} comparisons");
     }
 }
