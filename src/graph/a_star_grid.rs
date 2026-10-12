@@ -1,4 +1,13 @@
 //! A* pathfinding on a rectangular grid.
+//!
+//! Best-first search that orders frontier cells by `g + h`, where `g` is the
+//! cost so far and `h` is an estimate of the remaining cost. With a heuristic
+//! that never overestimates (Manhattan distance for unit steps), the first time
+//! the goal is popped its path is optimal. Stale heap entries are skipped.
+//!
+//! - Time: O(E log V) where E is the number of open cell adjacencies; the
+//!   heuristic usually explores far fewer cells than Dijkstra
+//! - Space: O(R * C) for the grid-sized cost and parent tables
 
 use std::cmp::Reverse;
 use std::collections::BinaryHeap;
@@ -15,6 +24,18 @@ const CARDINAL: [Move; 4] = [(-1, 0, 1), (1, 0, 1), (0, -1, 1), (0, 1, 1)];
 ///
 /// `grid[r][c] == true` marks a blocked cell. Returns `None` if the grid is
 /// ragged, an endpoint is out of bounds or blocked, or no path exists.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::graph::a_star_grid::a_star_grid;
+///
+/// let grid = vec![vec![false, true, false], vec![false, false, false]];
+/// let path = a_star_grid(&grid, (0, 0), (0, 2)).unwrap();
+/// assert_eq!(path.first(), Some(&(0, 0)));
+/// assert_eq!(path.last(), Some(&(0, 2)));
+/// assert_eq!(path.len(), 5);
+/// ```
 pub fn a_star_grid(grid: &[Vec<bool>], start: Cell, goal: Cell) -> Option<Vec<Cell>> {
     search(grid, start, goal, &CARDINAL, manhattan).map(|(_, path)| path)
 }
@@ -92,6 +113,17 @@ fn search(
 /// Straight steps cost `10` and diagonal steps cost `14`, an integer
 /// approximation of `1` and `sqrt(2)`. The octile heuristic keeps the search
 /// admissible, so the returned path is optimal under these costs.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::graph::a_star_grid::a_star_grid_octile;
+///
+/// let grid = vec![vec![false; 3]; 3];
+/// let (cost, path) = a_star_grid_octile(&grid, (0, 0), (2, 2)).unwrap();
+/// assert_eq!(cost, 28);
+/// assert_eq!(path.len(), 3);
+/// ```
 pub fn a_star_grid_octile(grid: &[Vec<bool>], start: Cell, goal: Cell) -> Option<(u32, Vec<Cell>)> {
     search(grid, start, goal, &OCTILE_MOVES, octile)
 }
