@@ -28,3 +28,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `dp::coin_change_ways`: Coin change (number of ways)
 - `sorting::shell_sort`: Shell sort
 - `graph::topological_sort_dfs`: Topological sort (DFS)
+- `strings::aho_corasick`: Aho-Corasick
