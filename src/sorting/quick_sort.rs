@@ -8,6 +8,9 @@ pub fn quick_sort<T: Ord>(data: &mut [T]) {
 }
 
 /// Sorts a slice with a custom comparator using quicksort.
+///
+/// Uses a median-of-three pivot so sorted and reversed input split evenly, and
+/// recurses into the smaller partition so stack depth stays O(log n).
 pub fn quick_sort_by<T, F>(data: &mut [T], mut compare: F)
 where
     F: FnMut(&T, &T) -> Ordering,
@@ -16,17 +19,43 @@ where
 }
 
 /// Recursive worker that shares one comparator across every level of the split.
-fn quick_sort_rec<T, F>(data: &mut [T], compare: &mut F)
+fn quick_sort_rec<T, F>(mut data: &mut [T], compare: &mut F)
 where
     F: FnMut(&T, &T) -> Ordering,
 {
-    if data.len() < 2 {
-        return;
+    while data.len() > 1 {
+        choose_pivot_to_end(data, compare);
+        let p = partition(data, compare);
+        let (left, right) = data.split_at_mut(p);
+        let right = &mut right[1..];
+        if left.len() < right.len() {
+            quick_sort_rec(left, compare);
+            data = right;
+        } else {
+            quick_sort_rec(right, compare);
+            data = left;
+        }
     }
-    let p = partition(data, compare);
-    let (left, right) = data.split_at_mut(p);
-    quick_sort_rec(left, compare);
-    quick_sort_rec(&mut right[1..], compare);
+}
+
+/// Moves the median of the first, middle and last elements to the last position.
+fn choose_pivot_to_end<T, F>(data: &mut [T], compare: &mut F)
+where
+    F: FnMut(&T, &T) -> Ordering,
+{
+    let last = data.len() - 1;
+    let mid = last / 2;
+    if compare(&data[mid], &data[0]) == Ordering::Less {
+        data.swap(mid, 0);
+    }
+    if compare(&data[last], &data[0]) == Ordering::Less {
+        data.swap(last, 0);
+    }
+    if compare(&data[last], &data[mid]) == Ordering::Less {
+        data.swap(last, mid);
+    }
+    // Now data[0] <= data[mid] <= data[last], so the median sits at mid.
+    data.swap(mid, last);
 }
 
 /// Lomuto partition using the last element as pivot. Returns the pivot's final index.
@@ -96,5 +125,16 @@ mod tests {
         expected.sort();
         quick_sort(&mut v);
         assert_eq!(v, expected);
+    }
+
+    #[test]
+    fn large_sorted_and_equal_inputs_do_not_blow_the_stack() {
+        let mut sorted: Vec<u32> = (0..20_000).collect();
+        quick_sort(&mut sorted);
+        assert_eq!(sorted, (0..20_000).collect::<Vec<_>>());
+
+        let mut equal = vec![3u8; 2_000];
+        quick_sort(&mut equal);
+        assert!(equal.iter().all(|&x| x == 3));
     }
 }
