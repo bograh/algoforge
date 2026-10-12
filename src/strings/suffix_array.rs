@@ -27,3 +27,54 @@ pub fn suffix_array(s: &[u8]) -> Vec<usize> {
     }
     sa
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Quadratic reference: sort the suffixes directly.
+    fn naive(s: &[u8]) -> Vec<usize> {
+        let mut sa: Vec<usize> = (0..s.len()).collect();
+        sa.sort_by(|&a, &b| s[a..].cmp(&s[b..]));
+        sa
+    }
+
+    #[test]
+    fn empty_and_single_byte() {
+        assert!(suffix_array(b"").is_empty());
+        assert_eq!(suffix_array(b"z"), [0]);
+    }
+
+    #[test]
+    fn banana_and_mississippi() {
+        assert_eq!(suffix_array(b"banana"), [5, 3, 1, 0, 4, 2]);
+        assert_eq!(
+            suffix_array(b"mississippi"),
+            [10, 7, 4, 1, 0, 9, 8, 6, 3, 5, 2]
+        );
+    }
+
+    #[test]
+    fn repeated_characters_order_shorter_first() {
+        assert_eq!(suffix_array(b"aaaa"), [3, 2, 1, 0]);
+    }
+
+    #[test]
+    fn already_sorted_input_is_unchanged_order() {
+        assert_eq!(suffix_array(b"abcd"), [0, 1, 2, 3]);
+    }
+
+    #[test]
+    fn matches_naive_sort_on_pseudo_random_text() {
+        let mut state: u64 = 7;
+        let text: Vec<u8> = (0..300)
+            .map(|_| {
+                state = state
+                    .wrapping_mul(6364136223846793005)
+                    .wrapping_add(1442695040888963407);
+                b"abc"[(state >> 33) as usize % 3]
+            })
+            .collect();
+        assert_eq!(suffix_array(&text), naive(&text));
+    }
+}
