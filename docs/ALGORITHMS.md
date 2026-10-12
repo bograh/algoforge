@@ -19,6 +19,7 @@
 ## strings
 
 - [`kmp`](../src/strings/kmp.rs): Linear-time substring search driven by a prefix failure table, O(n + m) time and O(m) space.
+- [`z_function`](../src/strings/z_function.rs): Linear-time Z-array construction and pattern search, O(n + m) time and O(n + m) space.
 
 ## cipher
 
