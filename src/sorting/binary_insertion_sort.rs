@@ -13,19 +13,20 @@ where
     F: FnMut(&T, &T) -> Ordering,
 {
     for i in 1..data.len() {
-        // Find the first position in data[..i] whose element is greater than data[i].
-        // Searching only the right-hand side of equal keys keeps the sort stable.
-        let (mut lo, mut hi) = (0, i);
-        while lo < hi {
-            let mid = lo + (hi - lo) / 2;
-            if compare(&data[mid], &data[i]) == Ordering::Greater {
-                hi = mid;
-            } else {
-                lo = mid + 1;
-            }
-        }
-        data[lo..=i].rotate_right(1);
+        let insert_at = partition_point(&data[..i], &data[i], &mut compare);
+        data[insert_at..=i].rotate_right(1);
     }
+}
+
+/// Returns the number of leading elements of `sorted` that are `<= key`.
+///
+/// `sorted` must already be ordered by `compare`; otherwise the result is unspecified
+/// but still within bounds.
+fn partition_point<T, F>(sorted: &[T], key: &T, compare: &mut F) -> usize
+where
+    F: FnMut(&T, &T) -> Ordering,
+{
+    sorted.partition_point(|x| compare(x, key) != Ordering::Greater)
 }
 
 #[cfg(test)]
@@ -68,5 +69,18 @@ mod tests {
         let mut v = vec![(2, "a"), (1, "b"), (2, "c"), (1, "d")];
         binary_insertion_sort_by(&mut v, |x, y| x.0.cmp(&y.0));
         assert_eq!(v, [(1, "b"), (1, "d"), (2, "a"), (2, "c")]);
+    }
+
+    #[test]
+    fn uses_fewer_comparisons_than_linear_insertion() {
+        let mut calls = 0usize;
+        let mut v: Vec<u32> = (0..64).rev().collect();
+        binary_insertion_sort_by(&mut v, |a, b| {
+            calls += 1;
+            a.cmp(b)
+        });
+        assert_eq!(v, (0..64).collect::<Vec<_>>());
+        // Linear insertion of a reversed input needs ~n^2/2 = 2016 comparisons.
+        assert!(calls < 1000, "made {calls} comparisons");
     }
 }
