@@ -3,6 +3,7 @@
 ## sorting
 
 - [`binary_insertion_sort`](../src/sorting/binary_insertion_sort.rs): Stable in-place insertion sort that locates insertion points by binary search; O(n log n) comparisons, O(n^2) moves.
+- [`bottom_up_merge_sort`](../src/sorting/bottom_up_merge_sort.rs): Iterative stable merge sort that merges doubling runs; O(n log n) time, O(n) buffer, no recursion.
 - [`bubble_sort`](../src/sorting/bubble_sort.rs): Stable in-place exchange sort with early exit, O(n^2) worst case and O(n) on sorted input.
 - [`insertion_sort`](../src/sorting/insertion_sort.rs): Stable in-place sort that grows a sorted prefix; O(n^2) worst case and O(n) on nearly sorted input.
 - [`merge_sort`](../src/sorting/merge_sort.rs): Stable divide-and-conquer sort with guaranteed O(n log n) time and O(n) auxiliary space.
