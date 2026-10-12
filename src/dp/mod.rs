@@ -4,4 +4,5 @@ pub mod coin_change_min;
 pub mod coin_change_ways;
 pub mod fibonacci_memo;
 pub mod knapsack_01;
+pub mod longest_common_subsequence;
 pub mod unbounded_knapsack;
