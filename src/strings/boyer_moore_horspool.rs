@@ -30,3 +30,36 @@ fn shift_table(pattern: &[u8]) -> [usize; 256] {
     }
     shift
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn finds_overlapping_occurrences() {
+        assert_eq!(find_all(b"aaaa", b"aa"), [0, 1, 2]);
+        assert_eq!(find_all(b"abcabcabc", b"abc"), [0, 3, 6]);
+    }
+
+    #[test]
+    fn finds_single_byte_patterns() {
+        assert_eq!(find_all(b"banana", b"n"), [2, 4]);
+    }
+
+    #[test]
+    fn finds_pattern_whose_last_byte_repeats_earlier() {
+        assert_eq!(find_all(b"xcabcab", b"cab"), [1, 4]);
+    }
+
+    #[test]
+    fn no_match_when_absent_or_longer() {
+        assert!(find_all(b"abcdef", b"xyz").is_empty());
+        assert!(find_all(b"ab", b"abc").is_empty());
+        assert!(find_all(b"text", b"").is_empty());
+    }
+
+    #[test]
+    fn matches_at_both_ends_of_text() {
+        assert_eq!(find_all(b"needle in a needle", b"needle"), [0, 12]);
+    }
+}
