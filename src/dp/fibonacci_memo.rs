@@ -31,3 +31,35 @@ impl FibMemo {
 pub fn fibonacci_memo(n: usize) -> Option<u64> {
     FibMemo::new().get(n)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn small_values() {
+        let expected = [0, 1, 1, 2, 3, 5, 8, 13, 21, 34, 55];
+        for (n, want) in expected.iter().enumerate() {
+            assert_eq!(fibonacci_memo(n), Some(*want));
+        }
+    }
+
+    #[test]
+    fn large_value_fits_u64() {
+        assert_eq!(fibonacci_memo(90), Some(2_880_067_194_370_816_120));
+    }
+
+    #[test]
+    fn overflow_returns_none() {
+        assert_eq!(fibonacci_memo(93), Some(12_200_160_415_121_876_738));
+        assert_eq!(fibonacci_memo(94), None);
+    }
+
+    #[test]
+    fn memo_is_reused_across_calls() {
+        let mut memo = FibMemo::new();
+        assert_eq!(memo.get(50), Some(12_586_269_025));
+        assert_eq!(memo.get(10), Some(55));
+        assert_eq!(memo.get(0), Some(0));
+    }
+}
