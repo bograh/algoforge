@@ -13,7 +13,7 @@ pub fn lcm(a: u64, b: u64) -> Option<u64> {
     if a == 0 || b == 0 {
         return Some(0);
     }
-    Some(a / gcd(a, b) * b)
+    (a / gcd(a, b)).checked_mul(b)
 }
 
 #[cfg(test)]
@@ -45,6 +45,12 @@ mod tests {
     fn lcm_with_zero() {
         assert_eq!(lcm(0, 5), Some(0));
         assert_eq!(lcm(5, 0), Some(0));
+    }
+
+    #[test]
+    fn lcm_overflow_returns_none() {
+        assert_eq!(lcm(u64::MAX, 2), None);
+        assert_eq!(lcm(u64::MAX, u64::MAX), Some(u64::MAX));
     }
 
     #[test]
