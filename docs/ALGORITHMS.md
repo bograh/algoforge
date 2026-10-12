@@ -51,6 +51,7 @@
 - [`miller_rabin`](../src/math/miller_rabin.rs): Deterministic Miller-Rabin primality test for all u64 using twelve fixed bases; O(log n) squarings per base, O(1) space.
 - [`mod_inverse`](../src/math/mod_inverse.rs): Modular inverse via the extended Euclidean algorithm; O(log m) time, O(1) space.
 - [`mod_pow`](../src/math/mod_pow.rs): Square-and-multiply exponentiation modulo any u64; O(log exp) multiplications, O(1) space.
+- [`prime_factorization`](../src/math/prime_factorization.rs): Prime factorisation of a u64 by trial division up to sqrt(n); O(sqrt(n)) time worst case, O(log n) output.
 - [`segmented_sieve`](../src/math/segmented_sieve.rs): Primes in an arbitrary window [low, high] using base primes up to sqrt(high); O((high - low) log log high) time, O(high - low) space.
 - [`sieve_of_eratosthenes`](../src/math/sieve_of_eratosthenes.rs): Lists all primes up to a limit by crossing out composites; O(n log log n) time, O(n) space.
 
