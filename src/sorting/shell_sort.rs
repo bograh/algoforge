@@ -1,13 +1,46 @@
 //! Shell sort.
+//!
+//! Generalised insertion sort. The slice is treated as several interleaved
+//! subsequences separated by a gap; each subsequence is insertion sorted, and
+//! the gap shrinks until it reaches 1, where a final plain insertion pass
+//! finishes the job. Large early gaps move elements long distances cheaply,
+//! so the last pass only has to fix small local disorder.
+//!
+//! The gap sequence controls performance. This module uses Knuth's sequence
+//! `h = 3h + 1`, which gives roughly O(n^(3/2)) worst-case time.
+//!
+//! - Time: O(n^(3/2)) worst case with this gap sequence, O(n log^2 n) average
+//! - Space: O(1)
+//! - Stable: no, equal elements can pass each other across large gaps
 
 use std::cmp::Ordering;
 
 /// Sorts a slice in ascending order using Shell sort with Knuth's gap sequence.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::sorting::shell_sort::shell_sort;
+///
+/// let mut v = vec![9, 4, 7, 1, 8, 2];
+/// shell_sort(&mut v);
+/// assert_eq!(v, [1, 2, 4, 7, 8, 9]);
+/// ```
 pub fn shell_sort<T: Ord>(data: &mut [T]) {
     shell_sort_by(data, |a, b| a.cmp(b));
 }
 
 /// Sorts a slice with a custom comparator using Shell sort with Knuth's gap sequence.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::sorting::shell_sort::shell_sort_by;
+///
+/// let mut v = vec![3, 9, 1, 6];
+/// shell_sort_by(&mut v, |a, b| b.cmp(a));
+/// assert_eq!(v, [9, 6, 3, 1]);
+/// ```
 pub fn shell_sort_by<T, F>(data: &mut [T], mut compare: F)
 where
     F: FnMut(&T, &T) -> Ordering,
