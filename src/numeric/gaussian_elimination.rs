@@ -42,3 +42,60 @@ pub fn gaussian_elimination(a: &[Vec<f64>], b: &[f64]) -> Option<Vec<f64>> {
     }
     Some(x)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn assert_close(actual: &[f64], expected: &[f64]) {
+        assert_eq!(actual.len(), expected.len());
+        for (x, y) in actual.iter().zip(expected) {
+            assert!((x - y).abs() < 1e-9, "{x} != {y}");
+        }
+    }
+
+    #[test]
+    fn solves_two_by_two() {
+        // 2x + y = 4 and x + 3y = 7 have the solution (1, 2).
+        let a = vec![vec![2.0, 1.0], vec![1.0, 3.0]];
+        let x = gaussian_elimination(&a, &[4.0, 7.0]).unwrap();
+        assert_close(&x, &[1.0, 2.0]);
+    }
+
+    #[test]
+    fn solves_three_by_three() {
+        let a = vec![
+            vec![2.0, 1.0, -1.0],
+            vec![-3.0, -1.0, 2.0],
+            vec![-2.0, 1.0, 2.0],
+        ];
+        let x = gaussian_elimination(&a, &[8.0, -11.0, -3.0]).unwrap();
+        assert_close(&x, &[2.0, 3.0, -1.0]);
+    }
+
+    #[test]
+    fn pivoting_handles_zero_leading_entry() {
+        let a = vec![vec![0.0, 1.0], vec![1.0, 0.0]];
+        let x = gaussian_elimination(&a, &[2.0, 3.0]).unwrap();
+        assert_close(&x, &[3.0, 2.0]);
+    }
+
+    #[test]
+    fn singular_matrix_gives_none() {
+        let a = vec![vec![1.0, 2.0], vec![2.0, 4.0]];
+        assert_eq!(gaussian_elimination(&a, &[1.0, 2.0]), None);
+    }
+
+    #[test]
+    fn mismatched_shapes_give_none() {
+        let a = vec![vec![1.0, 0.0], vec![0.0, 1.0]];
+        assert_eq!(gaussian_elimination(&a, &[1.0]), None);
+        let ragged = vec![vec![1.0, 0.0], vec![0.0]];
+        assert_eq!(gaussian_elimination(&ragged, &[1.0, 1.0]), None);
+    }
+
+    #[test]
+    fn empty_system_has_empty_solution() {
+        assert_eq!(gaussian_elimination(&[], &[]), Some(vec![]));
+    }
+}
