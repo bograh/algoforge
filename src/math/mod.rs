@@ -5,5 +5,6 @@ pub mod gcd_lcm;
 pub mod miller_rabin;
 pub mod mod_inverse;
 pub mod mod_pow;
+pub mod prime_factorization;
 pub mod segmented_sieve;
 pub mod sieve_of_eratosthenes;
