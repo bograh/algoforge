@@ -1,1 +1,3 @@
 //! Numerical methods, linear algebra and statistics.
+
+pub mod gaussian_elimination;
