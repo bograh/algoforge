@@ -3,28 +3,40 @@
 use std::cmp::Ordering;
 
 /// Returns the `k`-th smallest element (0-based), reordering `data` in the process.
-pub fn quickselect<T: Ord>(data: &mut [T], k: usize) -> Option<&T> {
+///
+/// Uses a three-way partition, so runs of equal values are placed in one step and
+/// all-equal input is handled in linear time.
+pub fn quickselect<T: Ord + Clone>(data: &mut [T], k: usize) -> Option<&T> {
     if k >= data.len() {
         return None;
     }
+    // Half-open range [lo, hi) that still contains the k-th smallest element.
     let mut lo = 0;
-    let mut hi = data.len() - 1;
-    while lo < hi {
-        // Move the middle element to the end and use it as the pivot.
-        let mid = lo + (hi - lo) / 2;
-        data.swap(mid, hi);
-        let mut store = lo;
-        for i in lo..hi {
-            if data[i] < data[hi] {
-                data.swap(i, store);
-                store += 1;
+    let mut hi = data.len();
+    while hi - lo > 1 {
+        let pivot = data[lo + (hi - lo) / 2].clone();
+        // [lo, lt) < pivot, [lt, gt) == pivot, [gt, hi) > pivot.
+        let (mut lt, mut i, mut gt) = (lo, lo, hi);
+        while i < gt {
+            match data[i].cmp(&pivot) {
+                Ordering::Less => {
+                    data.swap(lt, i);
+                    lt += 1;
+                    i += 1;
+                }
+                Ordering::Equal => i += 1,
+                Ordering::Greater => {
+                    gt -= 1;
+                    data.swap(i, gt);
+                }
             }
         }
-        data.swap(store, hi);
-        match k.cmp(&store) {
-            Ordering::Less => hi = store - 1,
-            Ordering::Greater => lo = store + 1,
-            Ordering::Equal => break,
+        if k < lt {
+            hi = lt;
+        } else if k >= gt {
+            lo = gt;
+        } else {
+            break;
         }
     }
     Some(&data[k])
@@ -76,5 +88,10 @@ mod tests {
             let mut v = original.clone();
             assert_eq!(quickselect(&mut v, k).copied(), Some(sorted[k]));
         }
+    }
+    #[test]
+    fn all_equal_input_is_fast_and_correct() {
+        let mut v = vec![7; 5_000];
+        assert_eq!(quickselect(&mut v, 2_500).copied(), Some(7));
     }
 }
