@@ -1,1 +1,3 @@
 //! Graph algorithms: traversal, shortest paths, flows and trees.
+
+pub mod adjacency_list;

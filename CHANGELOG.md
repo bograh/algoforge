@@ -7,3 +7,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 - `sorting::bubble_sort`: Bubble sort
+- `graph::adjacency_list`: Adjacency list
