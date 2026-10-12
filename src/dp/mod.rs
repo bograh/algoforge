@@ -2,3 +2,4 @@
 
 pub mod fibonacci_memo;
 pub mod knapsack_01;
+pub mod unbounded_knapsack;
