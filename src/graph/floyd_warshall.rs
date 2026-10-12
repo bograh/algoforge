@@ -57,3 +57,41 @@ fn run(n: usize, edges: &[(usize, usize, i64)]) -> Option<(Matrix, Vec<Vec<Optio
     }
     Some((dist, next))
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn computes_all_pairs_distances() {
+        let edges = [(0, 1, 3), (1, 2, 4), (0, 2, 10)];
+        let d = floyd_warshall(3, &edges).unwrap();
+        assert_eq!(d[0], vec![Some(0), Some(3), Some(7)]);
+        assert_eq!(d[1], vec![None, Some(0), Some(4)]);
+        assert_eq!(d[2], vec![None, None, Some(0)]);
+    }
+
+    #[test]
+    fn diagonal_is_zero_for_isolated_vertices() {
+        let d = floyd_warshall(2, &[]).unwrap();
+        assert_eq!(d, vec![vec![Some(0), None], vec![None, Some(0)]]);
+    }
+
+    #[test]
+    fn handles_negative_edges() {
+        let edges = [(0, 1, 4), (1, 2, -2), (0, 2, 5)];
+        let d = floyd_warshall(3, &edges).unwrap();
+        assert_eq!(d[0][2], Some(2));
+    }
+
+    #[test]
+    fn detects_negative_cycles() {
+        let edges = [(0, 1, 1), (1, 0, -2)];
+        assert_eq!(floyd_warshall(2, &edges), None);
+    }
+
+    #[test]
+    fn rejects_out_of_range_endpoints() {
+        assert_eq!(floyd_warshall(2, &[(0, 2, 1)]), None);
+    }
+}
