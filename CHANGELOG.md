@@ -23,3 +23,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `dp::unbounded_knapsack`: Unbounded knapsack
 - `sorting::binary_insertion_sort`: Binary insertion sort
 - `graph::topological_sort_kahn`: Topological sort (Kahn)
+- `strings::boyer_moore_horspool`: Boyer-Moore-Horspool
