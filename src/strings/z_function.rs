@@ -47,6 +47,17 @@ pub fn find_all<T: PartialEq>(text: &[T], pattern: &[T]) -> Vec<usize> {
         .collect()
 }
 
+/// Returns the length of the smallest period of `s`, i.e. the smallest `p > 0`
+/// such that `s[i] == s[i + p]` for every valid `i`. Returns `0` for empty input.
+///
+/// A string is a repetition of its period exactly when `p` divides `s.len()`.
+pub fn smallest_period<T: PartialEq>(s: &[T]) -> usize {
+    let z = z_array(s);
+    (1..=s.len())
+        .find(|&p| p == s.len() || z[p] == s.len() - p)
+        .unwrap_or(0)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -78,5 +89,14 @@ mod tests {
     #[test]
     fn empty_pattern_matches_nothing() {
         assert!(find_all(b"text", b"").is_empty());
+    }
+
+    #[test]
+    fn smallest_period_of_repetitions() {
+        assert_eq!(smallest_period(b"abcabcabc"), 3);
+        assert_eq!(smallest_period(b"aaaa"), 1);
+        assert_eq!(smallest_period(b"abcd"), 4);
+        assert_eq!(smallest_period(b"abab"), 2);
+        assert_eq!(smallest_period::<u8>(&[]), 0);
     }
 }
