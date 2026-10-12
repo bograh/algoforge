@@ -43,3 +43,48 @@ fn shortest_tree(adj: &[Vec<(usize, u64)>], source: usize) -> Option<ShortestTre
     }
     Some((dist, parent))
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn sample() -> Vec<Vec<(usize, u64)>> {
+        // 0 -> 1 (4), 0 -> 2 (1), 2 -> 1 (2), 1 -> 3 (5), 2 -> 3 (8); 4 is isolated.
+        vec![
+            vec![(1, 4), (2, 1)],
+            vec![(3, 5)],
+            vec![(1, 2), (3, 8)],
+            vec![],
+            vec![],
+        ]
+    }
+
+    #[test]
+    fn finds_cheapest_distances() {
+        let dist = dijkstra(&sample(), 0).unwrap();
+        assert_eq!(dist, vec![Some(0), Some(3), Some(1), Some(8), None]);
+    }
+
+    #[test]
+    fn prefers_more_hops_when_cheaper() {
+        let adj = vec![vec![(1, 10), (2, 1)], vec![(3, 1)], vec![(1, 1)], vec![]];
+        assert_eq!(dijkstra(&adj, 0).unwrap()[1], Some(2));
+    }
+
+    #[test]
+    fn zero_weight_edges_are_allowed() {
+        let adj = vec![vec![(1, 0)], vec![(2, 0)], vec![]];
+        assert_eq!(dijkstra(&adj, 0).unwrap(), vec![Some(0), Some(0), Some(0)]);
+    }
+
+    #[test]
+    fn invalid_input_returns_none() {
+        assert_eq!(dijkstra(&sample(), 9), None);
+        assert_eq!(dijkstra(&[vec![(4, 1)]], 0), None);
+    }
+
+    #[test]
+    fn single_vertex() {
+        assert_eq!(dijkstra(&[vec![]], 0), Some(vec![Some(0)]));
+    }
+}
