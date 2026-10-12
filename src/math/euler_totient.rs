@@ -1,8 +1,30 @@
 //! Euler's totient function.
+//!
+//! `phi(n)` counts the integers in `1..=n` coprime to `n`. It is multiplicative,
+//! and for a prime power `p^k` it equals `p^k - p^(k-1)`, so for
+//! `n = p1^k1 * ... * pr^kr` it equals `n * (1 - 1/p1) * ... * (1 - 1/pr)`.
+//! [`euler_totient`] factors `n` by trial division and applies that product
+//! using integer division, which is exact at each step because each prime
+//! divides the running result.
+//!
+//! [`totients_up_to`] builds the whole table with a sieve: each prime `p`
+//! subtracts `phi / p` from every multiple of `p`.
+//!
+//! - Time: O(sqrt(n)) for [`euler_totient`]; O(limit log log limit) for the table
+//! - Space: O(1) for [`euler_totient`]; O(limit) for the table
 
 /// Returns the number of integers in `1..=n` that are coprime to `n`.
 ///
 /// The totient of `0` is defined here as `0`.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::math::euler_totient::euler_totient;
+///
+/// assert_eq!(euler_totient(36), 12);
+/// assert_eq!(euler_totient(97), 96);
+/// ```
 pub fn euler_totient(n: u64) -> u64 {
     if n == 0 {
         return 0;
@@ -29,6 +51,14 @@ pub fn euler_totient(n: u64) -> u64 {
 ///
 /// Building the whole table costs O(limit log log limit), which is far cheaper
 /// than calling [`euler_totient`] once per value.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::math::euler_totient::totients_up_to;
+///
+/// assert_eq!(totients_up_to(10), [0, 1, 1, 2, 2, 4, 2, 6, 4, 6, 4]);
+/// ```
 pub fn totients_up_to(limit: usize) -> Vec<u64> {
     let mut phi: Vec<u64> = (0..=limit as u64).collect();
     let mut i = 2;
