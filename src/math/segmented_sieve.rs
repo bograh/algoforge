@@ -20,7 +20,7 @@ pub fn segmented_sieve(low: u64, high: u64) -> Vec<u64> {
     let width = (high - low) as usize + 1;
     let mut is_prime = vec![true; width];
 
-    // Every composite in the segment has a prime factor no larger than sqrt(high).
+    // Every composite in the window has a prime factor no larger than sqrt(high).
     let root = isqrt(high);
     let base_primes = (2..=root).filter(|&n| (2..).take_while(|d| d * d <= n).all(|d| n % d != 0));
     for p in base_primes {
@@ -31,6 +31,10 @@ pub fn segmented_sieve(low: u64, high: u64) -> Vec<u64> {
             is_prime[(m - u128::from(low)) as usize] = false;
             m += u128::from(p);
         }
+    }
+    // 0 and 1 are not prime, but they would survive the sieve above.
+    for value in low..=high.min(1) {
+        is_prime[(value - low) as usize] = false;
     }
     (0..width)
         .filter(|&i| is_prime[i])
@@ -58,6 +62,18 @@ mod tests {
     fn matches_trial_division_on_a_window() {
         let expected: Vec<u64> = (1000..=2000).filter(|&n| is_prime(n)).collect();
         assert_eq!(segmented_sieve(1000, 2000), expected);
+    }
+
+    #[test]
+    fn zero_and_one_are_excluded() {
+        assert_eq!(segmented_sieve(0, 10), [2, 3, 5, 7]);
+        assert_eq!(segmented_sieve(1, 2), [2]);
+    }
+
+    #[test]
+    fn single_point_segments() {
+        assert_eq!(segmented_sieve(7, 7), [7]);
+        assert!(segmented_sieve(8, 8).is_empty());
     }
 
     #[test]
