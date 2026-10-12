@@ -39,3 +39,56 @@ pub fn longest_common_subsequence<T: PartialEq + Clone>(a: &[T], b: &[T]) -> Vec
     out.reverse();
     out
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn chars(s: &str) -> Vec<char> {
+        s.chars().collect()
+    }
+
+    fn is_subsequence<T: PartialEq>(sub: &[T], seq: &[T]) -> bool {
+        let mut rest = seq.iter();
+        sub.iter().all(|s| rest.any(|x| x == s))
+    }
+
+    #[test]
+    fn empty_inputs_have_no_common_subsequence() {
+        let empty: [char; 0] = [];
+        assert_eq!(lcs_length(&empty, &chars("abc")), 0);
+        assert!(longest_common_subsequence(&chars("abc"), &empty).is_empty());
+    }
+
+    #[test]
+    fn identical_sequences_are_their_own_lcs() {
+        let s = chars("abcde");
+        assert_eq!(lcs_length(&s, &s), 5);
+        assert_eq!(longest_common_subsequence(&s, &s), s);
+    }
+
+    #[test]
+    fn disjoint_sequences_have_no_common_elements() {
+        assert_eq!(lcs_length(&chars("abc"), &chars("xyz")), 0);
+        assert!(longest_common_subsequence(&chars("abc"), &chars("xyz")).is_empty());
+    }
+
+    #[test]
+    fn classic_pair_has_length_four() {
+        let a = chars("ABCBDAB");
+        let b = chars("BDCABA");
+        assert_eq!(lcs_length(&a, &b), 4);
+
+        let lcs = longest_common_subsequence(&a, &b);
+        assert_eq!(lcs.len(), 4);
+        assert!(is_subsequence(&lcs, &a));
+        assert!(is_subsequence(&lcs, &b));
+    }
+
+    #[test]
+    fn works_on_non_char_types() {
+        let a = [1, 3, 4, 1, 2, 1, 3];
+        let b = [3, 4, 1, 2, 1, 3, 3];
+        assert_eq!(longest_common_subsequence(&a, &b), [3, 4, 1, 2, 1, 3]);
+    }
+}
