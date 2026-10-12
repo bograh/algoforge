@@ -6,7 +6,7 @@ pub fn mod_pow(base: u64, mut exp: u64, modulus: u64) -> Option<u64> {
         return None;
     }
     let m = u128::from(modulus);
-    let mut result = 1u128;
+    let mut result = 1 % m;
     let mut b = u128::from(base) % m;
     while exp > 0 {
         if exp & 1 == 1 {
@@ -41,6 +41,12 @@ mod tests {
     fn large_modulus_does_not_overflow() {
         // u64::MAX - 1 is congruent to -1, so its square is 1.
         assert_eq!(mod_pow(u64::MAX - 1, 2, u64::MAX), Some(1));
+    }
+
+    #[test]
+    fn modulus_one_is_always_zero() {
+        assert_eq!(mod_pow(7, 0, 1), Some(0));
+        assert_eq!(mod_pow(7, 5, 1), Some(0));
     }
 
     #[test]
