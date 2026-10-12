@@ -35,3 +35,40 @@ pub fn matrix_chain_min_cost(dims: &[u64]) -> u64 {
 pub fn matrix_chain_parenthesization(_dims: &[u64]) -> (u64, String) {
     todo!()
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn zero_or_one_matrix_costs_nothing() {
+        assert_eq!(matrix_chain_min_cost(&[]), 0);
+        assert_eq!(matrix_chain_min_cost(&[4]), 0);
+        assert_eq!(matrix_chain_min_cost(&[4, 5]), 0);
+    }
+
+    #[test]
+    fn two_matrices_cost_their_product() {
+        // (10 x 20) * (20 x 30) takes 10 * 20 * 30 = 6000 multiplications.
+        assert_eq!(matrix_chain_min_cost(&[10, 20, 30]), 6000);
+    }
+
+    #[test]
+    fn clrs_example_costs_15125() {
+        let dims = [30, 35, 15, 5, 10, 20, 25];
+        assert_eq!(matrix_chain_min_cost(&dims), 15_125);
+    }
+
+    #[test]
+    fn grouping_changes_cost() {
+        // (A1 A2) A3 costs 10*100*5 + 10*5*50 = 7500, A1 (A2 A3) costs 100*5*50 + 10*100*50 = 75000.
+        assert_eq!(matrix_chain_min_cost(&[10, 100, 5, 50]), 7500);
+    }
+
+    #[test]
+    fn parenthesization_matches_cost() {
+        let dims = [30, 35, 15, 5, 10, 20, 25];
+        let (cost, _) = matrix_chain_parenthesization(&dims);
+        assert_eq!(cost, 15_125);
+    }
+}
