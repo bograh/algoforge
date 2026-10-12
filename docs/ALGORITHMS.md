@@ -6,6 +6,7 @@
 - [`bottom_up_merge_sort`](../src/sorting/bottom_up_merge_sort.rs): Iterative stable merge sort that merges doubling runs; O(n log n) time, O(n) buffer, no recursion.
 - [`bubble_sort`](../src/sorting/bubble_sort.rs): Stable in-place exchange sort with early exit, O(n^2) worst case and O(n) on sorted input.
 - [`dual_pivot_quick_sort`](../src/sorting/dual_pivot_quick_sort.rs): Quicksort that partitions around two pivots into three ranges; O(n log n) average, O(n^2) worst case, O(log n) stack.
+- [`heap_sort`](../src/sorting/heap_sort.rs): In-place sort that builds a binary max-heap and drains it; O(n log n) worst case with O(1) extra space.
 - [`insertion_sort`](../src/sorting/insertion_sort.rs): Stable in-place sort that grows a sorted prefix; O(n^2) worst case and O(n) on nearly sorted input.
 - [`merge_sort`](../src/sorting/merge_sort.rs): Stable divide-and-conquer sort with guaranteed O(n log n) time and O(n) auxiliary space.
 - [`quick_sort`](../src/sorting/quick_sort.rs): In-place partitioning sort with O(n log n) average time, O(log n) stack, and O(n^2) worst case.
