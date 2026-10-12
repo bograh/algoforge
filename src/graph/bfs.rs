@@ -49,6 +49,42 @@ pub fn bfs_distances(adj: &[Vec<usize>], source: usize) -> Vec<Option<usize>> {
     dist
 }
 
+/// Returns a path with the fewest edges from `source` to `target`, including both ends.
+///
+/// Returns `None` if either vertex is out of range or `target` is unreachable.
+pub fn shortest_path(adj: &[Vec<usize>], source: usize, target: usize) -> Option<Vec<usize>> {
+    if source >= adj.len() || target >= adj.len() {
+        return None;
+    }
+    let mut parent = vec![None; adj.len()];
+    let mut seen = vec![false; adj.len()];
+    seen[source] = true;
+    let mut queue = VecDeque::from([source]);
+    while let Some(u) = queue.pop_front() {
+        if u == target {
+            break;
+        }
+        for &v in &adj[u] {
+            if !seen[v] {
+                seen[v] = true;
+                parent[v] = Some(u);
+                queue.push_back(v);
+            }
+        }
+    }
+    if !seen[target] {
+        return None;
+    }
+    let mut path = vec![target];
+    let mut cur = target;
+    while let Some(p) = parent[cur] {
+        path.push(p);
+        cur = p;
+    }
+    path.reverse();
+    Some(path)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -87,5 +123,25 @@ mod tests {
     #[test]
     fn single_vertex_graph() {
         assert_eq!(bfs_order(&[vec![]], 0), vec![0]);
+    }
+
+    #[test]
+    fn shortest_path_uses_fewest_edges() {
+        // Direct edge 0 -> 3 must win over the two-hop route 0 -> 1 -> 3.
+        let adj = vec![vec![1, 3], vec![2], vec![3], vec![]];
+        assert_eq!(shortest_path(&adj, 0, 3), Some(vec![0, 3]));
+    }
+
+    #[test]
+    fn shortest_path_reports_unreachable() {
+        let adj = vec![vec![1], vec![], vec![]];
+        assert_eq!(shortest_path(&adj, 0, 2), None);
+        assert_eq!(shortest_path(&adj, 0, 7), None);
+    }
+
+    #[test]
+    fn shortest_path_to_self() {
+        let adj = vec![vec![1], vec![0]];
+        assert_eq!(shortest_path(&adj, 1, 1), Some(vec![1]));
     }
 }
