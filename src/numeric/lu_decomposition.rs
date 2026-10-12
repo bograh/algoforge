@@ -1,6 +1,8 @@
 //! LU decomposition with partial pivoting.
 
-const SINGULAR_EPS: f64 = 1e-12;
+/// Relative pivot threshold: a pivot below this fraction of the largest matrix
+/// entry is treated as zero.
+const RELATIVE_SINGULAR_EPS: f64 = 1e-12;
 
 /// The factorisation `P * A = L * U`, where `L` is unit lower triangular, `U` is
 /// upper triangular and `P` is a row permutation.
@@ -52,23 +54,40 @@ impl Lu {
         }
         Some(x)
     }
+
+    /// Rebuilds the original matrix `A` from the factors. Useful for checking a
+    /// factorisation or for recovering `A` after the factors were transformed.
+    pub fn reconstruct(&self) -> Vec<Vec<f64>> {
+        let n = self.upper.len();
+        let mut a = vec![vec![0.0; n]; n];
+        for (i, &original) in self.permutation.iter().enumerate() {
+            a[original] = (0..n)
+                .map(|j| (0..n).map(|k| self.lower[i][k] * self.upper[k][j]).sum())
+                .collect();
+        }
+        a
+    }
 }
 
 /// Factorises a square matrix `a` as `P * A = L * U`.
 ///
-/// Returns `None` if `a` is not square or is singular.
+/// Returns `None` if `a` is not square or is singular. Singularity is judged
+/// relative to the largest entry of `a`.
 pub fn lu_decompose(a: &[Vec<f64>]) -> Option<Lu> {
     let n = a.len();
     if a.iter().any(|row| row.len() != n) {
         return None;
     }
+    let scale = a.iter().flatten().fold(0.0_f64, |acc, &v| acc.max(v.abs()));
+    let threshold = RELATIVE_SINGULAR_EPS * scale;
+
     let mut u = a.to_vec();
     let mut l = vec![vec![0.0; n]; n];
     let mut permutation: Vec<usize> = (0..n).collect();
 
     for col in 0..n {
         let pivot = (col..n).max_by(|&i, &j| u[i][col].abs().total_cmp(&u[j][col].abs()))?;
-        if u[pivot][col].abs() < SINGULAR_EPS {
+        if u[pivot][col].abs() <= threshold {
             return None;
         }
         if pivot != col {
@@ -187,5 +206,21 @@ mod tests {
         let a = vec![vec![0.0, 1.0], vec![1.0, 0.0]];
         let lu = lu_decompose(&a).unwrap();
         assert_eq!(lu.permutation(), &[1, 0]);
+    }
+
+    #[test]
+    fn reconstruct_recovers_original_matrix() {
+        let a = sample();
+        let rebuilt = lu_decompose(&a).unwrap().reconstruct();
+        for (row_a, row_r) in a.iter().zip(&rebuilt) {
+            assert_close(row_r, row_a);
+        }
+    }
+
+    #[test]
+    fn tiny_scale_is_not_mistaken_for_singular() {
+        let a = vec![vec![2e-20, 1e-20], vec![1e-20, 3e-20]];
+        let x = lu_decompose(&a).unwrap().solve(&[4e-20, 7e-20]).unwrap();
+        assert_close(&x, &[1.0, 2.0]);
     }
 }
