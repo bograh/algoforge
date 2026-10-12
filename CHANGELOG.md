@@ -21,3 +21,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `strings::rabin_karp`: Rabin-Karp
 - `math::mod_pow`: Modular exponentiation
 - `dp::unbounded_knapsack`: Unbounded knapsack
+- `sorting::binary_insertion_sort`: Binary insertion sort
