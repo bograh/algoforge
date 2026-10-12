@@ -20,6 +20,14 @@ pub fn find_all(text: &[u8], pattern: &[u8]) -> Vec<usize> {
     matches
 }
 
+/// Returns the starting index of every ASCII case-insensitive occurrence of
+/// `pattern` in `text`. Non-ASCII bytes are compared exactly.
+pub fn find_all_ignore_ascii_case(text: &[u8], pattern: &[u8]) -> Vec<usize> {
+    let lower_text = text.to_ascii_lowercase();
+    let lower_pattern = pattern.to_ascii_lowercase();
+    find_all(&lower_text, &lower_pattern)
+}
+
 /// For each byte value, how far the window may move when that byte sits at
 /// its last position. Bytes absent from `pattern[..m - 1]` allow a full shift.
 fn shift_table(pattern: &[u8]) -> [usize; 256] {
@@ -61,5 +69,14 @@ mod tests {
     #[test]
     fn matches_at_both_ends_of_text() {
         assert_eq!(find_all(b"needle in a needle", b"needle"), [0, 12]);
+    }
+
+    #[test]
+    fn ignore_ascii_case_finds_mixed_case_matches() {
+        assert_eq!(
+            find_all_ignore_ascii_case(b"Rust rUST RuSt", b"rust"),
+            [0, 5, 10]
+        );
+        assert!(find_all_ignore_ascii_case(b"Hello", b"world").is_empty());
     }
 }
