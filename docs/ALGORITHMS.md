@@ -16,6 +16,8 @@
 
 ## searching
 
+- [`quickselect`](../src/searching/quickselect.rs): Finds the k-th smallest element by partitioning around pivots and recursing into one side; O(n) expected, O(n^2) worst.
+
 ## bits
 
 ## graph

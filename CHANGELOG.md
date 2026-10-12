@@ -58,3 +58,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `math::euler_totient`: Euler's totient function
 - `numeric::matrix`: Matrix multiplication
 - `sorting::heap_sort`: Heap sort
+- `searching::quickselect`: Quickselect
