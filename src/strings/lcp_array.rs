@@ -1,10 +1,33 @@
 //! Longest-common-prefix (LCP) array via Kasai's algorithm.
+//!
+//! Given a string and its suffix array, the LCP array records how many leading
+//! bytes each adjacent pair of sorted suffixes shares. Kasai's observation is
+//! that if suffix `i` shares `h` bytes with its predecessor in sorted order, then
+//! suffix `i + 1` shares at least `h - 1` bytes with its own predecessor. The
+//! running value `h` therefore never needs to restart from zero, except at the
+//! first suffix in sorted order.
+//!
+//! The suffix array is an input; this module does not build it. Invalid arrays
+//! (wrong length or not a permutation) return `None`.
+//!
+//! - Time: O(n) character comparisons overall, given the suffix array
+//! - Space: O(n) for the rank and LCP arrays
 
 /// Computes the LCP array of `s` from its suffix array `sa`.
 ///
 /// `lcp[0]` is `0`, and for `i > 0`, `lcp[i]` is the length of the longest common
 /// prefix of the suffixes at `sa[i - 1]` and `sa[i]`. Returns `None` when `sa` is
 /// not a permutation of `0..s.len()`.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::strings::lcp_array::lcp_array;
+///
+/// // Suffix array of "banana" is [5, 3, 1, 0, 4, 2].
+/// let lcp = lcp_array(b"banana", &[5, 3, 1, 0, 4, 2]);
+/// assert_eq!(lcp, Some(vec![0, 1, 3, 0, 0, 2]));
+/// ```
 pub fn lcp_array(s: &[u8], sa: &[usize]) -> Option<Vec<usize>> {
     let n = s.len();
     if sa.len() != n {
@@ -41,6 +64,14 @@ pub fn lcp_array(s: &[u8], sa: &[usize]) -> Option<Vec<usize>> {
 /// Counts the distinct substrings of `s` (the empty string excluded), given its
 /// suffix array. Uses `n(n + 1) / 2` total substrings minus the duplicated
 /// prefixes recorded in the LCP array. Returns `None` for an invalid `sa`.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::strings::lcp_array::count_distinct_substrings;
+///
+/// assert_eq!(count_distinct_substrings(b"banana", &[5, 3, 1, 0, 4, 2]), Some(15));
+/// ```
 pub fn count_distinct_substrings(s: &[u8], sa: &[usize]) -> Option<usize> {
     let lcp = lcp_array(s, sa)?;
     let n = s.len();
