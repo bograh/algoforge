@@ -19,3 +19,42 @@ pub fn distance<T: PartialEq>(a: &[T], b: &[T]) -> usize {
     }
     prev[short.len()]
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn classic_examples() {
+        assert_eq!(distance(b"kitten", b"sitting"), 3);
+        assert_eq!(distance(b"flaw", b"lawn"), 2);
+        assert_eq!(distance(b"intention", b"execution"), 5);
+    }
+
+    #[test]
+    fn empty_sides() {
+        assert_eq!(distance::<u8>(&[], &[]), 0);
+        assert_eq!(distance(b"", b"abc"), 3);
+        assert_eq!(distance(b"abc", b""), 3);
+    }
+
+    #[test]
+    fn identical_inputs_cost_nothing() {
+        assert_eq!(distance(b"same", b"same"), 0);
+    }
+
+    #[test]
+    fn symmetric_in_its_arguments() {
+        assert_eq!(
+            distance(b"saturday", b"sunday"),
+            distance(b"sunday", b"saturday")
+        );
+        assert_eq!(distance(b"saturday", b"sunday"), 3);
+    }
+
+    #[test]
+    fn works_on_generic_elements() {
+        assert_eq!(distance(&[1, 2, 3], &[1, 3]), 1);
+        assert_eq!(distance(&[1, 2, 3], &[4, 5, 6]), 3);
+    }
+}
