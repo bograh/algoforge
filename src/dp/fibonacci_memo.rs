@@ -1,9 +1,32 @@
 //! Memoized Fibonacci numbers.
+//!
+//! A memo table stores every Fibonacci value computed so far. Each new entry is
+//! the sum of the two before it, so a lookup only extends the table as far as
+//! the requested index and later lookups below that point are constant time.
+//!
+//! Values are `u64`, so the table stops at F(93). Instead of failing, lookups
+//! return `None` for indices whose value does not fit, and the memo records the
+//! first index that overflowed.
+//!
+//! - Time: O(n) for the first lookup of F(n), O(1) once the table covers n
+//! - Space: O(n) for the table
+//! - Overflow: checked addition, no wrapping
 
 /// Table of Fibonacci values computed so far, reused across lookups.
 ///
 /// Once a value no longer fits in a `u64` the memo records the index of the
 /// first such value, so later lookups past it return `None` immediately.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::dp::fibonacci_memo::FibMemo;
+///
+/// let mut memo = FibMemo::new();
+/// assert_eq!(memo.get(10), Some(55));
+/// assert_eq!(memo.get(93), Some(12_200_160_415_121_876_738));
+/// assert_eq!(memo.get(94), None);
+/// ```
 #[derive(Debug, Clone)]
 pub struct FibMemo {
     values: Vec<u64>,
@@ -45,6 +68,15 @@ impl FibMemo {
 }
 
 /// Returns F(n) using a fresh memo table, or `None` on overflow.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::dp::fibonacci_memo::fibonacci_memo;
+///
+/// assert_eq!(fibonacci_memo(20), Some(6765));
+/// assert_eq!(fibonacci_memo(100), None);
+/// ```
 pub fn fibonacci_memo(n: usize) -> Option<u64> {
     FibMemo::new().get(n)
 }
