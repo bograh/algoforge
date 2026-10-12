@@ -2,6 +2,7 @@
 
 pub mod extended_gcd;
 pub mod gcd_lcm;
+pub mod miller_rabin;
 pub mod mod_inverse;
 pub mod mod_pow;
 pub mod segmented_sieve;
