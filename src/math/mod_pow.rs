@@ -1,6 +1,26 @@
 //! Modular exponentiation by squaring.
+//!
+//! Computes `base^exp mod modulus` without ever forming the full power. The
+//! exponent is consumed one bit at a time: the running base is squared on every
+//! step and multiplied into the result when the current bit is set. All
+//! intermediate products are computed in `u128`, so moduli up to `u64::MAX`
+//! never overflow.
+//!
+//! - Time: O(log exp) multiplications
+//! - Space: O(1)
 
 /// Returns `base^exp mod modulus`, or `None` when `modulus` is zero.
+///
+/// `mod_pow(x, 0, 1)` is `0`, since every value is reduced modulo `1`.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::math::mod_pow::mod_pow;
+///
+/// assert_eq!(mod_pow(4, 13, 497), Some(445));
+/// assert_eq!(mod_pow(2, 10, 0), None);
+/// ```
 pub fn mod_pow(base: u64, mut exp: u64, modulus: u64) -> Option<u64> {
     if modulus == 0 {
         return None;
