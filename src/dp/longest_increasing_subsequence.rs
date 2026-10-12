@@ -1,6 +1,27 @@
 //! Longest increasing subsequence.
+//!
+//! Finds the longest subsequence whose elements are strictly increasing. The
+//! elements need not be adjacent, but their order must be preserved.
+//!
+//! Two approaches are provided. [`longest_increasing_subsequence`] uses the
+//! quadratic table: `run[i]` is the length of the best run ending at `i`, and it
+//! is extended from any earlier smaller element. Patience sorting keeps, for
+//! each run length `k`, the smallest value that can end a run of that length.
+//! That list stays sorted, so each new element is placed with a binary search,
+//! and predecessor links recover one optimal sequence.
+//!
+//! - Time: O(n log n) using patience sorting
+//! - Space: O(n)
 
 /// Returns the length of the longest strictly increasing subsequence of `items`.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::dp::longest_increasing_subsequence::lis_length;
+///
+/// assert_eq!(lis_length(&[10, 9, 2, 5, 3, 7, 101, 18]), 4);
+/// ```
 pub fn lis_length<T: Ord + Clone>(items: &[T]) -> usize {
     longest_increasing_subsequence(items).len()
 }
@@ -9,6 +30,15 @@ pub fn lis_length<T: Ord + Clone>(items: &[T]) -> usize {
 ///
 /// Patience sorting: `tails[k]` holds the index of the smallest value that ends
 /// an increasing run of length `k + 1`. Each element is placed by binary search.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::dp::longest_increasing_subsequence::longest_increasing_subsequence;
+///
+/// let lis = longest_increasing_subsequence(&[3, 10, 2, 1, 20]);
+/// assert_eq!(lis, [3, 10, 20]);
+/// ```
 pub fn longest_increasing_subsequence<T: Ord + Clone>(items: &[T]) -> Vec<T> {
     // tails is kept in increasing order of value because runs are strictly increasing.
     let mut tails: Vec<usize> = Vec::new();
