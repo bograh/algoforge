@@ -40,3 +40,38 @@ pub fn find_all<T: PartialEq>(text: &[T], pattern: &[T]) -> Vec<usize> {
     }
     matches
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn failure_table_matches_textbook_example() {
+        assert_eq!(failure_table(b"ababaca"), [0, 0, 1, 2, 3, 0, 1]);
+        assert_eq!(failure_table(b"aaaa"), [0, 1, 2, 3]);
+        assert!(failure_table::<u8>(&[]).is_empty());
+    }
+
+    #[test]
+    fn finds_overlapping_occurrences() {
+        assert_eq!(find_all(b"aaaa", b"aa"), [0, 1, 2]);
+        assert_eq!(find_all(b"abababa", b"aba"), [0, 2, 4]);
+    }
+
+    #[test]
+    fn finds_occurrences_in_mixed_text() {
+        assert_eq!(find_all(b"abcabcab", b"abcab"), [0, 3]);
+        assert_eq!(find_all(b"xxhelloxhello", b"hello"), [2, 8]);
+    }
+
+    #[test]
+    fn no_match_when_pattern_absent_or_longer() {
+        assert!(find_all(b"abcdef", b"xyz").is_empty());
+        assert!(find_all(b"ab", b"abc").is_empty());
+    }
+
+    #[test]
+    fn empty_pattern_matches_nothing() {
+        assert!(find_all(b"anything", b"").is_empty());
+    }
+}
