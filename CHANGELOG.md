@@ -9,3 +9,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `sorting::bubble_sort`: Bubble sort
 - `graph::adjacency_list`: Adjacency list
 - `strings::kmp`: Knuth-Morris-Pratt
+- `math::gcd_lcm`: Greatest common divisor and least common multiple

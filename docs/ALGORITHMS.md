@@ -22,6 +22,8 @@
 
 ## math
 
+- [`gcd_lcm`](../src/math/gcd_lcm.rs): Euclidean algorithm for gcd, with lcm derived from it; O(log min(a, b)) time, O(1) space.
+
 ## numeric
 
 ## dp
