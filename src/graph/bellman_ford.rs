@@ -52,3 +52,43 @@ fn converge(n: usize, edges: &[(usize, usize, i64)], dist: &mut [Option<i64>]) -
     }
     !relax_all(edges, dist)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn handles_negative_edges_without_cycles() {
+        // 0 -> 1 (4), 0 -> 2 (5), 2 -> 1 (-3): the detour through 2 is cheaper.
+        let edges = [(0, 1, 4), (0, 2, 5), (2, 1, -3)];
+        let dist = bellman_ford(3, &edges, 0).unwrap();
+        assert_eq!(dist, vec![Some(0), Some(2), Some(5)]);
+    }
+
+    #[test]
+    fn unreachable_vertices_are_none() {
+        let edges = [(0, 1, 1)];
+        let dist = bellman_ford(3, &edges, 0).unwrap();
+        assert_eq!(dist, vec![Some(0), Some(1), None]);
+    }
+
+    #[test]
+    fn detects_reachable_negative_cycle() {
+        let edges = [(0, 1, 1), (1, 2, -2), (2, 1, 0)];
+        assert_eq!(bellman_ford(3, &edges, 0), None);
+    }
+
+    #[test]
+    fn ignores_negative_cycle_it_cannot_reach() {
+        let edges = [(0, 1, 2), (2, 3, -1), (3, 2, -1)];
+        let dist = bellman_ford(4, &edges, 0).unwrap();
+        assert_eq!(dist[1], Some(2));
+        assert_eq!(dist[2], None);
+    }
+
+    #[test]
+    fn invalid_input_returns_none() {
+        assert_eq!(bellman_ford(2, &[], 5), None);
+        assert_eq!(bellman_ford(2, &[(0, 2, 1)], 0), None);
+    }
+}
