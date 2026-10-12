@@ -46,3 +46,37 @@ pub fn find_all<T: PartialEq>(text: &[T], pattern: &[T]) -> Vec<usize> {
         .map(|i| i - m - 1)
         .collect()
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn z_array_known_values() {
+        assert_eq!(z_array(b"aaaaa"), [5, 4, 3, 2, 1]);
+        assert_eq!(z_array(b"aabxaab"), [7, 1, 0, 0, 3, 1, 0]);
+        assert!(z_array::<u8>(&[]).is_empty());
+    }
+
+    #[test]
+    fn finds_overlapping_occurrences() {
+        assert_eq!(find_all(b"aaaa", b"aa"), [0, 1, 2]);
+        assert_eq!(find_all(b"abracadabra", b"abra"), [0, 7]);
+    }
+
+    #[test]
+    fn pattern_equal_to_text() {
+        assert_eq!(find_all(b"same", b"same"), [0]);
+    }
+
+    #[test]
+    fn no_match_when_absent_or_longer() {
+        assert!(find_all(b"abcdef", b"xyz").is_empty());
+        assert!(find_all(b"ab", b"abc").is_empty());
+    }
+
+    #[test]
+    fn empty_pattern_matches_nothing() {
+        assert!(find_all(b"text", b"").is_empty());
+    }
+}
