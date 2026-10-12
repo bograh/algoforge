@@ -1,8 +1,27 @@
 //! Insertion sort.
+//!
+//! Grows a sorted prefix one element at a time. Each new element is moved left
+//! past every larger element in the prefix and placed where it belongs. The
+//! work is proportional to the number of inversions, so nearly sorted input is
+//! handled in close to linear time.
+//!
+//! - Time: O(n^2) worst and average, O(n) best (already sorted input)
+//! - Space: O(1)
+//! - Stable: yes, because an element only moves past strictly greater neighbours
 
 use std::cmp::Ordering;
 
 /// Sorts a slice in ascending order by inserting each element into a sorted prefix.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::sorting::insertion_sort::insertion_sort;
+///
+/// let mut v = vec![4, 1, 3, 2];
+/// insertion_sort(&mut v);
+/// assert_eq!(v, [1, 2, 3, 4]);
+/// ```
 pub fn insertion_sort<T: Ord>(data: &mut [T]) {
     insertion_sort_by(data, |a, b| a.cmp(b));
 }
@@ -11,6 +30,16 @@ pub fn insertion_sort<T: Ord>(data: &mut [T]) {
 ///
 /// Elements are moved with a single hole-based shift instead of repeated swaps,
 /// so each insertion writes once per position it passes.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::sorting::insertion_sort::insertion_sort_by;
+///
+/// let mut v = vec![1, 5, 2];
+/// insertion_sort_by(&mut v, |a, b| b.cmp(a));
+/// assert_eq!(v, [5, 2, 1]);
+/// ```
 pub fn insertion_sort_by<T, F>(data: &mut [T], mut compare: F)
 where
     F: FnMut(&T, &T) -> Ordering,
