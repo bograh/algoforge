@@ -1,4 +1,12 @@
-//! Topological sort with Kahn's algorithm.
+//! Topological sorting with Kahn's algorithm.
+//!
+//! Repeatedly removes vertices with no incoming edges, tracking in-degrees as
+//! edges are consumed. If every vertex is removed the graph is a DAG and the
+//! removal order is a valid topological order. If some vertices remain, they
+//! all lie on or behind a cycle and no order exists.
+//!
+//! - Time: O(V + E)
+//! - Space: O(V)
 
 use std::cmp::Reverse;
 use std::collections::BinaryHeap;
@@ -7,6 +15,16 @@ use std::collections::VecDeque;
 /// Returns a topological order, or `None` if the graph has a cycle.
 ///
 /// Also returns `None` if an edge points outside the graph.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::graph::topological_sort_kahn::topological_sort;
+///
+/// let adj = vec![vec![1, 2], vec![3], vec![3], vec![]];
+/// assert_eq!(topological_sort(&adj), Some(vec![0, 1, 2, 3]));
+/// assert_eq!(topological_sort(&[vec![1], vec![0]]), None);
+/// ```
 pub fn topological_sort(adj: &[Vec<usize>]) -> Option<Vec<usize>> {
     let n = adj.len();
     let mut indegree = vec![0usize; n];
@@ -31,6 +49,15 @@ pub fn topological_sort(adj: &[Vec<usize>]) -> Option<Vec<usize>> {
 ///
 /// The result is the lexicographically smallest valid order, which makes
 /// output deterministic and easy to compare in tests.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::graph::topological_sort_kahn::topological_sort_smallest_first;
+///
+/// let adj = vec![vec![2], vec![2], vec![]];
+/// assert_eq!(topological_sort_smallest_first(&adj), Some(vec![0, 1, 2]));
+/// ```
 pub fn topological_sort_smallest_first(adj: &[Vec<usize>]) -> Option<Vec<usize>> {
     let n = adj.len();
     let mut indegree = vec![0usize; n];
