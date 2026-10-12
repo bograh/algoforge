@@ -17,3 +17,36 @@ pub fn mod_inverse(a: u64, m: u64) -> Option<u64> {
     }
     Some(old_s.rem_euclid(i128::from(m)) as u64)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn small_inverses() {
+        assert_eq!(mod_inverse(3, 7), Some(5));
+        assert_eq!(mod_inverse(10, 17), Some(12));
+        assert_eq!(mod_inverse(1, 2), Some(1));
+    }
+
+    #[test]
+    fn no_inverse_when_not_coprime() {
+        assert_eq!(mod_inverse(6, 9), None);
+        assert_eq!(mod_inverse(0, 5), None);
+    }
+
+    #[test]
+    fn product_with_inverse_is_one() {
+        let m = 1_000_000_007u64;
+        for a in [2u64, 123_456, m - 1] {
+            let inv = mod_inverse(a, m).unwrap();
+            assert_eq!(u128::from(a) * u128::from(inv) % u128::from(m), 1);
+        }
+    }
+
+    #[test]
+    fn modulus_edge_cases() {
+        assert_eq!(mod_inverse(5, 0), None);
+        assert_eq!(mod_inverse(5, 1), Some(0));
+    }
+}
