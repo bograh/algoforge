@@ -43,6 +43,39 @@ fn traverse(adj: &[Vec<usize>], source: usize) -> (Vec<usize>, Vec<usize>) {
     (pre, post)
 }
 
+/// Returns the postorder of a whole graph, starting a new DFS from every
+/// unvisited vertex in index order.
+///
+/// Each vertex appears exactly once. This is the building block used by
+/// strongly connected component algorithms.
+pub fn postorder_all(adj: &[Vec<usize>]) -> Vec<usize> {
+    let mut seen = vec![false; adj.len()];
+    let mut post = Vec::with_capacity(adj.len());
+    for root in 0..adj.len() {
+        if !seen[root] {
+            explore(adj, root, &mut seen, &mut post);
+        }
+    }
+    post
+}
+
+/// Marks everything reachable from `root` as seen, appending postorder to `post`.
+fn explore(adj: &[Vec<usize>], root: usize, seen: &mut [bool], post: &mut Vec<usize>) {
+    seen[root] = true;
+    let mut stack = vec![(root, 0usize)];
+    while let Some((u, i)) = stack.pop() {
+        if let Some(&v) = adj[u].get(i) {
+            stack.push((u, i + 1));
+            if !seen[v] {
+                seen[v] = true;
+                stack.push((v, 0));
+            }
+        } else {
+            post.push(u);
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -79,5 +112,20 @@ mod tests {
     fn out_of_range_source_is_empty() {
         assert!(dfs_preorder(&sample(), 10).is_empty());
         assert!(dfs_postorder(&sample(), 10).is_empty());
+    }
+
+    #[test]
+    fn postorder_all_covers_every_vertex_once() {
+        let adj = vec![vec![1], vec![], vec![0], vec![]];
+        let post = postorder_all(&adj);
+        assert_eq!(post, vec![1, 0, 2, 3]);
+        let mut sorted = post.clone();
+        sorted.sort_unstable();
+        assert_eq!(sorted, vec![0, 1, 2, 3]);
+    }
+
+    #[test]
+    fn postorder_all_of_empty_graph() {
+        assert!(postorder_all(&[]).is_empty());
     }
 }
