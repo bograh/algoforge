@@ -1,7 +1,25 @@
 //! Boyer-Moore-Horspool substring search.
+//!
+//! A simplified Boyer-Moore. The pattern is compared right to left at each
+//! window, but the window jumps by a precomputed table indexed by the text byte
+//! aligned with the pattern's final position. The table is built once from the
+//! pattern, so most windows are skipped without being inspected in full. Because
+//! every window is still compared, all overlapping matches are reported.
+//!
+//! - Time: O(n * m) worst case, typically sublinear on natural text
+//! - Space: O(m + sigma), where sigma is the 256-entry byte alphabet
+//! - Operates on bytes; use `as_bytes()` for `str`
 
 /// Returns the starting index of every occurrence of `pattern` in `text`,
 /// including overlapping occurrences. An empty pattern matches nothing.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::strings::boyer_moore_horspool::find_all;
+///
+/// assert_eq!(find_all(b"HERE IS A SIMPLE EXAMPLE", b"EXAMPLE"), [17]);
+/// ```
 pub fn find_all(text: &[u8], pattern: &[u8]) -> Vec<usize> {
     let (n, m) = (text.len(), pattern.len());
     if m == 0 || m > n {
@@ -22,6 +40,14 @@ pub fn find_all(text: &[u8], pattern: &[u8]) -> Vec<usize> {
 
 /// Returns the starting index of every ASCII case-insensitive occurrence of
 /// `pattern` in `text`. Non-ASCII bytes are compared exactly.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::strings::boyer_moore_horspool::find_all_ignore_ascii_case;
+///
+/// assert_eq!(find_all_ignore_ascii_case(b"Rust rUST", b"rust"), [0, 5]);
+/// ```
 pub fn find_all_ignore_ascii_case(text: &[u8], pattern: &[u8]) -> Vec<usize> {
     let lower_text = text.to_ascii_lowercase();
     let lower_pattern = pattern.to_ascii_lowercase();
