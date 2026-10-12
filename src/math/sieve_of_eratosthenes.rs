@@ -19,3 +19,36 @@ pub fn sieve_of_eratosthenes(limit: usize) -> Vec<usize> {
     }
     (0..=limit).filter(|&n| is_prime[n]).collect()
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn tiny_limits() {
+        assert_eq!(sieve_of_eratosthenes(0), Vec::<usize>::new());
+        assert_eq!(sieve_of_eratosthenes(1), Vec::<usize>::new());
+        assert_eq!(sieve_of_eratosthenes(2), [2]);
+        assert_eq!(sieve_of_eratosthenes(10), [2, 3, 5, 7]);
+    }
+
+    #[test]
+    fn first_primes_under_fifty() {
+        assert_eq!(
+            sieve_of_eratosthenes(50),
+            [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47]
+        );
+    }
+
+    #[test]
+    fn prime_count_below_one_thousand() {
+        assert_eq!(sieve_of_eratosthenes(1000).len(), 168);
+    }
+
+    #[test]
+    fn every_result_has_no_divisor() {
+        for p in sieve_of_eratosthenes(500) {
+            assert!((2..p).all(|d| p % d != 0), "{p} is not prime");
+        }
+    }
+}
