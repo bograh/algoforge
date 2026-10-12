@@ -55,3 +55,54 @@ fn pow_mod(mut base: u64, mut exp: u64) -> u64 {
     }
     result
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Quadratic reference implementation used to cross-check the rolling hash.
+    fn naive(text: &[u8], pattern: &[u8]) -> Vec<usize> {
+        if pattern.is_empty() || pattern.len() > text.len() {
+            return Vec::new();
+        }
+        (0..=text.len() - pattern.len())
+            .filter(|&i| &text[i..i + pattern.len()] == pattern)
+            .collect()
+    }
+
+    #[test]
+    fn finds_overlapping_occurrences() {
+        assert_eq!(find_all(b"aaaa", b"aa"), [0, 1, 2]);
+        assert_eq!(find_all(b"abracadabra", b"abra"), [0, 7]);
+    }
+
+    #[test]
+    fn single_byte_and_full_length_patterns() {
+        assert_eq!(find_all(b"banana", b"a"), [1, 3, 5]);
+        assert_eq!(find_all(b"same", b"same"), [0]);
+    }
+
+    #[test]
+    fn no_match_when_absent_or_longer() {
+        assert!(find_all(b"abcdef", b"xyz").is_empty());
+        assert!(find_all(b"ab", b"abc").is_empty());
+        assert!(find_all(b"text", b"").is_empty());
+    }
+
+    #[test]
+    fn agrees_with_naive_search_on_pseudo_random_text() {
+        // Fixed-seed LCG over a tiny alphabet so many windows nearly match.
+        let mut state: u64 = 42;
+        let mut next = || {
+            state = state
+                .wrapping_mul(6364136223846793005)
+                .wrapping_add(1442695040888963407);
+            b"ab"[(state >> 33) as usize % 2]
+        };
+        let text: Vec<u8> = (0..2000).map(|_| next()).collect();
+        for len in 1..6 {
+            let pattern: Vec<u8> = (0..len).map(|_| next()).collect();
+            assert_eq!(find_all(&text, &pattern), naive(&text, &pattern));
+        }
+    }
+}
