@@ -38,6 +38,16 @@ pub fn lcp_array(s: &[u8], sa: &[usize]) -> Option<Vec<usize>> {
     Some(lcp)
 }
 
+/// Counts the distinct substrings of `s` (the empty string excluded), given its
+/// suffix array. Uses `n(n + 1) / 2` total substrings minus the duplicated
+/// prefixes recorded in the LCP array. Returns `None` for an invalid `sa`.
+pub fn count_distinct_substrings(s: &[u8], sa: &[usize]) -> Option<usize> {
+    let lcp = lcp_array(s, sa)?;
+    let n = s.len();
+    let duplicated: usize = lcp.iter().sum();
+    Some(n * (n + 1) / 2 - duplicated)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -94,5 +104,16 @@ mod tests {
             let common = a.iter().zip(b).take_while(|(x, y)| x == y).count();
             assert_eq!(lcp[i], common);
         }
+    }
+
+    #[test]
+    fn counts_distinct_substrings() {
+        let banana = b"banana";
+        let sa = suffix_array_naive(banana);
+        assert_eq!(count_distinct_substrings(banana, &sa), Some(15));
+        let aaaa = b"aaaa";
+        let sa = suffix_array_naive(aaaa);
+        assert_eq!(count_distinct_substrings(aaaa, &sa), Some(4));
+        assert_eq!(count_distinct_substrings(b"ab", &[0]), None);
     }
 }
