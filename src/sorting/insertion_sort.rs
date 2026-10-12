@@ -8,16 +8,22 @@ pub fn insertion_sort<T: Ord>(data: &mut [T]) {
 }
 
 /// Sorts a slice with a custom comparator using insertion sort.
+///
+/// Elements are moved with a single hole-based shift instead of repeated swaps,
+/// so each insertion writes once per position it passes.
 pub fn insertion_sort_by<T, F>(data: &mut [T], mut compare: F)
 where
     F: FnMut(&T, &T) -> Ordering,
 {
     for i in 1..data.len() {
+        if compare(&data[i - 1], &data[i]) != Ordering::Greater {
+            continue;
+        }
         let mut j = i;
-        while j > 0 && compare(&data[j - 1], &data[j]) == Ordering::Greater {
-            data.swap(j - 1, j);
+        while j > 0 && compare(&data[j - 1], &data[i]) == Ordering::Greater {
             j -= 1;
         }
+        data[j..=i].rotate_right(1);
     }
 }
 
@@ -61,5 +67,13 @@ mod tests {
         let mut v = vec![(2, "a"), (1, "b"), (2, "c"), (1, "d")];
         insertion_sort_by(&mut v, |x, y| x.0.cmp(&y.0));
         assert_eq!(v, [(1, "b"), (1, "d"), (2, "a"), (2, "c")]);
+    }
+
+    #[test]
+    fn already_sorted_input_is_unchanged() {
+        let mut v: Vec<u8> = (0..100).collect();
+        let before = v.clone();
+        insertion_sort(&mut v);
+        assert_eq!(v, before);
     }
 }
