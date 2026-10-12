@@ -25,6 +25,7 @@
 
 ## math
 
+- [`extended_gcd`](../src/math/extended_gcd.rs): Bezout coefficients via the extended Euclidean algorithm, plus linear Diophantine solving; O(log min(a, b)) time, O(1) space.
 - [`gcd_lcm`](../src/math/gcd_lcm.rs): Euclidean algorithm for gcd, with lcm derived from it; O(log min(a, b)) time, O(1) space.
 
 ## numeric
