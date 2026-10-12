@@ -33,3 +33,39 @@ pub fn min_path_sum(grid: &[Vec<u64>]) -> Option<u64> {
 pub fn min_path_route(_grid: &[Vec<u64>]) -> Option<(u64, Vec<(usize, usize)>)> {
     todo!()
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn single_cell_costs_itself() {
+        assert_eq!(min_path_sum(&[vec![5]]), Some(5));
+    }
+
+    #[test]
+    fn single_row_and_column_are_summed() {
+        assert_eq!(min_path_sum(&[vec![1, 2, 3]]), Some(6));
+        assert_eq!(min_path_sum(&[vec![1], vec![2], vec![3]]), Some(6));
+    }
+
+    #[test]
+    fn empty_or_ragged_grids_are_rejected() {
+        assert_eq!(min_path_sum(&[]), None);
+        assert_eq!(min_path_sum(&[vec![]]), None);
+        assert_eq!(min_path_sum(&[vec![1, 2], vec![3]]), None);
+    }
+
+    #[test]
+    fn finds_cheapest_path_through_grid() {
+        // Right, right, down, down is 1 + 3 + 1 + 1 + 1 = 7; the cheapest path.
+        let grid = vec![vec![1, 3, 1], vec![1, 5, 1], vec![4, 2, 1]];
+        assert_eq!(min_path_sum(&grid), Some(7));
+    }
+
+    #[test]
+    fn prefers_cheaper_detour() {
+        let grid = vec![vec![1, 100], vec![1, 1]];
+        assert_eq!(min_path_sum(&grid), Some(3));
+    }
+}
