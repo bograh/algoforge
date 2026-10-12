@@ -1,9 +1,33 @@
 //! Matrix chain multiplication.
+//!
+//! Matrix multiplication is associative, so a chain `A1 A2 ... An` can be
+//! grouped in many ways, but the number of scalar multiplications depends
+//! heavily on the grouping. Multiplying a `p x q` matrix by a `q x r` matrix
+//! costs `p * q * r` operations.
+//!
+//! The matrices are described by a dimension list `dims` of length `n + 1`,
+//! where matrix `i` (0-based) is `dims[i] x dims[i + 1]`. Let `cost[i][j]` be
+//! the fewest operations for matrices `i..=j`. Splitting that range after
+//! matrix `k` gives `cost[i][k] + cost[k + 1][j] + dims[i] * dims[k + 1] * dims[j + 1]`,
+//! and the table is filled by increasing chain length. [`matrix_chain_parenthesization`]
+//! also records the best split and prints the optimal grouping.
+//!
+//! - Time: O(n^3)
+//! - Space: O(n^2)
 
 /// Returns the fewest scalar multiplications needed to multiply the chain.
 ///
 /// `dims` lists the dimensions so that matrix `i` has size `dims[i] x dims[i + 1]`.
 /// Chains of zero or one matrix cost nothing.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::dp::matrix_chain::matrix_chain_min_cost;
+///
+/// // (10 x 100) * (100 x 5) * (5 x 50): grouping the first two is cheaper.
+/// assert_eq!(matrix_chain_min_cost(&[10, 100, 5, 50]), 7500);
+/// ```
 pub fn matrix_chain_min_cost(dims: &[u64]) -> u64 {
     matrix_chain_parenthesization(dims).0
 }
@@ -13,6 +37,16 @@ pub fn matrix_chain_min_cost(dims: &[u64]) -> u64 {
 ///
 /// `split[i][j]` records the last matrix of the left group when matrices `i..=j`
 /// are split optimally, which is enough to print the order.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::dp::matrix_chain::matrix_chain_parenthesization;
+///
+/// let (cost, order) = matrix_chain_parenthesization(&[10, 100, 5, 50]);
+/// assert_eq!(cost, 7500);
+/// assert_eq!(order, "((A1A2)A3)");
+/// ```
 pub fn matrix_chain_parenthesization(dims: &[u64]) -> (u64, String) {
     if dims.len() < 3 {
         let text = if dims.len() == 2 {
