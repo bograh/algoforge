@@ -1,8 +1,31 @@
 //! Dual-pivot quicksort.
+//!
+//! Partitions the slice around two pivots into three ranges: below the smaller
+//! pivot, between the pivots, and above the larger one. The two pivots are the
+//! first and last elements after they are ordered, and the scan moves values
+//! into place from both ends of the middle range. Each recursive call works on
+//! one of the three ranges, and the pivots are never revisited.
+//!
+//! Partitions shorter than 27 elements are finished with insertion sort, where
+//! the partitioning overhead is no longer worth paying.
+//!
+//! - Time: O(n log n) average, O(n^2) worst case on adversarial input
+//! - Space: O(log n) stack
+//! - Stable: no
 
 use std::cmp::Ordering;
 
 /// Sorts a slice in ascending order using dual-pivot quicksort.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::sorting::dual_pivot_quick_sort::dual_pivot_quick_sort;
+///
+/// let mut v = vec![9, 2, 7, 4, 5];
+/// dual_pivot_quick_sort(&mut v);
+/// assert_eq!(v, [2, 4, 5, 7, 9]);
+/// ```
 pub fn dual_pivot_quick_sort<T: Ord>(data: &mut [T]) {
     dual_pivot_quick_sort_by(data, |a, b| a.cmp(b));
 }
@@ -10,6 +33,16 @@ pub fn dual_pivot_quick_sort<T: Ord>(data: &mut [T]) {
 /// Sorts a slice with a custom comparator using dual-pivot quicksort.
 ///
 /// Slices shorter than `INSERTION_CUTOFF` are finished with insertion sort.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::sorting::dual_pivot_quick_sort::dual_pivot_quick_sort_by;
+///
+/// let mut v = vec![3, 8, 1, 6];
+/// dual_pivot_quick_sort_by(&mut v, |a, b| b.cmp(a));
+/// assert_eq!(v, [8, 6, 3, 1]);
+/// ```
 pub fn dual_pivot_quick_sort_by<T, F>(data: &mut [T], mut compare: F)
 where
     F: FnMut(&T, &T) -> Ordering,
