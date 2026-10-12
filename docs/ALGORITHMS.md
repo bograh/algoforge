@@ -16,6 +16,8 @@
 
 ## strings
 
+- [`kmp`](../src/strings/kmp.rs): Linear-time substring search driven by a prefix failure table, O(n + m) time and O(m) space.
+
 ## cipher
 
 ## math
