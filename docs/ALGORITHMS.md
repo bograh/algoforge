@@ -57,6 +57,7 @@
 - [`fibonacci_memo`](../src/dp/fibonacci_memo.rs): Fibonacci numbers from a reusable memo table with overflow detection; O(n) time for the first lookup, O(1) afterwards.
 - [`knapsack_01`](../src/dp/knapsack_01.rs): Maximum value of items chosen at most once each under a weight capacity; O(n * W) time and O(W) space.
 - [`longest_common_subsequence`](../src/dp/longest_common_subsequence.rs): Length and one witness of the longest subsequence shared by two sequences; O(n * m) time, O(n * m) table with O(min(n, m)) length-only space.
+- [`longest_increasing_subsequence`](../src/dp/longest_increasing_subsequence.rs): Longest strictly increasing subsequence with one witness; O(n^2) table DP, refined to O(n log n) patience sorting.
 - [`unbounded_knapsack`](../src/dp/unbounded_knapsack.rs): Maximum value from unlimited copies of weighted items under a capacity; O(n * W) time and O(W) space.
 
 ## collections
