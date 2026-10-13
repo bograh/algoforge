@@ -82,3 +82,33 @@ pub fn decrypt(text: &str, key: &str) -> String {
         .map(|(&r, &c)| square.letter(r, c))
         .collect()
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn empty_text_gives_empty_output() {
+        assert_eq!(encrypt("", "KEY"), "");
+        assert_eq!(decrypt("", "KEY"), "");
+    }
+
+    #[test]
+    fn matches_hand_worked_example() {
+        // In the default square, "ABC" has rows [0, 0, 0] and columns [0, 1, 2].
+        assert_eq!(encrypt("ABC", ""), "AAH");
+        assert_eq!(decrypt("AAH", ""), "ABC");
+    }
+
+    #[test]
+    fn round_trips_with_keyword() {
+        let cipher = encrypt("ATTACK AT DAWN", "CIPHER");
+        assert_eq!(cipher.len(), 12);
+        assert_eq!(decrypt(&cipher, "CIPHER"), "ATTACKATDAWN");
+    }
+
+    #[test]
+    fn ignores_non_letters_and_case() {
+        assert_eq!(encrypt("a-t t!", ""), encrypt("ATT", ""));
+    }
+}
