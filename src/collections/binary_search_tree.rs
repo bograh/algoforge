@@ -68,6 +68,24 @@ impl<K: Ord, V> BinarySearchTree<K, V> {
         self.get(key).is_some()
     }
 
+    /// Returns the entry with the smallest key.
+    pub fn min(&self) -> Option<(&K, &V)> {
+        let mut node = self.root.as_deref()?;
+        while let Some(left) = node.left.as_deref() {
+            node = left;
+        }
+        Some((&node.key, &node.value))
+    }
+
+    /// Returns the entry with the largest key.
+    pub fn max(&self) -> Option<(&K, &V)> {
+        let mut node = self.root.as_deref()?;
+        while let Some(right) = node.right.as_deref() {
+            node = right;
+        }
+        Some((&node.key, &node.value))
+    }
+
     /// Removes `key`, returning its value if it was present.
     pub fn remove(&mut self, key: &K) -> Option<V> {
         let removed = remove_node(&mut self.root, key);
@@ -275,5 +293,15 @@ mod tests {
         let ours: Vec<(u64, u32)> = tree.iter().map(|(k, v)| (*k, *v)).collect();
         let theirs: Vec<(u64, u32)> = model.into_iter().collect();
         assert_eq!(ours, theirs);
+    }
+
+    #[test]
+    fn min_and_max_follow_the_extremes() {
+        let empty: BinarySearchTree<i32, i32> = BinarySearchTree::new();
+        assert_eq!(empty.min(), None);
+        assert_eq!(empty.max(), None);
+        let tree = sample();
+        assert_eq!(tree.min(), Some((&20, &200)));
+        assert_eq!(tree.max(), Some((&80, &800)));
     }
 }
