@@ -237,3 +237,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `sorting::bitonic_sort`: Bitonic sort
 - `graph::hopcroft_karp`: Hopcroft-Karp bipartite matching
 - `geometry::sutherland_hodgman`: Sutherland-Hodgman clipping
+- `strings::minimum_window_substring`: Minimum window substring
