@@ -46,3 +46,41 @@ pub fn fibonacci_search<T: Ord>(data: &[T], target: &T) -> Option<usize> {
     }
     None
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn exhaustive_for_every_length_up_to_sixty() {
+        for n in 0..60usize {
+            let v: Vec<usize> = (0..n).map(|i| i * 2).collect();
+            for (i, x) in v.iter().enumerate() {
+                assert_eq!(fibonacci_search(&v, x), Some(i), "n = {n}");
+            }
+            for t in (1..2 * n).step_by(2) {
+                assert_eq!(fibonacci_search(&v, &t), None, "n = {n}, t = {t}");
+            }
+        }
+    }
+
+    #[test]
+    fn empty_slice_returns_none() {
+        let empty: [i32; 0] = [];
+        assert_eq!(fibonacci_search(&empty, &3), None);
+    }
+
+    #[test]
+    fn duplicates_return_a_matching_index() {
+        let v = [3, 3, 3, 3, 3, 3, 3, 3, 3, 3];
+        let i = fibonacci_search(&v, &3).expect("3 is present");
+        assert_eq!(v[i], 3);
+    }
+
+    #[test]
+    fn strings_are_searchable() {
+        let v = ["ant", "bee", "cat", "dog", "eel"];
+        assert_eq!(fibonacci_search(&v, &"dog"), Some(3));
+        assert_eq!(fibonacci_search(&v, &"cow"), None);
+    }
+}
