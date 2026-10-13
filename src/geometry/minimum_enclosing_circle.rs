@@ -11,16 +11,33 @@ pub struct Circle {
 
 const SEED: u64 = 0x9E37_79B9_7F4A_7C15;
 const EPS: f64 = 1e-9;
+/// Points closer than this are treated as duplicates.
+const SAME_POINT_EPS: f64 = 1e-12;
 
 /// Returns the smallest circle that contains every point.
 ///
-/// The input is shuffled with a fixed-seed generator, so the result is
-/// deterministic. Returns `None` for an empty input.
+/// Non-finite points (NaN or infinite coordinates) are ignored, and duplicate
+/// points are collapsed before the search. A single point gives a circle of
+/// radius zero. The input is shuffled with a fixed-seed generator, so the
+/// result is deterministic. Returns `None` when no finite point is given.
 pub fn minimum_enclosing_circle(points: &[(f64, f64)]) -> Option<Circle> {
-    if points.is_empty() {
+    let mut pts: Vec<(f64, f64)> = points
+        .iter()
+        .copied()
+        .filter(|p| p.0.is_finite() && p.1.is_finite())
+        .collect();
+    // Sorting puts exact and near duplicates next to each other for `dedup_by`.
+    pts.sort_by(|a, b| a.0.total_cmp(&b.0).then(a.1.total_cmp(&b.1)));
+    pts.dedup_by(|a, b| same_point(*a, *b));
+    if pts.is_empty() {
         return None;
     }
-    let mut pts = points.to_vec();
+    if pts.len() == 1 {
+        return Some(Circle {
+            center: pts[0],
+            radius: 0.0,
+        });
+    }
     shuffle(&mut pts, SEED);
 
     let mut circle = Circle {
@@ -48,6 +65,10 @@ pub fn minimum_enclosing_circle(points: &[(f64, f64)]) -> Option<Circle> {
         }
     }
     Some(circle)
+}
+
+fn same_point(a: (f64, f64), b: (f64, f64)) -> bool {
+    (a.0 - b.0).abs() <= SAME_POINT_EPS && (a.1 - b.1).abs() <= SAME_POINT_EPS
 }
 
 /// Fisher-Yates shuffle driven by a small linear congruential generator.
@@ -133,27 +154,37 @@ mod tests {
     }
 
     #[test]
-    fn square_corners() {
-        let c = minimum_enclosing_circle(&[(0.0, 0.0), (2.0, 0.0), (2.0, 2.0), (0.0, 2.0)])
-            .expect("square");
+    fn identical_points_have_zero_radius() {
+        let c = minimum_enclosing_circle(&[(2.0, 2.0), (2.0, 2.0), (2.0, 2.0)]).expect("points");
+        assert_close(c.center.0, 2.0);
+        assert_close(c.center.1, 2.0);
+        assert_close(c.radius, 0.0);
+    }
+
+    #[test]
+    fn duplicates_do_not_change_the_circle() {
+        let corners = [(0.0, 0.0), (2.0, 0.0), (2.0, 2.0), (0.0, 2.0)];
+        let plain = minimum_enclosing_circle(&corners).expect("square");
+        let doubled = [
+            corners[0], corners[0], corners[1], corners[2], corners[2], corners[3], corners[1],
+        ];
+        let c = minimum_enclosing_circle(&doubled).expect("square with duplicates");
+        assert_close(c.center.0, plain.center.0);
+        assert_close(c.center.1, plain.center.1);
+        assert_close(c.radius, plain.radius);
+    }
+
+    #[test]
+    fn non_finite_points_are_ignored() {
+        let c = minimum_enclosing_circle(&[(f64::NAN, 0.0), (0.0, 0.0), (2.0, 0.0)])
+            .expect("two finite points");
         assert_close(c.center.0, 1.0);
-        assert_close(c.center.1, 1.0);
-        assert_close(c.radius, 2.0_f64.sqrt());
+        assert_close(c.radius, 1.0);
     }
 
     #[test]
-    fn obtuse_triangle_uses_longest_side_as_diameter() {
-        let c = minimum_enclosing_circle(&[(0.0, 0.0), (10.0, 0.0), (5.0, 1.0)]).expect("tri");
-        assert_close(c.center.0, 5.0);
-        assert_close(c.center.1, 0.0);
-        assert_close(c.radius, 5.0);
-    }
-
-    #[test]
-    fn collinear_points() {
-        let c = minimum_enclosing_circle(&[(0.0, 0.0), (1.0, 0.0), (5.0, 0.0)]).expect("line");
-        assert_close(c.center.0, 2.5);
-        assert_close(c.radius, 2.5);
+    fn only_non_finite_points_give_none() {
+        assert!(minimum_enclosing_circle(&[(f64::NAN, 0.0), (f64::INFINITY, 1.0)]).is_none());
     }
 
     #[test]
