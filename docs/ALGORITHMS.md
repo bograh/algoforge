@@ -76,6 +76,7 @@
 - [`articulation_points`](../src/graph/articulation_points.rs): Cut vertices of an undirected graph with the low-link DFS, handling the DFS root separately, in O(V + E).
 - [`bellman_ford`](../src/graph/bellman_ford.rs): Single-source shortest paths over edge lists with negative weights in O(V * E), detecting reachable negative cycles.
 - [`bfs`](../src/graph/bfs.rs): Level-order graph traversal giving visit order, unweighted shortest distances and shortest paths in O(V + E).
+- [`bidirectional_bfs`](../src/graph/bidirectional_bfs.rs): Fewest-edge path in a directed graph by simultaneous forward and backward breadth-first searches, O(n + m) worst case.
 - [`bipartite_check`](../src/graph/bipartite_check.rs): Tests whether an undirected graph can be two-coloured by BFS in O(V + E) and returns the bipartition sides.
 - [`boruvka_mst`](../src/graph/boruvka_mst.rs): Minimum spanning tree by parallel cheapest-edge rounds with union-find in O(E log V), plus a forest variant.
 - [`bridges`](../src/graph/bridges.rs): Finds bridge edges of an undirected multigraph with an iterative low-link DFS in O(V + E).

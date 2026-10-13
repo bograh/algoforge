@@ -305,3 +305,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `graph::centroid_decomposition`: Centroid decomposition
 - `graph::spfa`: SPFA
 - `graph::two_sat`: 2-SAT
+- `graph::bidirectional_bfs`: Bidirectional BFS
