@@ -11,3 +11,40 @@ pub fn atbash(text: &str) -> String {
         })
         .collect()
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn maps_known_vector() {
+        assert_eq!(atbash("Hello, World!"), "Svool, Dliow!");
+    }
+
+    #[test]
+    fn maps_alphabet_ends() {
+        assert_eq!(atbash("abcxyz"), "zyxcba");
+        assert_eq!(atbash("ABCXYZ"), "ZYXCBA");
+    }
+
+    #[test]
+    fn is_its_own_inverse() {
+        let text = "The quick brown fox, 42 times!";
+        assert_eq!(atbash(&atbash(text)), text);
+    }
+
+    #[test]
+    fn keeps_digits_and_symbols() {
+        assert_eq!(atbash("0123 -_?"), "0123 -_?");
+    }
+
+    #[test]
+    fn leaves_non_ascii_alone() {
+        assert_eq!(atbash("café"), "xzué");
+    }
+
+    #[test]
+    fn empty_string_stays_empty() {
+        assert_eq!(atbash(""), "");
+    }
+}
