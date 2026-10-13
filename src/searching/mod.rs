@@ -4,3 +4,4 @@ pub mod binary_search;
 pub mod linear_search;
 pub mod lower_bound;
 pub mod quickselect;
+pub mod upper_bound;
