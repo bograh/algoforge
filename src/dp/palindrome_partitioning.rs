@@ -24,3 +24,36 @@ pub fn min_cuts<T: PartialEq>(seq: &[T]) -> usize {
     }
     best[n].saturating_sub(1)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn empty_and_single_need_no_cuts() {
+        assert_eq!(min_cuts::<u8>(&[]), 0);
+        assert_eq!(min_cuts(b"x"), 0);
+    }
+
+    #[test]
+    fn whole_input_palindrome_needs_no_cuts() {
+        assert_eq!(min_cuts(b"racecar"), 0);
+        assert_eq!(min_cuts(b"abba"), 0);
+    }
+
+    #[test]
+    fn classic_examples() {
+        assert_eq!(min_cuts(b"aab"), 1);
+        assert_eq!(min_cuts(b"abccbc"), 2);
+    }
+
+    #[test]
+    fn all_distinct_needs_one_cut_per_gap() {
+        assert_eq!(min_cuts(b"abcd"), 3);
+    }
+
+    #[test]
+    fn works_on_any_comparable_items() {
+        assert_eq!(min_cuts(&[1, 2, 1, 3, 3, 1]), 2);
+    }
+}
