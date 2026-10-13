@@ -1,7 +1,27 @@
 //! Hierholzer's Eulerian path.
-
+//!
+//! An Eulerian path uses every edge exactly once. For a directed multigraph this
+//! exists when the start has one more outgoing than incoming edge, the end has one
+//! more incoming than outgoing, all other vertices balance, and the edges form one
+//! connected piece. Hierholzer's algorithm walks greedily until it gets stuck, which
+//! can only happen at the end vertex. It then pops that vertex onto the output and
+//! backtracks, splicing in closed sub-walks as it goes. The output is reversed at
+//! the end.
+//!
+//! - Time: O(V + E)
+//! - Space: O(V + E)
 /// Returns a sequence of vertices that uses every directed edge of `adj` exactly
 /// once, or `None` if no such walk exists.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::graph::hierholzer_euler_path::euler_path;
+///
+/// // 0 -> 1 -> 2 -> 0 is a balanced directed cycle.
+/// let adj = vec![vec![1], vec![2], vec![0]];
+/// assert_eq!(euler_path(&adj), Some(vec![0, 1, 2, 0]));
+/// ```
 pub fn euler_path(adj: &[Vec<usize>]) -> Option<Vec<usize>> {
     let n = adj.len();
     if n == 0 || adj.iter().flatten().any(|&v| v >= n) {
@@ -55,6 +75,15 @@ pub fn euler_path(adj: &[Vec<usize>]) -> Option<Vec<usize>> {
 
 /// Returns an Eulerian circuit (a walk that starts and ends at the same vertex), or
 /// `None` if the graph has no Eulerian circuit.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::graph::hierholzer_euler_path::euler_circuit;
+///
+/// assert!(euler_circuit(&[vec![1], vec![0]]).is_some());
+/// assert!(euler_circuit(&[vec![1], vec![]]).is_none());
+/// ```
 pub fn euler_circuit(adj: &[Vec<usize>]) -> Option<Vec<usize>> {
     let walk = euler_path(adj)?;
     (walk.first() == walk.last()).then_some(walk)
