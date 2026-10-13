@@ -55,10 +55,11 @@ pub fn decode(text: &str) -> Option<Vec<u8>> {
     Some(out)
 }
 
-/// Value (0 to 31) of one Base32 character.
+/// Value (0 to 31) of one Base32 character, ignoring ASCII case.
 fn sextet(c: u8) -> Option<u8> {
     match c {
         b'A'..=b'Z' => Some(c - b'A'),
+        b'a'..=b'z' => Some(c - b'a'),
         b'2'..=b'7' => Some(c - b'2' + 26),
         _ => None,
     }
@@ -106,6 +107,11 @@ mod tests {
     fn rejects_characters_outside_the_alphabet() {
         assert_eq!(decode("MZXW6Y1="), None);
         assert_eq!(decode("MZXW6Y!="), None);
+    }
+
+    #[test]
+    fn decodes_lowercase_input() {
+        assert_eq!(decode("mzxw6ytboi======").as_deref(), Some(&b"foobar"[..]));
     }
 
     #[test]
