@@ -28,3 +28,45 @@ impl Lcg {
         (self.next_u64() >> 11) as f64 / (1u64 << 53) as f64
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn first_value_from_zero_seed_is_the_increment() {
+        let mut rng = Lcg::new(0);
+        assert_eq!(rng.next_u64(), INCREMENT);
+    }
+
+    #[test]
+    fn same_seed_gives_same_sequence() {
+        let mut a = Lcg::new(12345);
+        let mut b = Lcg::new(12345);
+        for _ in 0..100 {
+            assert_eq!(a.next_u64(), b.next_u64());
+        }
+    }
+
+    #[test]
+    fn different_seeds_diverge() {
+        assert_ne!(Lcg::new(1).next_u64(), Lcg::new(2).next_u64());
+    }
+
+    #[test]
+    fn unit_values_lie_in_half_open_interval() {
+        let mut rng = Lcg::new(7);
+        for _ in 0..10_000 {
+            let u = rng.next_unit();
+            assert!((0.0..1.0).contains(&u));
+        }
+    }
+
+    #[test]
+    fn unit_values_have_roughly_the_right_mean() {
+        let mut rng = Lcg::new(99);
+        let n = 100_000;
+        let mean: f64 = (0..n).map(|_| rng.next_unit()).sum::<f64>() / n as f64;
+        assert!((mean - 0.5).abs() < 0.01);
+    }
+}
