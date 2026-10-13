@@ -49,3 +49,43 @@ pub fn mode<T: Ord + Clone>(data: &[T]) -> Option<T> {
     }
     Some(best.clone())
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn close(a: f64, b: f64) -> bool {
+        (a - b).abs() < 1e-9
+    }
+
+    #[test]
+    fn empty_input_gives_none() {
+        assert_eq!(mean(&[]), None);
+        assert_eq!(median(&[]), None);
+        assert_eq!(mode::<i32>(&[]), None);
+    }
+
+    #[test]
+    fn mean_of_four_values() {
+        assert!(close(mean(&[1.0, 2.0, 3.0, 4.0]).unwrap(), 2.5));
+    }
+
+    #[test]
+    fn median_odd_and_even_lengths() {
+        assert!(close(median(&[9.0, 1.0, 5.0]).unwrap(), 5.0));
+        assert!(close(median(&[4.0, 1.0, 3.0, 2.0]).unwrap(), 2.5));
+    }
+
+    #[test]
+    fn mode_breaks_ties_with_smallest_value() {
+        assert_eq!(mode(&[1, 2, 2, 3, 3]), Some(2));
+        assert_eq!(mode(&["b", "a", "b", "a", "c"]), Some("a"));
+    }
+
+    #[test]
+    fn single_value_is_its_own_centre() {
+        assert!(close(mean(&[7.5]).unwrap(), 7.5));
+        assert!(close(median(&[7.5]).unwrap(), 7.5));
+        assert_eq!(mode(&[7]), Some(7));
+    }
+}
