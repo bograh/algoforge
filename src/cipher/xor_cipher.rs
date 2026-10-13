@@ -1,7 +1,34 @@
 //! Repeating-key XOR cipher over bytes.
+//!
+//! XOR is a bitwise operation: each output bit is 1 when the two input bits
+//! differ. Because `a ^ b ^ b == a`, XORing data with a key twice gives back
+//! the original. So the same function both encrypts and decrypts, and a key
+//! byte repeated across the data acts as a stream of one-time pads.
+//!
+//! The key repeats, so the cipher is only as strong as the key is long and
+//! random. A short repeating key leaks patterns, and a known plaintext or a
+//! reused key breaks it outright. Use it as a building block, for example for
+//! obfuscating data or for the XOR step inside other constructions, and not as
+//! a standalone secure cipher.
+//!
+//! The cipher works on bytes, so it applies equally to text, binary data and
+//! already encoded buffers. [`xor_bytes`] returns a new vector, and
+//! [`xor_in_place`] reuses the caller's buffer.
+//!
+//! - Time: O(n) for data of length n
+//! - Space: O(n) for [`xor_bytes`], O(1) for [`xor_in_place`]
 
 /// XORs each byte of `data` with the key byte at the same position, cycling through `key`.
 /// Returns `None` if `key` is empty.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::cipher::xor_cipher::xor_bytes;
+///
+/// let secret = xor_bytes(b"Hello", b"key").unwrap();
+/// assert_eq!(xor_bytes(&secret, b"key").unwrap(), b"Hello");
+/// ```
 pub fn xor_bytes(data: &[u8], key: &[u8]) -> Option<Vec<u8>> {
     let mut out = data.to_vec();
     xor_in_place(&mut out, key)?;
@@ -10,6 +37,16 @@ pub fn xor_bytes(data: &[u8], key: &[u8]) -> Option<Vec<u8>> {
 
 /// XORs `data` with the repeating `key` in place. Returns `None` if `key` is empty,
 /// leaving `data` unchanged.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::cipher::xor_cipher::xor_in_place;
+///
+/// let mut buf = *b"Hello";
+/// xor_in_place(&mut buf, &[1]).unwrap();
+/// assert_eq!(&buf, b"Idmmn");
+/// ```
 pub fn xor_in_place(data: &mut [u8], key: &[u8]) -> Option<()> {
     if key.is_empty() {
         return None;
