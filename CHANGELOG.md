@@ -102,3 +102,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `cipher::columnar_transposition`: Columnar transposition cipher
 - `numeric::simpson`: Simpson's rule
 - `collections::binary_heap`: Binary heap
+- `searching::ternary_search`: Ternary search
