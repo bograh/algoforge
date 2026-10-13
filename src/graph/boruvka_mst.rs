@@ -92,3 +92,40 @@ impl DisjointSet {
         true
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn finds_minimum_total_weight() {
+        let edges = [(0, 1, 1), (1, 2, 2), (2, 3, 3), (0, 3, 10), (0, 2, 5)];
+        let (total, tree) = boruvka_mst(4, &edges).unwrap();
+        assert_eq!(total, 6);
+        assert_eq!(tree.len(), 3);
+    }
+
+    #[test]
+    fn equal_weights_do_not_create_cycles() {
+        let edges = [(0, 1, 1), (1, 2, 1), (2, 3, 1), (3, 0, 1), (0, 2, 1)];
+        let (total, tree) = boruvka_mst(4, &edges).unwrap();
+        assert_eq!(total, 3);
+        assert_eq!(tree.len(), 3);
+    }
+
+    #[test]
+    fn disconnected_graph_has_no_spanning_tree() {
+        assert_eq!(boruvka_mst(3, &[(0, 1, 4)]), None);
+    }
+
+    #[test]
+    fn trivial_graphs() {
+        assert_eq!(boruvka_mst(0, &[]), Some((0, vec![])));
+        assert_eq!(boruvka_mst(1, &[]), Some((0, vec![])));
+    }
+
+    #[test]
+    fn invalid_endpoint_is_rejected() {
+        assert_eq!(boruvka_mst(2, &[(1, 9, 1)]), None);
+    }
+}
