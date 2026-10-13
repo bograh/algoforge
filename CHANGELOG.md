@@ -269,3 +269,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `numeric::fft`: Fast Fourier transform
 - `dp::maximal_square`: Maximal square
 - `collections::persistent_stack`: Persistent stack
+- `sorting::patience_sort`: Patience sort
