@@ -10,6 +10,7 @@ pub mod boruvka_mst;
 pub mod bridges;
 pub mod dfs;
 pub mod dijkstra;
+pub mod dinic;
 pub mod directed_cycle_detection;
 pub mod edmonds_karp;
 pub mod floyd_warshall;

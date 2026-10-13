@@ -73,6 +73,7 @@
 - [`bridges`](../src/graph/bridges.rs): Finds bridge edges of an undirected multigraph with an iterative low-link DFS in O(V + E).
 - [`dfs`](../src/graph/dfs.rs): Iterative depth-first traversal with preorder, postorder and whole-graph postorder in O(V + E).
 - [`dijkstra`](../src/graph/dijkstra.rs): Shortest paths from one source over non-negative weights using a binary heap, in O((V + E) log V).
+- [`dinic`](../src/graph/dinic.rs): Maximum flow by repeated BFS level graphs and blocking-flow DFS on a residual network; O(V^2 E) worst case, faster on typical inputs.
 - [`directed_cycle_detection`](../src/graph/directed_cycle_detection.rs): Detects cycles in directed graphs with a three-colour iterative DFS in O(V + E), optionally returning the cycle.
 - [`edmonds_karp`](../src/graph/edmonds_karp.rs): Maximum flow in a capacitated directed network by shortest augmenting paths in O(V * E^2), with a minimum cut helper.
 - [`floyd_warshall`](../src/graph/floyd_warshall.rs): All-pairs shortest paths over weighted directed edges with negative weights in O(V^3), with negative cycle detection.
