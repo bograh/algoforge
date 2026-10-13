@@ -27,6 +27,7 @@
 
 - [`binary_search_on_answer`](../src/searching/binary_search_on_answer.rs): Finds the smallest or largest integer in a range where a monotone predicate flips; O(log range) predicate calls.
 - [`binary_search`](../src/searching/binary_search.rs): Finds a target in a sorted slice by halving the range each step; O(log n) time, O(1) space.
+- [`count_occurrences`](../src/searching/count_occurrences.rs): Counts how many times a value appears in a sorted slice using two binary searches; O(log n) time, O(1) space.
 - [`exponential_search`](../src/searching/exponential_search.rs): Doubles a probe index until it passes the target, then binary searches that window; O(log i) time for a match at index i.
 - [`fibonacci_search`](../src/searching/fibonacci_search.rs): Searches a sorted slice by splitting it at Fibonacci offsets instead of halves; O(log n) time, O(1) space, no division.
 - [`find_peak_element`](../src/searching/find_peak_element.rs): Binary search for a local maximum, where an element is at least its right neighbour and greater than its left; O(log n) time.
