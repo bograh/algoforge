@@ -213,3 +213,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `strings::trie`: Trie
 - `cipher::fnv1a`: FNV-1a hash
 - `math::collatz`: Collatz sequence
+- `numeric::xorshift`: Xorshift generator

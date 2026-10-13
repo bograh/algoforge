@@ -19,3 +19,4 @@ pub mod secant;
 pub mod simpson;
 pub mod trapezoidal;
 pub mod variance;
+pub mod xorshift;
