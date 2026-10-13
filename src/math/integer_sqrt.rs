@@ -6,9 +6,11 @@ pub fn isqrt(n: u64) -> u64 {
         return n;
     }
     let n = u128::from(n);
-    // Newton's iteration decreases monotonically from any start above the root.
-    let mut x = n;
-    let mut y = (x + 1) / 2;
+    // Start from 2^ceil(bits / 2), which is at least sqrt(n), so the iteration
+    // begins close to the answer instead of from n itself.
+    let bits = 128 - n.leading_zeros();
+    let mut x: u128 = 1 << bits.div_ceil(2);
+    let mut y = (x + n / x) / 2;
     while y < x {
         x = y;
         y = (x + n / x) / 2;
@@ -42,6 +44,15 @@ mod tests {
         for k in [1u64, 1000, 65_535, 4_294_967_295] {
             assert_eq!(isqrt(k * k), k);
             assert_eq!(isqrt(k * k - 1), k - 1);
+        }
+    }
+
+    #[test]
+    fn powers_of_four_boundaries() {
+        for shift in 0..32 {
+            let p = 1u64 << (2 * shift);
+            assert_eq!(isqrt(p), 1 << shift);
+            assert_eq!(isqrt(p - 1), (1 << shift) - 1);
         }
     }
 
