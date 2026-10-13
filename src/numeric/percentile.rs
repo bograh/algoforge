@@ -9,11 +9,32 @@ pub fn percentile(data: &[f64], p: f64) -> Option<f64> {
     }
     let mut sorted = data.to_vec();
     sorted.sort_by(f64::total_cmp);
+    Some(percentile_sorted(&sorted, p))
+}
+
+/// Returns the `p`-th percentile of data that is already sorted and non-empty.
+fn percentile_sorted(sorted: &[f64], p: f64) -> f64 {
     let rank = p / 100.0 * (sorted.len() - 1) as f64;
     let lo = rank.floor() as usize;
     let hi = rank.ceil() as usize;
     let frac = rank - rank.floor();
-    Some(sorted[lo] + (sorted[hi] - sorted[lo]) * frac)
+    sorted[lo] + (sorted[hi] - sorted[lo]) * frac
+}
+
+/// Returns the first, second and third quartiles (25th, 50th and 75th percentiles).
+///
+/// The data is sorted once and shared by all three lookups. Returns `None` for empty input.
+pub fn quartiles(data: &[f64]) -> Option<[f64; 3]> {
+    if data.is_empty() {
+        return None;
+    }
+    let mut sorted = data.to_vec();
+    sorted.sort_by(f64::total_cmp);
+    Some([
+        percentile_sorted(&sorted, 25.0),
+        percentile_sorted(&sorted, 50.0),
+        percentile_sorted(&sorted, 75.0),
+    ])
 }
 
 #[cfg(test)]
@@ -47,6 +68,15 @@ mod tests {
             percentile(&[1.0, 2.0, 3.0, 4.0, 5.0], 25.0).unwrap(),
             2.0
         ));
+    }
+
+    #[test]
+    fn quartiles_of_eight_values() {
+        let q = quartiles(&[8.0, 1.0, 7.0, 2.0, 6.0, 3.0, 5.0, 4.0]).unwrap();
+        assert!(close(q[0], 2.75));
+        assert!(close(q[1], 4.5));
+        assert!(close(q[2], 6.25));
+        assert_eq!(quartiles(&[]), None);
     }
 
     #[test]
