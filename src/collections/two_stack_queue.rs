@@ -31,9 +31,14 @@ impl<T> TwoStackQueue<T> {
     }
 
     /// Returns a reference to the front value without removing it.
-    pub fn peek(&mut self) -> Option<&T> {
-        self.refill_outbox();
-        self.outbox.last()
+    ///
+    /// The front is either the top of `outbox` or, when that is empty, the bottom of
+    /// `inbox`, so no values need to move.
+    pub fn peek(&self) -> Option<&T> {
+        match self.outbox.last() {
+            Some(front) => Some(front),
+            None => self.inbox.first(),
+        }
     }
 
     /// Returns the number of values in the queue.
@@ -59,6 +64,14 @@ impl<T> TwoStackQueue<T> {
 impl<T> Default for TwoStackQueue<T> {
     fn default() -> Self {
         Self::new()
+    }
+}
+
+impl<T> Extend<T> for TwoStackQueue<T> {
+    fn extend<I: IntoIterator<Item = T>>(&mut self, iter: I) {
+        for value in iter {
+            self.enqueue(value);
+        }
     }
 }
 
@@ -113,5 +126,27 @@ mod tests {
         queue.dequeue();
         queue.enqueue(3);
         assert_eq!(queue.len(), 2);
+    }
+
+    #[test]
+    fn peek_is_correct_across_both_stacks() {
+        let mut queue = TwoStackQueue::new();
+        queue.enqueue(1);
+        queue.enqueue(2);
+        assert_eq!(queue.dequeue(), Some(1));
+        queue.enqueue(3);
+        // 2 is still in the outbox, 3 is in the inbox.
+        assert_eq!(queue.peek(), Some(&2));
+        queue.dequeue();
+        // Now the outbox is empty and 3 is the only value, held in the inbox.
+        assert_eq!(queue.peek(), Some(&3));
+    }
+
+    #[test]
+    fn extend_appends_in_order() {
+        let mut queue = TwoStackQueue::new();
+        queue.extend(["x", "y"]);
+        assert_eq!(queue.dequeue(), Some("x"));
+        assert_eq!(queue.dequeue(), Some("y"));
     }
 }
