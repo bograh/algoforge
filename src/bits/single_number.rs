@@ -1,6 +1,24 @@
 //! Single number.
-
+//!
+//! When every value occurs twice except one, XOR of all elements is the answer,
+//! because `x ^ x = 0` and `x ^ 0 = x`. The operation uses constant extra memory
+//! and needs only one pass.
+//!
+//! Generalising to "every other value appears k times" needs per-bit counts. For
+//! `k = 3`, the count of each bit modulo 3 is exactly the bit of the unpaired value.
+//!
+//! - Time: O(n) (and O(32 n) for the triple variant)
+//! - Space: O(1)
 /// Returns the value that appears once when every other value appears twice.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::bits::single_number::single_number;
+///
+/// assert_eq!(single_number(&[4, 1, 2, 1, 2]), Some(4));
+/// assert_eq!(single_number(&[]), None);
+/// ```
 pub fn single_number(data: &[u32]) -> Option<u32> {
     if data.is_empty() {
         return None;
@@ -10,6 +28,14 @@ pub fn single_number(data: &[u32]) -> Option<u32> {
 }
 
 /// Returns the value that appears once when every other value appears three times.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::bits::single_number::single_number_triple;
+///
+/// assert_eq!(single_number_triple(&[6, 6, 6, 11]), Some(11));
+/// ```
 pub fn single_number_triple(data: &[u32]) -> Option<u32> {
     if data.is_empty() {
         return None;
