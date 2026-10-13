@@ -255,3 +255,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `sorting::intro_sort`: Introspective sort
 - `graph::hierholzer_euler_path`: Hierholzer Euler path
 - `geometry::manhattan_chebyshev`: Manhattan and Chebyshev distances
+- `strings::polynomial_hash`: Polynomial rolling hash
