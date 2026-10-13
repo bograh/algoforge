@@ -158,6 +158,7 @@
 - [`deque`](../src/collections/deque.rs): Growable ring-buffer deque with amortised O(1) push and pop at both ends and O(1) indexed access.
 - [`indexed_priority_queue`](../src/collections/indexed_priority_queue.rs): Min-priority queue over keys 0..capacity with O(log n) insert and pop, O(1) membership checks and O(log n) priority updates.
 - [`singly_linked_list`](../src/collections/singly_linked_list.rs): Owning singly linked list built from Option<Box<Node>>, with O(1) push and pop at the front, O(n) push at the back and iterative drop.
+- [`skip_list`](../src/collections/skip_list.rs): Ordered map built on a randomised multi-level linked list, O(log n) expected get, insert and remove.
 - [`stack`](../src/collections/stack.rs): Last-in, first-out stack backed by a Vec with O(1) push, pop and peek.
 - [`treap`](../src/collections/treap.rs): Randomised balanced ordered map: a binary search tree on keys that is a max-heap on random priorities, giving expected O(log n) insert, get and remove.
 - [`two_stack_queue`](../src/collections/two_stack_queue.rs): First-in, first-out queue built from two stacks, with amortised O(1) enqueue and dequeue.
