@@ -40,3 +40,47 @@ pub fn decrypt(text: &str, columns: usize) -> Option<String> {
     }
     Some(out)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn full_rows_read_by_columns() {
+        assert_eq!(encrypt("HELLOWORLD", 5).as_deref(), Some("HWEOLRLLOD"));
+    }
+
+    #[test]
+    fn short_last_row_is_padded_with_spaces() {
+        assert_eq!(encrypt("HELLO", 3).as_deref(), Some("HLEOL "));
+    }
+
+    #[test]
+    fn decrypt_inverts_encrypt() {
+        let text = "HELLOWORLD";
+        let cipher = encrypt(text, 5).unwrap();
+        assert_eq!(decrypt(&cipher, 5).as_deref(), Some(text));
+    }
+
+    #[test]
+    fn decrypt_keeps_padding() {
+        assert_eq!(decrypt("HLEOL ", 3).as_deref(), Some("HELLO "));
+    }
+
+    #[test]
+    fn zero_columns_is_rejected() {
+        assert_eq!(encrypt("HELLO", 0), None);
+        assert_eq!(decrypt("HELLO", 0), None);
+    }
+
+    #[test]
+    fn partial_columns_are_rejected_when_decrypting() {
+        assert_eq!(decrypt("HELLO", 3), None);
+    }
+
+    #[test]
+    fn empty_text_stays_empty() {
+        assert_eq!(encrypt("", 4).as_deref(), Some(""));
+        assert_eq!(decrypt("", 4).as_deref(), Some(""));
+    }
+}
