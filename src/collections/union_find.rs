@@ -100,3 +100,99 @@ impl Default for UnionFind {
         Self::new()
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Deterministic pseudo-random values, so the randomised test is repeatable.
+    fn xorshift(state: &mut u64) -> u64 {
+        let mut x = *state;
+        x ^= x << 13;
+        x ^= x >> 7;
+        x ^= x << 17;
+        *state = x;
+        x
+    }
+
+    #[test]
+    fn empty_structure() {
+        let mut uf = UnionFind::new();
+        assert!(uf.is_empty());
+        assert_eq!(uf.len(), 0);
+        assert_eq!(uf.component_count(), 0);
+        assert_eq!(uf.find(0), None);
+        assert_eq!(uf.union(0, 1), None);
+    }
+
+    #[test]
+    fn push_adds_singletons() {
+        let mut uf = UnionFind::default();
+        assert_eq!(uf.push(), 0);
+        assert_eq!(uf.push(), 1);
+        assert_eq!(uf.push(), 2);
+        assert_eq!(uf.len(), 3);
+        assert_eq!(uf.component_count(), 3);
+        assert_eq!(uf.connected(0, 1), Some(false));
+        assert_eq!(uf.connected(2, 2), Some(true));
+    }
+
+    #[test]
+    fn union_is_idempotent() {
+        let mut uf = UnionFind::with_len(4);
+        assert_eq!(uf.union(0, 1), Some(true));
+        assert_eq!(uf.union(1, 0), Some(false));
+        assert_eq!(uf.union(2, 2), Some(false));
+        assert_eq!(uf.component_count(), 3);
+        assert_eq!(uf.connected(0, 1), Some(true));
+    }
+
+    #[test]
+    fn connectivity_is_transitive() {
+        let mut uf = UnionFind::with_len(5);
+        uf.union(0, 1);
+        uf.union(1, 2);
+        uf.union(3, 4);
+        assert_eq!(uf.connected(0, 2), Some(true));
+        assert_eq!(uf.connected(0, 3), Some(false));
+        assert_eq!(uf.component_count(), 2);
+    }
+
+    #[test]
+    fn out_of_range_indices_return_none() {
+        let mut uf = UnionFind::with_len(3);
+        assert_eq!(uf.find(3), None);
+        assert_eq!(uf.union(0, 9), None);
+        assert_eq!(uf.connected(9, 0), None);
+        assert_eq!(uf.component_count(), 3);
+    }
+
+    #[test]
+    fn matches_naive_labelling() {
+        let n = 40;
+        let mut uf = UnionFind::with_len(n);
+        let mut label: Vec<usize> = (0..n).collect();
+        let mut state = 42u64;
+        for _ in 0..200 {
+            let a = xorshift(&mut state) as usize % n;
+            let b = xorshift(&mut state) as usize % n;
+            let expected_merge = label[a] != label[b];
+            let (old, new) = (label[b], label[a]);
+            for entry in label.iter_mut() {
+                if *entry == old {
+                    *entry = new;
+                }
+            }
+            assert_eq!(uf.union(a, b), Some(expected_merge));
+        }
+        for (i, &li) in label.iter().enumerate() {
+            for (j, &lj) in label.iter().enumerate() {
+                assert_eq!(uf.connected(i, j), Some(li == lj));
+            }
+        }
+        let mut distinct = label.clone();
+        distinct.sort_unstable();
+        distinct.dedup();
+        assert_eq!(uf.component_count(), distinct.len());
+    }
+}
