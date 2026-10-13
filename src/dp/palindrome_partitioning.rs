@@ -1,9 +1,11 @@
 //! Palindrome partitioning.
 
-/// Returns the minimum number of cuts needed to split `seq` into palindromic pieces.
-pub fn min_cuts<T: PartialEq>(seq: &[T]) -> usize {
+/// Builds the palindrome table and the fewest-pieces table for `seq`.
+///
+/// `best[k]` is the fewest palindromic pieces covering the prefix of length `k`.
+fn tables<T: PartialEq>(seq: &[T]) -> (Vec<Vec<bool>>, Vec<usize>) {
     let n = seq.len();
-    // palindrome[i][j] is true when seq[i..=j] reads the same in both directions.
+    // A single item is always a palindrome, even when `T` is not reflexive (NaN).
     let mut palindrome = vec![vec![false; n]; n];
     for len in 1..=n {
         for i in 0..=n - len {
@@ -12,7 +14,6 @@ pub fn min_cuts<T: PartialEq>(seq: &[T]) -> usize {
                 len == 1 || (seq[i] == seq[j] && (len == 2 || palindrome[i + 1][j - 1]));
         }
     }
-    // best[k] is the fewest palindromic pieces covering the prefix of length k.
     let mut best = vec![usize::MAX; n + 1];
     best[0] = 0;
     for end in 1..=n {
@@ -22,7 +23,32 @@ pub fn min_cuts<T: PartialEq>(seq: &[T]) -> usize {
             }
         }
     }
-    best[n].saturating_sub(1)
+    (palindrome, best)
+}
+
+/// Returns the minimum number of cuts needed to split `seq` into palindromic pieces.
+pub fn min_cuts<T: PartialEq>(seq: &[T]) -> usize {
+    let (_, best) = tables(seq);
+    best[seq.len()].saturating_sub(1)
+}
+
+/// Returns one split of `seq` into the fewest possible palindromic pieces.
+///
+/// Concatenating the returned pieces gives back `seq`.
+pub fn min_partition<T: PartialEq + Clone>(seq: &[T]) -> Vec<Vec<T>> {
+    let (palindrome, best) = tables(seq);
+    let mut pieces = Vec::new();
+    let mut end = seq.len();
+    while end > 0 {
+        // Walk backwards, picking any palindromic piece that lies on an optimal path.
+        let start = (0..end)
+            .find(|&s| palindrome[s][end - 1] && best[s] + 1 == best[end])
+            .unwrap_or(end - 1);
+        pieces.push(seq[start..end].to_vec());
+        end = start;
+    }
+    pieces.reverse();
+    pieces
 }
 
 #[cfg(test)]
@@ -55,5 +81,16 @@ mod tests {
     #[test]
     fn works_on_any_comparable_items() {
         assert_eq!(min_cuts(&[1, 2, 1, 3, 3, 1]), 2);
+    }
+
+    #[test]
+    fn partition_uses_min_cuts_plus_one_palindromes() {
+        let seq = b"abccbc";
+        let parts = min_partition(seq);
+        assert_eq!(parts.len(), min_cuts(seq) + 1);
+        assert_eq!(parts.concat(), seq.to_vec());
+        for part in &parts {
+            assert!(part.iter().eq(part.iter().rev()));
+        }
     }
 }
