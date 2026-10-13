@@ -68,6 +68,7 @@
 
 ## cipher
 
+- [`affine`](../src/cipher/affine.rs): Monoalphabetic cipher x -> a*x + b mod 26 over letters, with keys validated by gcd and decryption via modular inverse, O(n) time.
 - [`atbash`](../src/cipher/atbash.rs): Monoalphabetic cipher that maps A to Z and B to Y, self-inverse, in O(n) time.
 - [`caesar`](../src/cipher/caesar.rs): Shifts ASCII letters by a fixed amount modulo 26, with decryption and brute-force search, in O(n) time.
 - [`rot13`](../src/cipher/rot13.rs): Self-inverse letter rotation by 13 places, applied to text or bytes in O(n) time.
