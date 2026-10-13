@@ -22,42 +22,55 @@ pub struct Iter<'a, T> {
 impl<T> List<T> {
     /// Creates an empty list.
     pub fn new() -> Self {
-        todo!()
+        Self { head: None, len: 0 }
     }
 
     /// Returns the number of elements.
     pub fn len(&self) -> usize {
-        todo!()
+        self.len
     }
 
     /// Returns `true` if the list has no elements.
     pub fn is_empty(&self) -> bool {
-        todo!()
+        self.len == 0
     }
 
     /// Adds `elem` to the front of the list.
-    pub fn push_front(&mut self, _elem: T) {
-        todo!()
+    pub fn push_front(&mut self, elem: T) {
+        let next = self.head.take();
+        self.head = Some(Box::new(Node { elem, next }));
+        self.len += 1;
     }
 
     /// Adds `elem` to the back of the list.
-    pub fn push_back(&mut self, _elem: T) {
-        todo!()
+    pub fn push_back(&mut self, elem: T) {
+        let mut cursor = &mut self.head;
+        while let Some(node) = cursor {
+            cursor = &mut node.next;
+        }
+        *cursor = Some(Box::new(Node { elem, next: None }));
+        self.len += 1;
     }
 
     /// Removes and returns the front element.
     pub fn pop_front(&mut self) -> Option<T> {
-        todo!()
+        self.head.take().map(|node| {
+            self.head = node.next;
+            self.len -= 1;
+            node.elem
+        })
     }
 
     /// Returns a reference to the front element.
     pub fn front(&self) -> Option<&T> {
-        todo!()
+        self.head.as_ref().map(|node| &node.elem)
     }
 
     /// Iterates over the elements from front to back.
     pub fn iter(&self) -> Iter<'_, T> {
-        todo!()
+        Iter {
+            next: self.head.as_deref(),
+        }
     }
 }
 
@@ -67,10 +80,24 @@ impl<T> Default for List<T> {
     }
 }
 
+impl<T> Drop for List<T> {
+    fn drop(&mut self) {
+        // Unlink nodes one at a time so the default recursive drop cannot overflow
+        // the stack on long lists.
+        let mut cursor = self.head.take();
+        while let Some(mut node) = cursor {
+            cursor = node.next.take();
+        }
+    }
+}
+
 impl<'a, T> Iterator for Iter<'a, T> {
     type Item = &'a T;
 
     fn next(&mut self) -> Option<Self::Item> {
-        todo!()
+        self.next.map(|node| {
+            self.next = node.next.as_deref();
+            &node.elem
+        })
     }
 }
