@@ -3,6 +3,7 @@
 pub mod aho_corasick;
 pub mod anagram;
 pub mod boyer_moore_horspool;
+pub mod case_conversion;
 pub mod damerau_levenshtein;
 pub mod hamming_str;
 pub mod jaro_winkler;
