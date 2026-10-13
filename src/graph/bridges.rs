@@ -62,6 +62,15 @@ fn incidence(n: usize, edges: &[(usize, usize)]) -> Option<Vec<Vec<(usize, usize
     Some(adj)
 }
 
+/// Returns the bridges as endpoint pairs `(u, v)`, in the order of `edges`.
+///
+/// Convenient when callers want to print or store the bridges themselves
+/// rather than their indices.
+pub fn bridge_endpoints(n: usize, edges: &[(usize, usize)]) -> Option<Vec<(usize, usize)>> {
+    let found = bridges(n, edges)?;
+    Some(found.into_iter().map(|i| edges[i]).collect())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -96,5 +105,16 @@ mod tests {
     #[test]
     fn invalid_endpoint_is_rejected() {
         assert_eq!(bridges(2, &[(0, 5)]), None);
+    }
+
+    #[test]
+    fn self_loops_are_never_bridges() {
+        assert_eq!(bridge_endpoints(2, &[(0, 0), (0, 1)]), Some(vec![(0, 1)]));
+    }
+
+    #[test]
+    fn endpoints_match_indices() {
+        let edges = [(0, 1), (1, 2), (2, 0), (2, 3)];
+        assert_eq!(bridge_endpoints(4, &edges), Some(vec![(2, 3)]));
     }
 }
