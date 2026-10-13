@@ -8,6 +8,10 @@ pub fn cocktail_shaker_sort<T: Ord>(data: &mut [T]) {
 }
 
 /// Sorts a slice with a custom comparator using cocktail shaker sort.
+///
+/// Each forward pass parks the largest unsorted element at the right end and each
+/// backward pass parks the smallest at the left, so the scanned range shrinks from
+/// both sides.
 pub fn cocktail_shaker_sort_by<T, F>(data: &mut [T], mut compare: F)
 where
     F: FnMut(&T, &T) -> Ordering,
@@ -16,27 +20,25 @@ where
     if n < 2 {
         return;
     }
-    loop {
-        let mut swapped = false;
-        for i in 0..n - 1 {
-            if compare(&data[i], &data[i + 1]) == Ordering::Greater {
-                data.swap(i, i + 1);
-                swapped = true;
-            }
-        }
-        if !swapped {
-            break;
-        }
+    // Inclusive bounds of the still-unsorted region.
+    let (mut lo, mut hi) = (0, n - 1);
+    let mut swapped = true;
+    while swapped && lo < hi {
         swapped = false;
-        for i in (0..n - 1).rev() {
+        for i in lo..hi {
             if compare(&data[i], &data[i + 1]) == Ordering::Greater {
                 data.swap(i, i + 1);
                 swapped = true;
             }
         }
-        if !swapped {
-            break;
+        hi -= 1;
+        for i in (lo..hi).rev() {
+            if compare(&data[i], &data[i + 1]) == Ordering::Greater {
+                data.swap(i, i + 1);
+                swapped = true;
+            }
         }
+        lo += 1;
     }
 }
 
@@ -80,5 +82,13 @@ mod tests {
         let mut v = vec![(2, "a"), (1, "b"), (2, "c"), (1, "d")];
         cocktail_shaker_sort_by(&mut v, |x, y| x.0.cmp(&y.0));
         assert_eq!(v, [(1, "b"), (1, "d"), (2, "a"), (2, "c")]);
+    }
+
+    #[test]
+    fn small_end_elements_move_in_one_round() {
+        // A small value at the far right must reach the front in a single backward pass.
+        let mut v = vec![2, 3, 4, 5, 6, 7, 8, 1];
+        cocktail_shaker_sort(&mut v);
+        assert_eq!(v, [1, 2, 3, 4, 5, 6, 7, 8]);
     }
 }
