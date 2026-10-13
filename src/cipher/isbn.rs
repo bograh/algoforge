@@ -1,9 +1,28 @@
 //! ISBN-10 and ISBN-13 check digit validation.
+//!
+//! ISBN-10 numbers have ten characters. Their digits, weighted 10 down to 1,
+//! must sum to a multiple of 11, and the last character may be `X` for 10.
+//! ISBN-13 numbers have thirteen digits. Their digits, weighted alternately 1
+//! and 3, must sum to a multiple of 10. An ISBN-10 converts to an ISBN-13 by
+//! prefixing `978`, dropping its old check digit and computing a new one.
+//!
+//! - Time: O(n) for an ISBN of n characters
+//! - Space: O(n) for the cleaned copy
 
 /// Returns `true` if `isbn` is a valid ISBN-10 or ISBN-13.
 ///
 /// Hyphens and spaces are ignored. The check digit of an ISBN-10 may be `X`,
 /// which stands for 10.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::cipher::isbn::is_valid;
+///
+/// assert!(is_valid("978-0-306-40615-7"));
+/// assert!(is_valid("0-8044-2957-X"));
+/// assert!(!is_valid("0-306-40615-3"));
+/// ```
 pub fn is_valid(isbn: &str) -> bool {
     let cleaned: String = isbn.chars().filter(|&c| c != '-' && c != ' ').collect();
     match cleaned.len() {
@@ -17,6 +36,14 @@ pub fn is_valid(isbn: &str) -> bool {
 ///
 /// The ISBN-13 is `978` followed by the first nine ISBN-10 digits and a new
 /// check digit. Returns `None` if `isbn10` is not a valid ISBN-10.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::cipher::isbn::to_isbn13;
+///
+/// assert_eq!(to_isbn13("0-306-40615-2").as_deref(), Some("9780306406157"));
+/// ```
 pub fn to_isbn13(isbn10: &str) -> Option<String> {
     let cleaned: String = isbn10.chars().filter(|&c| c != '-' && c != ' ').collect();
     if cleaned.len() != 10 || !is_valid_isbn10(&cleaned) {
