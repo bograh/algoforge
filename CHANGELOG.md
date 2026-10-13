@@ -109,3 +109,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `math::pollard_rho`: Pollard's rho factorisation
 - `collections::indexed_priority_queue`: Indexed priority queue
 - `searching::fibonacci_search`: Fibonacci search
+- `bits::hamming_distance`: Hamming distance
