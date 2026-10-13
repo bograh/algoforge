@@ -1,8 +1,32 @@
 //! Introspective sort.
+//!
+//! Introsort, introduced by David Musser, is the algorithm behind many standard
+//! library `sort_unstable` implementations. It runs quicksort, which is fast on
+//! average, while counting recursion depth. If the depth exceeds about 2 log2(n),
+//! which only happens on unlucky or adversarial inputs, the current partition is
+//! finished with heap sort. Small partitions are finished with insertion sort,
+//! which is faster than recursing at that size.
+//!
+//! The result combines quicksort's typical speed with heap sort's O(n log n)
+//! guarantee.
+//!
+//! - Time: O(n log n) worst case, O(n log n) average
+//! - Space: O(log n) stack
+//! - Stable: no
 
 use std::cmp::Ordering;
 
 /// Sorts a slice in ascending order with introsort: quicksort that falls back to heap sort.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::sorting::intro_sort::intro_sort;
+///
+/// let mut v = vec![9, 4, 6, 2, 8];
+/// intro_sort(&mut v);
+/// assert_eq!(v, [2, 4, 6, 8, 9]);
+/// ```
 pub fn intro_sort<T: Ord>(data: &mut [T]) {
     intro_sort_by(data, |a, b| a.cmp(b));
 }
@@ -12,6 +36,16 @@ pub fn intro_sort<T: Ord>(data: &mut [T]) {
 /// Recursion depth is limited to about `2 * log2(n)`. When the limit runs out on a
 /// partition, that partition is sorted with heap sort, so the worst case stays
 /// O(n log n) instead of quicksort's O(n^2).
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::sorting::intro_sort::intro_sort_by;
+///
+/// let mut v = vec![1, 7, 3];
+/// intro_sort_by(&mut v, |a, b| b.cmp(a));
+/// assert_eq!(v, [7, 3, 1]);
+/// ```
 pub fn intro_sort_by<T, F>(data: &mut [T], mut compare: F)
 where
     F: FnMut(&T, &T) -> Ordering,
