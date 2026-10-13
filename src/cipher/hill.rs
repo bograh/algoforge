@@ -17,12 +17,21 @@ pub struct Hill {
 impl Hill {
     /// Builds a cipher from a row-major `size x size` key.
     ///
-    /// Returns `None` if the key has the wrong length or is not invertible mod 26.
+    /// Entries are reduced modulo 26 first, so negative or very large values
+    /// behave like their residues. Returns `None` if the key has the wrong length
+    /// or is not invertible mod 26.
     pub fn new(size: usize, key: &[i64]) -> Option<Self> {
         if size == 0 || key.len() != size * size {
             return None;
         }
-        let matrix: Vec<Vec<i64>> = key.chunks(size).map(<[i64]>::to_vec).collect();
+        let matrix: Vec<Vec<i64>> = key
+            .chunks(size)
+            .map(|row| {
+                row.iter()
+                    .map(|v| v.rem_euclid(MODULUS))
+                    .collect::<Vec<i64>>()
+            })
+            .collect();
         let det_inv = mod_inverse(determinant(&matrix).rem_euclid(MODULUS))?;
         let inverse: Vec<Vec<i64>> = (0..size)
             .map(|i| {
@@ -176,5 +185,15 @@ mod tests {
         let cipher = Hill::new(2, &[3, 3, 2, 5]).unwrap();
         assert_eq!(cipher.decrypt("HIA"), None);
         assert_eq!(cipher.decrypt("HI1A"), None);
+    }
+
+    #[test]
+    fn negative_and_huge_key_entries_match_their_residues() {
+        let plain = Hill::new(2, &[3, 3, 2, 5]).unwrap();
+        let negative = Hill::new(2, &[-23, 3, 2, 5]).unwrap();
+        let huge = 26 * 10_i64.pow(17);
+        let large = Hill::new(2, &[3 + huge, 3, 2, 5 + huge]).unwrap();
+        assert_eq!(negative.encrypt("HELP"), plain.encrypt("HELP"));
+        assert_eq!(large.encrypt("HELP"), "HIAT");
     }
 }
