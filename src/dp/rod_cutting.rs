@@ -5,20 +5,35 @@
 /// `prices[i]` is the price of a piece of length `i + 1`. Lengths without a
 /// price cannot be sold.
 pub fn rod_cutting(prices: &[u64], length: usize) -> u64 {
-    // best[len] = maximum revenue for a rod of length len.
-    let mut best = vec![0u64; length + 1];
-    for len in 1..=length {
-        for first in 1..=len.min(prices.len()) {
-            let candidate = prices[first - 1].saturating_add(best[len - first]);
-            best[len] = best[len].max(candidate);
-        }
-    }
-    best[length]
+    rod_cutting_pieces(prices, length).0
 }
 
 /// Like [`rod_cutting`], but also returns the lengths of the pieces in one optimal cutting.
-pub fn rod_cutting_pieces(_prices: &[u64], _length: usize) -> (u64, Vec<usize>) {
-    todo!()
+///
+/// `first_cut[len]` records the length of the first piece in an optimal cutting
+/// of a rod of length `len`. Following the remainders recovers every piece.
+pub fn rod_cutting_pieces(prices: &[u64], length: usize) -> (u64, Vec<usize>) {
+    // best[len] = maximum revenue for a rod of length len.
+    let mut best = vec![0u64; length + 1];
+    let mut first_cut = vec![0usize; length + 1];
+    for len in 1..=length {
+        for first in 1..=len.min(prices.len()) {
+            let candidate = prices[first - 1].saturating_add(best[len - first]);
+            if candidate > best[len] {
+                best[len] = candidate;
+                first_cut[len] = first;
+            }
+        }
+    }
+
+    let mut pieces = Vec::new();
+    let mut remaining = length;
+    // A zero first cut means no piece earns anything; leave the rest uncut.
+    while remaining > 0 && first_cut[remaining] > 0 {
+        pieces.push(first_cut[remaining]);
+        remaining -= first_cut[remaining];
+    }
+    (best[length], pieces)
 }
 
 #[cfg(test)]
@@ -58,7 +73,16 @@ mod tests {
     }
 
     #[test]
-    fn single_price_repeats_the_piece() {
+    fn pieces_are_not_needed_for_value() {
         assert_eq!(rod_cutting(&[3], 3), 9);
+    }
+
+    #[test]
+    fn pieces_sum_to_length_and_match_revenue() {
+        let (revenue, pieces) = rod_cutting_pieces(&CLRS_PRICES, 8);
+        assert_eq!(revenue, 22);
+        assert_eq!(pieces.iter().sum::<usize>(), 8);
+        let earned: u64 = pieces.iter().map(|&p| CLRS_PRICES[p - 1]).sum();
+        assert_eq!(earned, revenue);
     }
 }
