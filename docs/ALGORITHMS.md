@@ -233,6 +233,7 @@
 - [`lazy_segment_tree`](../src/collections/lazy_segment_tree.rs): Segment tree over i64 with range add and range sum via lazy propagation, O(log n) per operation.
 - [`lfu_cache`](../src/collections/lfu_cache.rs): Least-frequently-used cache with frequency buckets, O(1) expected get and put, LRU ties.
 - [`lru_cache`](../src/collections/lru_cache.rs): Least-recently-used cache on an index-linked list with O(1) expected get, put and eviction.
+- [`open_addressing_map`](../src/collections/open_addressing_map.rs): Hash map with linear probing and tombstones over a Vec of slots, O(1) expected operations.
 - [`segment_tree`](../src/collections/segment_tree.rs): Bottom-up segment tree over any associative combine, O(log n) point update and range query.
 - [`singly_linked_list`](../src/collections/singly_linked_list.rs): Owning singly linked list built from Option<Box<Node>>, with O(1) push and pop at the front, O(n) push at the back and iterative drop.
 - [`skip_list`](../src/collections/skip_list.rs): Ordered map built on a randomised multi-level linked list, O(log n) expected get, insert and remove.
