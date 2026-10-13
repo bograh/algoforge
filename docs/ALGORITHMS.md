@@ -218,6 +218,7 @@
 
 - [`bisection`](../src/numeric/bisection.rs): Finds a root of a continuous function in a sign-changing bracket by halving the interval; linear convergence, O(log(1/tol)) evaluations.
 - [`central_tendency`](../src/numeric/central_tendency.rs): Mean, median and mode of a slice; O(n) mean and median, O(n log n) mode.
+- [`complex`](../src/numeric/complex.rs): Complex type with arithmetic, conjugate, polar form, exp and checked division; O(1) per operation.
 - [`determinant`](../src/numeric/determinant.rs): Determinant by Gaussian elimination with partial pivoting in O(n^3), plus an exact Bareiss variant for integer matrices.
 - [`euler_method`](../src/numeric/euler_method.rs): Forward Euler and Heun ODE solvers with fixed steps; first-order and second-order global error, O(steps) time.
 - [`exponential_smoothing`](../src/numeric/exponential_smoothing.rs): Simple exponential smoothing with factor alpha in (0, 1], one pass and O(1) state per stream.
