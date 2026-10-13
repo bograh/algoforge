@@ -11,58 +11,109 @@ pub struct Deque<T> {
 impl<T> Deque<T> {
     /// Creates an empty deque. No storage is allocated until the first push.
     pub fn new() -> Self {
-        todo!()
+        Self {
+            buf: Vec::new(),
+            head: 0,
+            len: 0,
+        }
     }
 
     /// Returns the number of elements.
     pub fn len(&self) -> usize {
-        todo!()
+        self.len
     }
 
     /// Returns `true` if the deque holds no elements.
     pub fn is_empty(&self) -> bool {
-        todo!()
+        self.len == 0
+    }
+
+    /// Maps a logical index (0 is the front) to a slot in `buf`.
+    fn slot(&self, index: usize) -> usize {
+        (self.head + index) % self.buf.len()
+    }
+
+    /// Doubles the storage (or allocates four slots) and moves the elements to the
+    /// start of the new buffer.
+    fn grow(&mut self) {
+        let new_capacity = if self.buf.is_empty() {
+            4
+        } else {
+            self.buf.len() * 2
+        };
+        let mut new_buf = Vec::with_capacity(new_capacity);
+        for index in 0..self.len {
+            let slot = self.slot(index);
+            new_buf.push(self.buf[slot].take());
+        }
+        new_buf.resize_with(new_capacity, || None);
+        self.buf = new_buf;
+        self.head = 0;
     }
 
     /// Adds `value` to the front.
-    pub fn push_front(&mut self, _value: T) {
-        todo!()
+    pub fn push_front(&mut self, value: T) {
+        if self.len == self.buf.len() {
+            self.grow();
+        }
+        self.head = (self.head + self.buf.len() - 1) % self.buf.len();
+        self.buf[self.head] = Some(value);
+        self.len += 1;
     }
 
     /// Adds `value` to the back.
-    pub fn push_back(&mut self, _value: T) {
-        todo!()
+    pub fn push_back(&mut self, value: T) {
+        if self.len == self.buf.len() {
+            self.grow();
+        }
+        let slot = self.slot(self.len);
+        self.buf[slot] = Some(value);
+        self.len += 1;
     }
 
     /// Removes and returns the front element.
     pub fn pop_front(&mut self) -> Option<T> {
-        todo!()
+        if self.is_empty() {
+            return None;
+        }
+        let value = self.buf[self.head].take();
+        self.head = (self.head + 1) % self.buf.len();
+        self.len -= 1;
+        value
     }
 
     /// Removes and returns the back element.
     pub fn pop_back(&mut self) -> Option<T> {
-        todo!()
+        if self.is_empty() {
+            return None;
+        }
+        self.len -= 1;
+        let slot = self.slot(self.len);
+        self.buf[slot].take()
     }
 
     /// Returns a reference to the element at `index`, counting from the front.
-    pub fn get(&self, _index: usize) -> Option<&T> {
-        todo!()
+    pub fn get(&self, index: usize) -> Option<&T> {
+        if index >= self.len {
+            None
+        } else {
+            self.buf[self.slot(index)].as_ref()
+        }
     }
 
     /// Returns a reference to the front element.
     pub fn front(&self) -> Option<&T> {
-        todo!()
+        self.get(0)
     }
 
     /// Returns a reference to the back element.
     pub fn back(&self) -> Option<&T> {
-        todo!()
+        self.len.checked_sub(1).and_then(|index| self.get(index))
     }
 
     /// Iterates over the elements from front to back.
     pub fn iter(&self) -> impl Iterator<Item = &T> + '_ {
-        // `todo!()` cannot stand in for an `impl Iterator` return type.
-        std::iter::empty()
+        (0..self.len).filter_map(move |index| self.get(index))
     }
 }
 
