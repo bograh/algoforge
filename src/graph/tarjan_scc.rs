@@ -1,10 +1,32 @@
 //! Strongly connected components with Tarjan's algorithm.
+//!
+//! A single depth-first search assigns each vertex a discovery index and a
+//! `low` value: the smallest index reachable through the DFS subtree plus at
+//! most one back edge into the stack. When a vertex's `low` equals its own
+//! index, it is the root of a component, and every vertex above it on the
+//! stack belongs to that component. The DFS here is iterative so deep graphs
+//! do not overflow the call stack.
+//!
+//! - Time: O(V + E)
+//! - Space: O(V)
 
 /// Returns the strongly connected components of a directed graph.
 ///
 /// Each component is a list of vertices. Components are returned in reverse
 /// topological order of the condensation: a component appears before every
 /// component that can reach it.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::graph::tarjan_scc::tarjan_scc;
+///
+/// let adj = vec![vec![1], vec![2], vec![0, 3], vec![]];
+/// let comps = tarjan_scc(&adj);
+/// assert_eq!(comps.len(), 2);
+/// assert_eq!(comps[0], vec![3]);
+/// assert_eq!(comps[1].len(), 3);
+/// ```
 pub fn tarjan_scc(adj: &[Vec<usize>]) -> Vec<Vec<usize>> {
     const UNVISITED: usize = usize::MAX;
     let n = adj.len();
@@ -67,6 +89,17 @@ pub fn tarjan_scc(adj: &[Vec<usize>]) -> Vec<Vec<usize>> {
 /// Component ids follow the order of [`tarjan_scc`]: every edge of the DAG
 /// goes from a higher id to a lower id. Parallel edges between components are
 /// merged, and edges inside a component are dropped.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::graph::tarjan_scc::condensation;
+///
+/// let adj = vec![vec![1], vec![0, 2], vec![]];
+/// let (id, dag) = condensation(&adj);
+/// assert_eq!(id[0], id[1]);
+/// assert_eq!(dag[id[0]], vec![id[2]]);
+/// ```
 pub fn condensation(adj: &[Vec<usize>]) -> (Vec<usize>, Vec<Vec<usize>>) {
     let components = tarjan_scc(adj);
     let mut id = vec![0; adj.len()];
