@@ -53,3 +53,55 @@ fn render_line<S: AsRef<str>>(words: &[S], width: usize, is_last: bool) -> Strin
     }
     out
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn justifies_classic_example() {
+        let words = [
+            "This",
+            "is",
+            "an",
+            "example",
+            "of",
+            "text",
+            "justification.",
+        ];
+        let lines = text_justify(&words, 16).unwrap();
+        assert_eq!(
+            lines,
+            ["This    is    an", "example  of text", "justification.  "]
+        );
+    }
+
+    #[test]
+    fn spreads_remainder_to_left_gaps() {
+        let lines = text_justify(&["a", "b", "c", "d", "e"], 6).unwrap();
+        assert_eq!(lines, ["a  b c", "d e   "]);
+    }
+
+    #[test]
+    fn single_word_line_is_left_aligned() {
+        let lines = text_justify(&["tiny", "enormousword"], 12).unwrap();
+        assert_eq!(lines, ["tiny        ", "enormousword"]);
+    }
+
+    #[test]
+    fn rejects_word_wider_than_width() {
+        assert_eq!(text_justify(&["abcdef"], 5), None);
+    }
+
+    #[test]
+    fn empty_input_gives_no_lines() {
+        let none: [&str; 0] = [];
+        assert_eq!(text_justify(&none, 10), Some(vec![]));
+    }
+
+    #[test]
+    fn accepts_owned_strings() {
+        let words = vec![String::from("ab"), String::from("cd")];
+        assert_eq!(text_justify(&words, 5), Some(vec![String::from("ab cd")]));
+    }
+}
