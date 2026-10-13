@@ -242,6 +242,7 @@
 - [`egg_drop`](../src/dp/egg_drop.rs): Fewest worst-case drops to find the critical floor with a given number of eggs; O(t * e) with a binomial bound.
 - [`fibonacci_memo`](../src/dp/fibonacci_memo.rs): Fibonacci numbers from a reusable memo table with overflow detection; O(n) time for the first lookup, O(1) afterwards.
 - [`house_robber`](../src/dp/house_robber.rs): Maximum total from non-adjacent values on a line in O(n) time and O(1) space, with a circular variant for houses in a ring.
+- [`interleaving_strings`](../src/dp/interleaving_strings.rs): Checks whether a string is an order-preserving interleaving of two others via a prefix DP, O(m*n) time and O(min(m, n)) space.
 - [`kadane`](../src/dp/kadane.rs): Finds the maximum sum over non-empty contiguous subarrays in one pass, O(n) time and O(1) space.
 - [`knapsack_01`](../src/dp/knapsack_01.rs): Maximum value of items chosen at most once each under a weight capacity; O(n * W) time and O(W) space.
 - [`longest_common_subsequence`](../src/dp/longest_common_subsequence.rs): Length and one witness of the longest subsequence shared by two sequences; O(n * m) time, O(n * m) table with O(min(n, m)) length-only space.
