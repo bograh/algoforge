@@ -1,9 +1,26 @@
 //! Jump search.
-
+//!
+//! Splits the slice into blocks of length `m = ceil(sqrt(n))`. The search jumps
+//! from block to block, comparing the last element of each block with the target,
+//! until a block might contain it. It then scans that block linearly. Each block
+//! is visited once, and at most `m` elements are scanned at the end.
+//!
+//! - Time: O(sqrt n) worst, average and best
+//! - Space: O(1)
+//! - Requires a sorted slice
 use std::cmp::Ordering;
 
 /// Like [`jump_search`], but `cmp(x)` gives the ordering of element `x`
 /// relative to the target.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::searching::jump_search::jump_search_by;
+///
+/// let desc = [9, 7, 5, 3];
+/// assert_eq!(jump_search_by(&desc, |x| 7.cmp(x)), Some(1));
+/// ```
 pub fn jump_search_by<T, F>(data: &[T], mut cmp: F) -> Option<usize>
 where
     F: FnMut(&T) -> Ordering,
@@ -25,6 +42,16 @@ where
 }
 
 /// Returns the index of an element equal to `target` in a slice sorted ascending.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::searching::jump_search::jump_search;
+///
+/// let v = [1, 3, 5, 7, 9, 11, 13];
+/// assert_eq!(jump_search(&v, &9), Some(4));
+/// assert_eq!(jump_search(&v, &8), None);
+/// ```
 pub fn jump_search<T: Ord>(data: &[T], target: &T) -> Option<usize> {
     jump_search_by(data, |x| x.cmp(target))
 }
