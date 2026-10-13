@@ -100,3 +100,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `bits::subset_enumeration`: Subset enumeration
 - `geometry::monotone_chain_hull`: Monotone chain convex hull
 - `cipher::columnar_transposition`: Columnar transposition cipher
+- `numeric::simpson`: Simpson's rule
