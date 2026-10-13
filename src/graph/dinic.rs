@@ -97,6 +97,25 @@ impl Dinic {
     }
 }
 
+/// Returns, for each vertex, whether it is reachable from `s` in the residual
+/// network. Call after `max_flow`: the edges from reachable to unreachable vertices
+/// then form a minimum cut.
+pub fn min_cut_side(graph: &Dinic, s: usize) -> Vec<bool> {
+    let mut seen = vec![false; graph.adj.len()];
+    seen[s] = true;
+    let mut stack = vec![s];
+    while let Some(u) = stack.pop() {
+        for &e in &graph.adj[u] {
+            let Edge { to, cap } = graph.edges[e];
+            if cap > 0 && !seen[to] {
+                seen[to] = true;
+                stack.push(to);
+            }
+        }
+    }
+    seen
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -162,5 +181,13 @@ mod tests {
         g.add_edge(0, 1, 4);
         g.add_edge(0, 1, 6);
         assert_eq!(g.max_flow(0, 1), 10);
+    }
+    #[test]
+    fn min_cut_separates_source_and_sink() {
+        let mut g = simple();
+        assert_eq!(g.max_flow(0, 3), 5);
+        let side = min_cut_side(&g, 0);
+        assert!(side[0]);
+        assert!(!side[3]);
     }
 }
