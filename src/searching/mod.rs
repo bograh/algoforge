@@ -6,6 +6,7 @@ pub mod fibonacci_search;
 pub mod find_peak_element;
 pub mod interpolation_search;
 pub mod jump_search;
+pub mod kth_smallest_two_sorted;
 pub mod linear_search;
 pub mod lower_bound;
 pub mod median_of_medians;
