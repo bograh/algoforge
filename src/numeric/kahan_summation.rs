@@ -10,26 +10,37 @@ pub struct KahanSum {
 impl KahanSum {
     /// Creates an empty sum.
     pub fn new() -> Self {
-        todo!()
+        Self::default()
     }
 
     /// Adds `value` to the running total.
-    pub fn push(&mut self, _value: f64) {
-        todo!()
+    pub fn push(&mut self, value: f64) {
+        // The compensation holds what the previous add lost; feed it back in first.
+        let y = value - self.compensation;
+        let t = self.sum + y;
+        self.compensation = (t - self.sum) - y;
+        self.sum = t;
     }
 
     /// Returns the current total.
     pub fn value(&self) -> f64 {
-        todo!()
+        self.sum
     }
 }
 
 /// Sums `values` with Kahan compensation. Returns `0.0` for an empty slice.
-pub fn sum(_values: &[f64]) -> f64 {
-    todo!()
+pub fn sum(values: &[f64]) -> f64 {
+    let mut acc = KahanSum::new();
+    for &v in values {
+        acc.push(v);
+    }
+    acc.value()
 }
 
 /// Returns the compensated arithmetic mean, or `None` for an empty slice.
-pub fn mean(_values: &[f64]) -> Option<f64> {
-    todo!()
+pub fn mean(values: &[f64]) -> Option<f64> {
+    if values.is_empty() {
+        return None;
+    }
+    Some(sum(values) / values.len() as f64)
 }
