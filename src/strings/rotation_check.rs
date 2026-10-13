@@ -1,7 +1,23 @@
 //! Cyclic rotation check: is one sequence a rotation of another?
+//!
+//! `b` is a rotation of `a` exactly when `b` occurs inside `a` concatenated with
+//! itself, and the length check rules out windows of the wrong size. The search
+//! uses the KMP failure table of `b`, so the doubled sequence is scanned once.
+//!
+//! - Time: O(n) for sequences of length n
+//! - Space: O(n) for the failure table of `b`
 
 /// Returns `true` when `b` is a cyclic rotation of `a`, such as `"cdab"` of `"abcd"`.
 /// Sequences of different lengths are never rotations. Two empty sequences are.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::strings::rotation_check::is_rotation;
+///
+/// assert!(is_rotation(b"abcd", b"cdab"));
+/// assert!(!is_rotation(b"abcd", b"acbd"));
+/// ```
 pub fn is_rotation<T: PartialEq>(a: &[T], b: &[T]) -> bool {
     if a.len() != b.len() {
         return false;
