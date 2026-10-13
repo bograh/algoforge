@@ -18,6 +18,17 @@ impl<T> Deque<T> {
         }
     }
 
+    /// Creates an empty deque with `capacity` slots reserved. It still grows as needed.
+    pub fn with_capacity(capacity: usize) -> Self {
+        let mut buf = Vec::with_capacity(capacity);
+        buf.resize_with(capacity, || None);
+        Self {
+            buf,
+            head: 0,
+            len: 0,
+        }
+    }
+
     /// Returns the number of elements.
     pub fn len(&self) -> usize {
         self.len
@@ -211,5 +222,22 @@ mod tests {
         }
         let expected: Vec<u32> = model.into_iter().collect();
         assert_eq!(ours.iter().copied().collect::<Vec<_>>(), expected);
+    }
+
+    #[test]
+    fn with_capacity_behaves_like_new() {
+        let mut deque = Deque::with_capacity(3);
+        assert!(deque.is_empty());
+        for value in 0..5 {
+            deque.push_back(value);
+        }
+        deque.push_front(-1);
+        assert_eq!(
+            deque.iter().copied().collect::<Vec<_>>(),
+            [-1, 0, 1, 2, 3, 4]
+        );
+        let mut empty: Deque<u8> = Deque::with_capacity(0);
+        empty.push_front(7);
+        assert_eq!(empty.front(), Some(&7));
     }
 }
