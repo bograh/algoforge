@@ -239,6 +239,7 @@
 - [`exponential_smoothing`](../src/numeric/exponential_smoothing.rs): Simple exponential smoothing with factor alpha in (0, 1], one pass and O(1) state per stream.
 - [`fft`](../src/numeric/fft.rs): Radix-2 Cooley-Tukey transform and its inverse over complex samples; O(n log n) time.
 - [`gaussian_elimination`](../src/numeric/gaussian_elimination.rs): Solves dense linear systems by forward elimination with partial pivoting and back substitution; O(n^3) time, O(n^2) space.
+- [`histogram`](../src/numeric/histogram.rs): Counts values into equal-width bins over the data range or a fixed range; O(n + bins) time.
 - [`horner`](../src/numeric/horner.rs): Evaluates a polynomial with n multiplications by nesting the coefficients, plus a combined value-and-derivative pass; O(n) time, O(1) space.
 - [`kahan_summation`](../src/numeric/kahan_summation.rs): Compensated floating-point summation with Neumaier's rule, keeping error nearly independent of n; O(n) time.
 - [`lagrange_interpolation`](../src/numeric/lagrange_interpolation.rs): Builds the unique polynomial through n points; O(n^2) setup with barycentric weights, then O(n) per evaluation.
