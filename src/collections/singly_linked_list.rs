@@ -66,6 +66,18 @@ impl<T> List<T> {
         self.head.as_ref().map(|node| &node.elem)
     }
 
+    /// Reverses the order of the elements in place.
+    pub fn reverse(&mut self) {
+        let mut reversed: Option<Box<Node<T>>> = None;
+        let mut cursor = self.head.take();
+        while let Some(mut node) = cursor {
+            cursor = node.next.take();
+            node.next = reversed;
+            reversed = Some(node);
+        }
+        self.head = reversed;
+    }
+
     /// Iterates over the elements from front to back.
     pub fn iter(&self) -> Iter<'_, T> {
         Iter {
@@ -159,5 +171,29 @@ mod tests {
         }
         assert_eq!(list.len(), 100_000);
         drop(list);
+    }
+
+    #[test]
+    fn reverse_flips_the_order() {
+        let mut list = List::new();
+        for value in 1..=4 {
+            list.push_back(value);
+        }
+        list.reverse();
+        assert_eq!(list.iter().copied().collect::<Vec<_>>(), [4, 3, 2, 1]);
+        assert_eq!(list.len(), 4);
+        list.reverse();
+        assert_eq!(list.front(), Some(&1));
+    }
+
+    #[test]
+    fn reverse_of_empty_and_single_is_a_no_op() {
+        let mut empty: List<u8> = List::new();
+        empty.reverse();
+        assert!(empty.is_empty());
+        let mut one = List::new();
+        one.push_back(5);
+        one.reverse();
+        assert_eq!(one.front(), Some(&5));
     }
 }
