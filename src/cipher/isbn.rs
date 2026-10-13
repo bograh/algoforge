@@ -41,3 +41,34 @@ fn is_valid_isbn13(s: &str) -> bool {
     }
     sum % 10 == 0
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn valid_isbn10_values() {
+        assert!(is_valid("0-306-40615-2"));
+        assert!(is_valid("0-8044-2957-X"));
+    }
+
+    #[test]
+    fn valid_isbn13_values() {
+        assert!(is_valid("978-0-306-40615-7"));
+        assert!(is_valid("9780306406157"));
+        assert!(is_valid("978-3-16-148410-0"));
+    }
+
+    #[test]
+    fn wrong_check_digit_is_invalid() {
+        assert!(!is_valid("0-306-40615-3"));
+        assert!(!is_valid("9780306406158"));
+    }
+
+    #[test]
+    fn malformed_input_is_invalid() {
+        assert!(!is_valid("123"));
+        assert!(!is_valid("0-30X-40615-2"));
+        assert!(!is_valid(""));
+    }
+}
