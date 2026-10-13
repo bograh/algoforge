@@ -61,3 +61,37 @@ pub fn from_roman(s: &str) -> Option<u32> {
     }
     Some(total)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn known_conversions() {
+        assert_eq!(to_roman(1).as_deref(), Some("I"));
+        assert_eq!(to_roman(4).as_deref(), Some("IV"));
+        assert_eq!(to_roman(14).as_deref(), Some("XIV"));
+        assert_eq!(to_roman(1994).as_deref(), Some("MCMXCIV"));
+        assert_eq!(to_roman(3999).as_deref(), Some("MMMCMXCIX"));
+    }
+
+    #[test]
+    fn out_of_range_is_rejected() {
+        assert_eq!(to_roman(0), None);
+        assert_eq!(to_roman(4000), None);
+    }
+
+    #[test]
+    fn parses_known_numerals() {
+        assert_eq!(from_roman("MCMXCIV"), Some(1994));
+        assert_eq!(from_roman("XIV"), Some(14));
+    }
+
+    #[test]
+    fn round_trip_for_every_value() {
+        for n in 1..=3999 {
+            let s = to_roman(n).unwrap();
+            assert_eq!(from_roman(&s), Some(n), "round trip failed for {s}");
+        }
+    }
+}
