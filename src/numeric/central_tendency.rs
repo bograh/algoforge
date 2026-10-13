@@ -13,13 +13,18 @@ pub fn median(data: &[f64]) -> Option<f64> {
     if data.is_empty() {
         return None;
     }
-    let mut sorted = data.to_vec();
-    sorted.sort_by(f64::total_cmp);
-    let mid = sorted.len() / 2;
-    if sorted.len() % 2 == 1 {
-        Some(sorted[mid])
+    // Selection places the middle element in position without sorting the whole slice.
+    let mut buf = data.to_vec();
+    let mid = buf.len() / 2;
+    let odd = buf.len() % 2 == 1;
+    let (lower, &mut upper, _) = buf.select_nth_unstable_by(mid, f64::total_cmp);
+    if odd {
+        Some(upper)
     } else {
-        Some((sorted[mid - 1] + sorted[mid]) / 2.0)
+        // Everything left of `mid` is at most `upper`, so the largest of those is the
+        // other middle value.
+        let lower_max = lower.iter().copied().fold(f64::NEG_INFINITY, f64::max);
+        Some((lower_max + upper) / 2.0)
     }
 }
 
@@ -80,6 +85,20 @@ mod tests {
     fn mode_breaks_ties_with_smallest_value() {
         assert_eq!(mode(&[1, 2, 2, 3, 3]), Some(2));
         assert_eq!(mode(&["b", "a", "b", "a", "c"]), Some("a"));
+    }
+
+    #[test]
+    fn median_matches_sorted_reference() {
+        let mut x: u64 = 7;
+        let mut values = Vec::new();
+        for _ in 0..101 {
+            x = x.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1);
+            values.push((x >> 40) as f64);
+        }
+        let mut sorted = values.clone();
+        sorted.sort_by(f64::total_cmp);
+        assert!(close(median(&values).unwrap(), sorted[50]));
+        assert!(close(median(&[5.0, 1.0, 4.0, 2.0]).unwrap(), 3.0));
     }
 
     #[test]
