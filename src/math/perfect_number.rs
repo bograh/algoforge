@@ -1,4 +1,15 @@
 //! Perfect numbers.
+//!
+//! A number is *perfect* when it equals the sum of its proper divisors, such as
+//! `6 = 1 + 2 + 3`. Numbers whose proper-divisor sum is smaller are *deficient*,
+//! and larger ones are *abundant*. The sum is computed by pairing each divisor
+//! `d <= sqrt(n)` with its cofactor `n / d`, so only square-root many candidates
+//! are tested.
+//!
+//! The sums are computed in `u128`, so they cannot overflow.
+//!
+//! - Time: O(sqrt(n)) per number
+//! - Space: O(1)
 
 use std::cmp::Ordering;
 
@@ -6,6 +17,14 @@ use std::cmp::Ordering;
 ///
 /// Divisors are found in pairs `(d, n / d)` for `d` up to `sqrt(n)`. The sum is
 /// `u128`, so it cannot overflow.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::math::perfect_number::proper_divisor_sum;
+///
+/// assert_eq!(proper_divisor_sum(12), 16);
+/// ```
 pub fn proper_divisor_sum(n: u64) -> u128 {
     if n < 2 {
         return 0;
@@ -26,6 +45,15 @@ pub fn proper_divisor_sum(n: u64) -> u128 {
 }
 
 /// Returns `true` if `n` equals the sum of its proper divisors.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::math::perfect_number::is_perfect;
+///
+/// assert!(is_perfect(496));
+/// assert!(!is_perfect(12));
+/// ```
 pub fn is_perfect(n: u64) -> bool {
     n > 1 && proper_divisor_sum(n) == u128::from(n)
 }
