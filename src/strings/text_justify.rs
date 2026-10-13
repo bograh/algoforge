@@ -1,7 +1,32 @@
 //! Full text justification into fixed-width lines.
+//!
+//! Words are packed greedily: each line takes as many words as fit with one
+//! space between neighbours. Every line except the last is then padded so it
+//! is exactly `width` characters wide. The spaces are shared across the gaps
+//! as evenly as possible, and the leftmost gaps take any remainder. The last
+//! line, and any line holding a single word, is left aligned instead.
+//!
+//! Widths are counted in `char`s, not bytes. If a word is longer than the
+//! width, no layout exists and the functions return `None`.
+//!
+//! - Time: O(n + L * width) for n words producing L lines, which is linear
+//!   in the size of the output
+//! - Space: O(width) per line for the output, plus O(1) working state
 
 /// Packs words greedily into lines of exactly `width` characters, padding
-/// gaps so both margins align. Returns `None` if a word is wider than `width`.
+/// gaps so both margins align.
+///
+/// Returns `None` if any word is wider than `width`. An empty word list gives
+/// an empty vector.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::strings::text_justify::text_justify;
+///
+/// let lines = text_justify(&["a", "b", "c", "d", "e"], 6).unwrap();
+/// assert_eq!(lines, ["a  b c", "d e   "]);
+/// ```
 pub fn text_justify<S: AsRef<str>>(words: &[S], width: usize) -> Option<Vec<String>> {
     let mut lines = Vec::new();
     let mut start = 0;
@@ -29,6 +54,15 @@ pub fn text_justify<S: AsRef<str>>(words: &[S], width: usize) -> Option<Vec<Stri
 }
 
 /// Justifies a paragraph by splitting it on whitespace first.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::strings::text_justify::justify_text;
+///
+/// let lines = justify_text("the quick brown fox", 10).unwrap();
+/// assert_eq!(lines, ["the  quick", "brown fox "]);
+/// ```
 pub fn justify_text(text: &str, width: usize) -> Option<Vec<String>> {
     let words: Vec<&str> = text.split_whitespace().collect();
     text_justify(&words, width)
