@@ -1,4 +1,13 @@
 //! Palindrome partitioning.
+//!
+//! Splits a sequence into the fewest contiguous palindromic pieces. A table of
+//! palindrome flags is filled by increasing span length, then a second pass
+//! finds the minimum number of pieces for every prefix. Items only need
+//! `PartialEq`, so the same code handles bytes, characters or numbers.
+//!
+//! - Time: O(n^2) for the table and the prefix pass
+//! - Space: O(n^2) for the palindrome table
+//! - Partition: one optimal split is recovered by walking back from the end
 
 /// Builds the palindrome table and the fewest-pieces table for `seq`.
 ///
@@ -27,6 +36,15 @@ fn tables<T: PartialEq>(seq: &[T]) -> (Vec<Vec<bool>>, Vec<usize>) {
 }
 
 /// Returns the minimum number of cuts needed to split `seq` into palindromic pieces.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::dp::palindrome_partitioning::min_cuts;
+///
+/// assert_eq!(min_cuts(b"aab"), 1);
+/// assert_eq!(min_cuts(b"racecar"), 0);
+/// ```
 pub fn min_cuts<T: PartialEq>(seq: &[T]) -> usize {
     let (_, best) = tables(seq);
     best[seq.len()].saturating_sub(1)
@@ -35,6 +53,15 @@ pub fn min_cuts<T: PartialEq>(seq: &[T]) -> usize {
 /// Returns one split of `seq` into the fewest possible palindromic pieces.
 ///
 /// Concatenating the returned pieces gives back `seq`.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::dp::palindrome_partitioning::min_partition;
+///
+/// let parts = min_partition(b"aab");
+/// assert_eq!(parts, vec![b"aa".to_vec(), b"b".to_vec()]);
+/// ```
 pub fn min_partition<T: PartialEq + Clone>(seq: &[T]) -> Vec<Vec<T>> {
     let (palindrome, best) = tables(seq);
     let mut pieces = Vec::new();
