@@ -1,10 +1,30 @@
 //! Flash sort.
 
+/// Error returned when flash sort is given a NaN, which has no position in the order.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct NotANumber {
+    /// Index of the first NaN in the input.
+    pub index: usize,
+}
+
+impl std::fmt::Display for NotANumber {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "value at index {} is NaN", self.index)
+    }
+}
+
+impl std::error::Error for NotANumber {}
+
 /// Sorts a slice of floating-point numbers in ascending order using flash sort.
-pub fn flash_sort(data: &mut [f64]) {
+///
+/// Returns [`NotANumber`] and leaves `data` untouched if any value is NaN.
+pub fn flash_sort(data: &mut [f64]) -> Result<(), NotANumber> {
+    if let Some(index) = data.iter().position(|x| x.is_nan()) {
+        return Err(NotANumber { index });
+    }
     let n = data.len();
     if n < 2 {
-        return;
+        return Ok(());
     }
     let (min, max) = data
         .iter()
@@ -12,7 +32,7 @@ pub fn flash_sort(data: &mut [f64]) {
             (lo.min(x), hi.max(x))
         });
     if max <= min {
-        return;
+        return Ok(());
     }
 
     // About 0.43 n classes, as suggested by the original flash sort paper.
@@ -63,6 +83,7 @@ pub fn flash_sort(data: &mut [f64]) {
             j -= 1;
         }
     }
+    Ok(())
 }
 
 #[cfg(test)]
@@ -88,31 +109,31 @@ mod tests {
     #[test]
     fn sorts_empty_and_single() {
         let mut empty: Vec<f64> = vec![];
-        flash_sort(&mut empty);
+        flash_sort(&mut empty).unwrap();
         assert!(empty.is_empty());
         let mut one = vec![2.5];
-        flash_sort(&mut one);
+        flash_sort(&mut one).unwrap();
         assert_close(&one, &[2.5]);
     }
 
     #[test]
     fn sorts_mixed_signs_and_duplicates() {
         let mut v = vec![3.5, -1.25, 0.0, 3.5, -7.0, 2.0];
-        flash_sort(&mut v);
+        flash_sort(&mut v).unwrap();
         assert_close(&v, &[-7.0, -1.25, 0.0, 2.0, 3.5, 3.5]);
     }
 
     #[test]
     fn all_equal_values_are_unchanged() {
         let mut v = vec![1.0; 10];
-        flash_sort(&mut v);
+        flash_sort(&mut v).unwrap();
         assert_close(&v, &[1.0; 10]);
     }
 
     #[test]
     fn sorts_reversed_input() {
         let mut v: Vec<f64> = (0..100).rev().map(|i| i as f64 * 0.5).collect();
-        flash_sort(&mut v);
+        flash_sort(&mut v).unwrap();
         let expected: Vec<f64> = (0..100).map(|i| i as f64 * 0.5).collect();
         assert_close(&v, &expected);
     }
@@ -125,7 +146,16 @@ mod tests {
             .collect();
         let mut expected = v.clone();
         expected.sort_by(|a, b| a.partial_cmp(b).expect("no NaN"));
-        flash_sort(&mut v);
+        flash_sort(&mut v).unwrap();
         assert_close(&v, &expected);
+    }
+
+    #[test]
+    fn rejects_nan_without_touching_data() {
+        let mut v = vec![2.0, f64::NAN, 1.0];
+        let err = flash_sort(&mut v).unwrap_err();
+        assert_eq!(err, NotANumber { index: 1 });
+        assert_eq!(v[0], 2.0);
+        assert_eq!(v[2], 1.0);
     }
 }
