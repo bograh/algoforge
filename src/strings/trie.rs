@@ -49,3 +49,65 @@ impl Trie {
         Some(node)
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn sample() -> Trie {
+        let mut trie = Trie::new();
+        for word in ["car", "cart", "care", "dog"] {
+            trie.insert(word);
+        }
+        trie
+    }
+
+    #[test]
+    fn contains_only_inserted_words() {
+        let trie = sample();
+        assert!(trie.contains("car"));
+        assert!(trie.contains("cart"));
+        assert!(!trie.contains("ca"));
+        assert!(!trie.contains("cars"));
+    }
+
+    #[test]
+    fn prefixes_are_detected() {
+        let trie = sample();
+        assert!(trie.has_prefix("ca"));
+        assert!(trie.has_prefix("dog"));
+        assert!(!trie.has_prefix("cat"));
+        assert!(!trie.has_prefix("dogs"));
+    }
+
+    #[test]
+    fn empty_trie_contains_nothing() {
+        let trie = Trie::new();
+        assert!(!trie.contains("a"));
+        assert!(!trie.has_prefix("a"));
+    }
+
+    #[test]
+    fn empty_word_can_be_stored() {
+        let mut trie = Trie::new();
+        assert!(!trie.contains(""));
+        trie.insert("");
+        assert!(trie.contains(""));
+    }
+
+    #[test]
+    fn duplicate_inserts_are_harmless() {
+        let mut trie = sample();
+        trie.insert("car");
+        assert!(trie.contains("car"));
+        assert!(trie.has_prefix("car"));
+    }
+
+    #[test]
+    fn stores_non_ascii_characters() {
+        let mut trie = Trie::new();
+        trie.insert("café");
+        assert!(trie.contains("café"));
+        assert!(trie.has_prefix("caf"));
+    }
+}
