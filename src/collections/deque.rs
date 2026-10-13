@@ -122,3 +122,94 @@ impl<T> Default for Deque<T> {
         Self::new()
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn empty_deque_returns_none_everywhere() {
+        let mut deque: Deque<u8> = Deque::default();
+        assert!(deque.is_empty());
+        assert_eq!(deque.pop_front(), None);
+        assert_eq!(deque.pop_back(), None);
+        assert_eq!(deque.front(), None);
+        assert_eq!(deque.back(), None);
+        assert_eq!(deque.get(0), None);
+    }
+
+    #[test]
+    fn queue_order_with_push_back_and_pop_front() {
+        let mut deque = Deque::new();
+        deque.push_back(1);
+        deque.push_back(2);
+        deque.push_back(3);
+        assert_eq!(deque.pop_front(), Some(1));
+        assert_eq!(deque.pop_front(), Some(2));
+        assert_eq!(deque.len(), 1);
+    }
+
+    #[test]
+    fn stack_order_at_the_front() {
+        let mut deque = Deque::new();
+        deque.push_front('a');
+        deque.push_front('b');
+        assert_eq!(deque.iter().copied().collect::<Vec<_>>(), ['b', 'a']);
+        assert_eq!(deque.pop_front(), Some('b'));
+        assert_eq!(deque.pop_back(), Some('a'));
+    }
+
+    #[test]
+    fn both_ends_and_indexing() {
+        let mut deque = Deque::new();
+        deque.push_back(2);
+        deque.push_front(1);
+        deque.push_back(3);
+        assert_eq!(deque.front(), Some(&1));
+        assert_eq!(deque.back(), Some(&3));
+        assert_eq!(deque.get(1), Some(&2));
+        assert_eq!(deque.get(3), None);
+    }
+
+    #[test]
+    fn growth_keeps_order_across_many_doublings() {
+        let mut deque = Deque::new();
+        for value in 0..1000 {
+            deque.push_back(value);
+        }
+        for value in 1..=1000 {
+            deque.push_front(-value);
+        }
+        let all: Vec<i32> = deque.iter().copied().collect();
+        assert_eq!(all, (-1000..1000).collect::<Vec<_>>());
+    }
+
+    #[test]
+    fn matches_std_vecdeque_under_random_operations() {
+        let mut state: u64 = 42;
+        let mut ours = Deque::new();
+        let mut model = std::collections::VecDeque::new();
+        for _ in 0..2000 {
+            state = state
+                .wrapping_mul(6364136223846793005)
+                .wrapping_add(1442695040888963407);
+            let op = (state >> 33) % 4;
+            let value = (state >> 40) as u32;
+            match op {
+                0 => {
+                    ours.push_back(value);
+                    model.push_back(value);
+                }
+                1 => {
+                    ours.push_front(value);
+                    model.push_front(value);
+                }
+                2 => assert_eq!(ours.pop_front(), model.pop_front()),
+                _ => assert_eq!(ours.pop_back(), model.pop_back()),
+            }
+            assert_eq!(ours.len(), model.len());
+        }
+        let expected: Vec<u32> = model.into_iter().collect();
+        assert_eq!(ours.iter().copied().collect::<Vec<_>>(), expected);
+    }
+}
