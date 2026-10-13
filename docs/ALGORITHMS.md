@@ -103,6 +103,7 @@
 - [`is_convex_polygon`](../src/geometry/is_convex_polygon.rs): Checks whether a polygon's vertices turn one way and wind once, in O(n) time.
 - [`jarvis_march`](../src/geometry/jarvis_march.rs): Gift wrapping convex hull that walks hull vertices one at a time, O(nh) time where h is the hull size.
 - [`line_intersection`](../src/geometry/line_intersection.rs): Intersection of two infinite lines or closed segments using parametric form with a relative parallel tolerance, O(1).
+- [`manhattan_chebyshev`](../src/geometry/manhattan_chebyshev.rs): Grid (L1) and king-move (L-infinity) distances between integer points, in O(d) time.
 - [`minimum_enclosing_circle`](../src/geometry/minimum_enclosing_circle.rs): Smallest circle containing all points via Welzl's randomized incremental algorithm with a fixed-seed shuffle, expected O(n).
 - [`monotone_chain_hull`](../src/geometry/monotone_chain_hull.rs): Andrew's monotone chain: sort by x then y, build lower and upper chains, in O(n log n) time.
 - [`orientation`](../src/geometry/orientation.rs): Classifies the turn of three points as clockwise, counter-clockwise or collinear in O(1).
