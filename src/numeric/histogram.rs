@@ -1,4 +1,12 @@
 //! Equal-width histograms.
+//!
+//! The range `[min, max]` is cut into `bins` intervals of equal width, and each value
+//! is counted in the interval that contains it. The maximum is placed in the last bin
+//! so that every value is counted. `histogram_in_range` uses a fixed range and drops
+//! values outside it. Spans below `EPSILON` count as a single value.
+//!
+//! - Time: O(n + bins) for n values
+//! - Space: O(bins) for the counts
 
 /// Spans narrower than this are treated as a single value.
 const EPSILON: f64 = 1e-12;
@@ -6,6 +14,14 @@ const EPSILON: f64 = 1e-12;
 /// Counts `values` into `bins` equal-width bins spanning the data's minimum and maximum.
 ///
 /// The maximum falls into the last bin. Returns `None` for empty input or zero bins.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::numeric::histogram::histogram;
+///
+/// assert_eq!(histogram(&[1.0, 2.0, 3.0, 4.0], 2), Some(vec![2, 2]));
+/// ```
 pub fn histogram(values: &[f64], bins: usize) -> Option<Vec<usize>> {
     let mut lo = *values.first()?;
     let mut hi = lo;
@@ -20,6 +36,14 @@ pub fn histogram(values: &[f64], bins: usize) -> Option<Vec<usize>> {
 /// are ignored.
 ///
 /// Returns `None` if `bins` is zero, `lo` is greater than `hi`, or either bound is NaN.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::numeric::histogram::histogram_in_range;
+///
+/// assert_eq!(histogram_in_range(&[-1.0, 5.0, 12.0], 0.0, 10.0, 2), Some(vec![0, 1]));
+/// ```
 pub fn histogram_in_range(values: &[f64], lo: f64, hi: f64, bins: usize) -> Option<Vec<usize>> {
     if bins == 0 || lo.is_nan() || hi.is_nan() || lo > hi {
         return None;
