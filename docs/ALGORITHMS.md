@@ -84,6 +84,7 @@
 
 ## geometry
 
+- [`bounding_box`](../src/geometry/bounding_box.rs): Smallest axis-aligned box around a point set with inclusive corners, in O(n) time.
 - [`circumcircle`](../src/geometry/circumcircle.rs): Circle through three points via the determinant formula, with a scale-aware degeneracy check, O(1).
 - [`closest_pair`](../src/geometry/closest_pair.rs): Minimum distance between any two points via divide and conquer on x-sorted input, O(n log n).
 - [`graham_scan`](../src/geometry/graham_scan.rs): Convex hull by sorting around the lowest point and a stack walk, in O(n log n) time.
