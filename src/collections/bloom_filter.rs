@@ -66,6 +66,23 @@ impl BloomFilter {
         })
     }
 
+    /// Merges `other` into `self`, so every item in either filter is found.
+    ///
+    /// Both filters must have the same bit count and hash count. Returns `false`
+    /// and leaves `self` unchanged when they differ. The merged `len` is the sum
+    /// of both counts, which is an upper bound because shared items are not
+    /// detected.
+    pub fn union_with(&mut self, other: &BloomFilter) -> bool {
+        if self.bit_len != other.bit_len || self.hash_count != other.hash_count {
+            return false;
+        }
+        for (word, other_word) in self.bits.iter_mut().zip(&other.bits) {
+            *word |= *other_word;
+        }
+        self.len = self.len.saturating_add(other.len);
+        true
+    }
+
     /// Estimates the false positive rate for the number of items inserted so far.
     pub fn estimated_false_positive_rate(&self) -> f64 {
         if self.len == 0 {
@@ -163,5 +180,27 @@ mod tests {
         assert!(filter.is_empty());
         assert!(!filter.contains("anything"));
         assert_eq!(filter.estimated_false_positive_rate(), 0.0);
+    }
+
+    #[test]
+    fn union_finds_items_from_both_filters() {
+        let mut left = BloomFilter::new(100, 0.01).unwrap();
+        let mut right = BloomFilter::new(100, 0.01).unwrap();
+        left.insert("left");
+        right.insert("right");
+        assert!(left.union_with(&right));
+        assert!(left.contains("left"));
+        assert!(left.contains("right"));
+        assert_eq!(left.len(), 2);
+    }
+
+    #[test]
+    fn union_refuses_mismatched_filters() {
+        let mut small = BloomFilter::with_bits_and_hashes(64, 2).unwrap();
+        let large = BloomFilter::with_bits_and_hashes(128, 2).unwrap();
+        small.insert("x");
+        assert!(!small.union_with(&large));
+        assert_eq!(small.len(), 1);
+        assert!(small.contains("x"));
     }
 }
