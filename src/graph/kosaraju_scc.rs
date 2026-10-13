@@ -1,9 +1,31 @@
 //! Strongly connected components with Kosaraju's algorithm.
+//!
+//! Two depth-first passes. The first records vertices in finishing order on
+//! the original graph. The second runs on the reversed graph, starting from the
+//! vertex that finished last and never revisiting assigned vertices. Each
+//! search from the second pass collects exactly one component. Because the
+//! first pass finishes source components last, components come out in
+//! topological order.
+//!
+//! - Time: O(V + E)
+//! - Space: O(V + E) for the reversed graph
 
 /// Returns the strongly connected components of a directed graph.
 ///
 /// Components are returned in topological order of the condensation: a
 /// component appears before every component it can reach.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::graph::kosaraju_scc::kosaraju_scc;
+///
+/// let adj = vec![vec![1], vec![0, 2], vec![]];
+/// let comps = kosaraju_scc(&adj);
+/// assert_eq!(comps.len(), 2);
+/// assert_eq!(comps[0].len(), 2);
+/// assert_eq!(comps[1], vec![2]);
+/// ```
 pub fn kosaraju_scc(adj: &[Vec<usize>]) -> Vec<Vec<usize>> {
     let n = adj.len();
     let reversed = transpose(adj);
@@ -73,6 +95,17 @@ fn transpose(adj: &[Vec<usize>]) -> Vec<Vec<usize>> {
 ///
 /// Vertices with the same id share a strongly connected component, and an
 /// edge `u -> v` between different components always has `id[u] < id[v]`.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::graph::kosaraju_scc::component_ids;
+///
+/// let adj = vec![vec![1], vec![0, 2], vec![]];
+/// let id = component_ids(&adj);
+/// assert_eq!(id[0], id[1]);
+/// assert!(id[0] < id[2]);
+/// ```
 pub fn component_ids(adj: &[Vec<usize>]) -> Vec<usize> {
     let mut id = vec![0; adj.len()];
     for (c, members) in kosaraju_scc(adj).iter().enumerate() {
