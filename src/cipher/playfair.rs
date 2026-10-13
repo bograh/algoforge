@@ -1,9 +1,44 @@
 //! Playfair digraph cipher.
+//!
+//! The Playfair cipher was invented in 1854 and encrypts letters two at a
+//! time, so single-letter frequency analysis does not apply directly. The key
+//! fills a 5x5 square, starting with the key's letters with repeats dropped,
+//! followed by the rest of the alphabet. `J` shares a square cell with `I`,
+//! so the square holds 25 letters.
+//!
+//! Each pair of letters `a b` is encrypted by where the two sit in the square:
+//!
+//! - In the same row, each letter is replaced by the one to its right, wrapping
+//!   at the edge.
+//! - In the same column, each letter is replaced by the one below it, wrapping.
+//! - Otherwise the pair forms the corners of a rectangle, and each letter is
+//!   replaced by the corner in its own row and the other letter's column.
+//!
+//! The text is prepared first. Case is ignored, and non-letters are dropped.
+//! `J` becomes `I`. A letter repeated inside a pair is split with an `X`, which
+//! also covers the case where the plaintext ends on an odd letter. Decryption
+//! reverses the moves, so the output keeps the padding `X`s. Those cannot be
+//! told apart from real `X`s, so the caller must remove them if needed.
+//!
+//! - Time: O(n) for a text of length n, with a constant-size square
+//! - Space: O(n) for the output
 
 const SIZE: usize = 5;
 
 /// Encrypts letters in pairs using a 5x5 square built from `key`.
-/// `J` is folded into `I`, and non-letters are ignored.
+///
+/// `J` is folded into `I`, case is ignored and non-letters are dropped.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::cipher::playfair::encrypt;
+///
+/// assert_eq!(
+///     encrypt("Hide the gold in the tree stump", "PLAYFAIR EXAMPLE"),
+///     "BMODZBXDNABEKUDMUIXMMOUVIF"
+/// );
+/// ```
 pub fn encrypt(text: &str, key: &str) -> String {
     let square = key_square(key);
     let letters: Vec<char> = text.chars().filter_map(normalize).collect();
@@ -28,6 +63,17 @@ pub fn encrypt(text: &str, key: &str) -> String {
 ///
 /// Padding `X`s are not removed, so the output can end with an extra `X` or
 /// contain one where a doubled letter was split.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::cipher::playfair::decrypt;
+///
+/// assert_eq!(
+///     decrypt("BMODZBXDNABEKUDMUIXMMOUVIF", "PLAYFAIR EXAMPLE"),
+///     "HIDETHEGOLDINTHETREXESTUMP"
+/// );
+/// ```
 pub fn decrypt(cipher: &str, key: &str) -> String {
     let square = key_square(key);
     let letters: Vec<char> = cipher.chars().filter_map(normalize).collect();
