@@ -13,10 +13,16 @@ pub enum Orientation {
 
 /// Classifies the turn formed by points `p`, `q` and `r`.
 pub fn orientation(p: (f64, f64), q: (f64, f64), r: (f64, f64)) -> Orientation {
+    orientation_with_eps(p, q, r, 0.0)
+}
+
+/// Like [`orientation`], but treats a cross product with magnitude at most
+/// `eps` as collinear. Useful when coordinates carry floating-point noise.
+pub fn orientation_with_eps(p: (f64, f64), q: (f64, f64), r: (f64, f64), eps: f64) -> Orientation {
     let cross = (q.0 - p.0) * (r.1 - p.1) - (q.1 - p.1) * (r.0 - p.0);
-    if cross > 0.0 {
+    if cross > eps {
         Orientation::CounterClockwise
-    } else if cross < 0.0 {
+    } else if cross < -eps {
         Orientation::Clockwise
     } else {
         Orientation::Collinear
@@ -58,5 +64,14 @@ mod tests {
     fn repeated_point_is_collinear() {
         let o = orientation((1.0, 1.0), (1.0, 1.0), (5.0, 2.0));
         assert_eq!(o, Orientation::Collinear);
+    }
+
+    #[test]
+    fn eps_absorbs_small_noise() {
+        let p = (0.0, 0.0);
+        let q = (1.0, 0.0);
+        let r = (2.0, 1e-12);
+        assert_eq!(orientation(p, q, r), Orientation::CounterClockwise);
+        assert_eq!(orientation_with_eps(p, q, r, 1e-9), Orientation::Collinear);
     }
 }
