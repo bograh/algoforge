@@ -1,11 +1,37 @@
 //! Is power of two.
-
+//!
+//! A positive integer is a power of two exactly when it has a single set bit. In
+//! that case `x - 1` flips the set bit off and turns on all the bits below it, so
+//! `x & (x - 1)` is zero. Zero must be excluded separately, because `0 - 1`
+//! overflows.
+//!
+//! - Time: O(1)
+//! - Space: O(1)
 /// Returns `true` if `x` is a power of two. Zero is not a power of two.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::bits::is_power_of_two::is_power_of_two;
+///
+/// assert!(is_power_of_two(64));
+/// assert!(!is_power_of_two(96));
+/// assert!(!is_power_of_two(0));
+/// ```
 pub fn is_power_of_two(x: u64) -> bool {
     x != 0 && (x & (x - 1)) == 0
 }
 
 /// Returns `true` if `x` is a power of four (1, 4, 16, ...).
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::bits::is_power_of_two::is_power_of_four;
+///
+/// assert!(is_power_of_four(16));
+/// assert!(!is_power_of_four(8));
+/// ```
 pub fn is_power_of_four(x: u64) -> bool {
     is_power_of_two(x) && x.trailing_zeros() % 2 == 0
 }
