@@ -1,4 +1,15 @@
 //! Lattice point counts of a simple polygon via Pick's theorem.
+//!
+//! For a simple polygon whose vertices are lattice points, Pick's theorem states
+//! `A = I + B / 2 - 1`, where `A` is the area, `I` the number of interior lattice
+//! points and `B` the number of boundary lattice points. Here `2A` comes from the
+//! shoelace formula and `B` is the sum of `gcd(|dx|, |dy|)` over the edges, so
+//! `I = (2A - B + 2) / 2`. Intermediate products use `i128` to avoid overflow.
+//!
+//! - Time: O(n log C), where C bounds the coordinate magnitudes
+//! - Space: O(1)
+//! - Input must be a simple polygon; self-intersecting input may give a
+//!   meaningless count (or `None`)
 
 /// Lattice point counts of a polygon.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -14,6 +25,18 @@ pub struct LatticeCounts {
 /// Returns `None` for fewer than three vertices, zero area, or input that
 /// cannot describe a simple lattice polygon, including counts that do not fit
 /// in `i64`.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::geometry::pick_theorem::{lattice_counts, LatticeCounts};
+///
+/// let triangle = [(0, 0), (4, 0), (0, 3)];
+/// assert_eq!(
+///     lattice_counts(&triangle),
+///     Some(LatticeCounts { boundary: 8, interior: 3 })
+/// );
+/// ```
 pub fn lattice_counts(polygon: &[(i64, i64)]) -> Option<LatticeCounts> {
     let n = polygon.len();
     if n < 3 {
@@ -102,8 +125,8 @@ mod tests {
 
     #[test]
     fn huge_coordinates_do_not_overflow() {
-        // Unit-area-scale square placed far from the origin: the shoelace terms
-        // reach about 2^124, which overflows i64 but not i128.
+        // Unit square placed far from the origin: the shoelace terms are
+        // about 2^124, which overflows i64 but not i128.
         let big = i64::MAX / 4;
         let square = [
             (big, big),
