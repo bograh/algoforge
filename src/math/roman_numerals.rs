@@ -1,4 +1,13 @@
 //! Roman numerals.
+//!
+//! Roman numerals are built from the symbols I, V, X, L, C, D and M. Conversion
+//! to Roman walks a table of value and symbol pairs in descending order,
+//! including the subtractive pairs such as `CM` (900) and `IV` (4), and takes
+//! as many of each as fit. Parsing reads right to left: a symbol smaller than
+//! the largest value seen so far is subtracted, and any other symbol is added.
+//!
+//! - Time: O(1) for conversion (at most 15 symbols); O(len) for parsing
+//! - Space: O(1) beyond the output string
 
 const TABLE: [(u32, &str); 13] = [
     (1000, "M"),
@@ -30,6 +39,15 @@ fn symbol_value(c: char) -> Option<u32> {
 }
 
 /// Converts `1..=3999` to a Roman numeral, or returns `None` outside that range.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::math::roman_numerals::to_roman;
+///
+/// assert_eq!(to_roman(1994).as_deref(), Some("MCMXCIV"));
+/// assert_eq!(to_roman(0), None);
+/// ```
 pub fn to_roman(mut n: u32) -> Option<String> {
     if n == 0 || n > 3999 {
         return None;
@@ -48,6 +66,15 @@ pub fn to_roman(mut n: u32) -> Option<String> {
 ///
 /// Only canonical numerals are accepted: the value is converted back with
 /// [`to_roman`], so forms such as `IIII` or `VX` are rejected.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::math::roman_numerals::from_roman;
+///
+/// assert_eq!(from_roman("XIV"), Some(14));
+/// assert_eq!(from_roman("IIII"), None);
+/// ```
 pub fn from_roman(s: &str) -> Option<u32> {
     let mut total = 0u32;
     let mut largest = 0u32;
