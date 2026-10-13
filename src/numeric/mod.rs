@@ -16,6 +16,7 @@ pub mod linear_regression;
 pub mod lu_decomposition;
 pub mod matrix;
 pub mod matrix_inverse;
+pub mod min_max_normalize;
 pub mod monte_carlo_pi;
 pub mod moving_average;
 pub mod newton_raphson;
