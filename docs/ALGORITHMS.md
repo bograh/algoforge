@@ -136,6 +136,7 @@
 ## collections
 
 - [`arena_linked_list`](../src/collections/arena_linked_list.rs): Doubly linked list whose nodes live in a Vec and link by index, with a free list for slot reuse, O(1) push and pop at both ends and no unsafe code.
+- [`avl_tree`](../src/collections/avl_tree.rs): Self-balancing ordered map where every node's subtree heights differ by at most one, giving O(log n) insert, get and remove.
 - [`binary_heap`](../src/collections/binary_heap.rs): Array-backed max-heap with O(log n) push and pop, O(1) peek and O(n) construction from a vector.
 - [`binary_search_tree`](../src/collections/binary_search_tree.rs): Unbalanced ordered map from keys to values built on boxed nodes, with O(h) insert, get and remove where h is the tree height.
 - [`circular_buffer`](../src/collections/circular_buffer.rs): Fixed-capacity ring buffer that overwrites its oldest element when full, with O(1) push and pop at both ends of the logical queue.
