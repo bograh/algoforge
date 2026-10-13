@@ -38,3 +38,38 @@ pub fn encrypt(text: &str, key: &str) -> Option<String> {
 pub fn decrypt(text: &str, key: &str) -> Option<String> {
     encrypt(text, key)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn rejects_empty_or_non_letter_keys() {
+        assert_eq!(encrypt("A", ""), None);
+        assert_eq!(encrypt("A", "K3Y"), None);
+    }
+
+    #[test]
+    fn empty_text_gives_empty_output() {
+        assert_eq!(encrypt("", "SECRET"), Some(String::new()));
+    }
+
+    #[test]
+    fn matches_hand_worked_example() {
+        // Key pair AB uses the alphabet where A -> N, B -> O and C -> P.
+        assert_eq!(encrypt("ABC", "A").as_deref(), Some("NOP"));
+        assert_eq!(decrypt("NOP", "A").as_deref(), Some("ABC"));
+    }
+
+    #[test]
+    fn decrypting_twice_restores_the_message() {
+        let cipher = encrypt("PORTA CIPHER", "SECRET").unwrap();
+        assert_eq!(cipher.len(), 11);
+        assert_eq!(decrypt(&cipher, "SECRET").as_deref(), Some("PORTACIPHER"));
+    }
+
+    #[test]
+    fn ignores_case_and_spaces_in_text() {
+        assert_eq!(encrypt("a b", "k"), encrypt("AB", "K"));
+    }
+}
