@@ -169,3 +169,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `sorting::cocktail_shaker_sort`: Cocktail shaker sort
 - `searching::saddleback_search`: Saddleback search
 - `graph::bridges`: Bridges
+- `geometry::polygon_perimeter`: Polygon perimeter
