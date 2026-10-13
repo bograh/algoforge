@@ -1,4 +1,14 @@
 //! Articulation points (cut vertices) of an undirected graph.
+//!
+//! A vertex is a cut vertex if removing it disconnects part of its component.
+//! The low-link DFS used for bridges applies here too. For a non-root vertex
+//! `p` with DFS child `v`, `p` is a cut vertex when `low[v] >= disc[p]`: the
+//! subtree of `v` cannot reach above `p`. The DFS root is a cut vertex when it
+//! has at least two DFS children. Parallel edges do not hide a cut vertex,
+//! because the parent edge is skipped by its index.
+//!
+//! - Time: O(V + E)
+//! - Space: O(V + E)
 
 /// Marks a vertex that has not been discovered yet, or a missing parent edge.
 const UNSEEN: usize = usize::MAX;
@@ -8,6 +18,16 @@ const UNSEEN: usize = usize::MAX;
 ///
 /// `edges` lists undirected `(u, v)` pairs. Returns `None` if an endpoint is
 /// out of range.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::graph::articulation_points::articulation_points;
+///
+/// let edges = [(0, 1), (1, 2), (2, 3)];
+/// assert_eq!(articulation_points(4, &edges), Some(vec![1, 2]));
+/// assert_eq!(articulation_points(3, &[(0, 1), (1, 2), (2, 0)]), Some(vec![]));
+/// ```
 pub fn articulation_points(n: usize, edges: &[(usize, usize)]) -> Option<Vec<usize>> {
     analyse(n, edges).map(|analysis| analysis.points)
 }
@@ -92,6 +112,15 @@ fn incidence(n: usize, edges: &[(usize, usize)]) -> Option<Vec<Vec<(usize, usize
 ///
 /// Returns `None` for an out-of-range endpoint. Graphs with fewer than three
 /// vertices are never reported as biconnected.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::graph::articulation_points::is_biconnected;
+///
+/// assert_eq!(is_biconnected(3, &[(0, 1), (1, 2), (2, 0)]), Some(true));
+/// assert_eq!(is_biconnected(3, &[(0, 1), (1, 2)]), Some(false));
+/// ```
 pub fn is_biconnected(n: usize, edges: &[(usize, usize)]) -> Option<bool> {
     let analysis = analyse(n, edges)?;
     Some(n >= 3 && analysis.components == 1 && analysis.points.is_empty())
