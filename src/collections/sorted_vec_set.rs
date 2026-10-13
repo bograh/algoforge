@@ -152,3 +152,60 @@ impl<'a, T: Ord> IntoIterator for &'a SortedVecSet<T> {
         self.items.iter()
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn insert_keeps_order_and_rejects_duplicates() {
+        let mut set = SortedVecSet::new();
+        assert!(set.insert(5));
+        assert!(set.insert(1));
+        assert!(set.insert(3));
+        assert!(!set.insert(3));
+        assert_eq!(set.iter().copied().collect::<Vec<i32>>(), [1, 3, 5]);
+        assert_eq!(set.len(), 3);
+    }
+
+    #[test]
+    fn remove_and_contains() {
+        let mut set: SortedVecSet<&str> = ["b", "a", "c"].into_iter().collect();
+        assert!(set.contains(&"a"));
+        assert!(set.remove(&"a"));
+        assert!(!set.remove(&"a"));
+        assert!(!set.contains(&"a"));
+        assert_eq!(set.len(), 2);
+    }
+
+    #[test]
+    fn first_last_and_empty_set() {
+        let mut set: SortedVecSet<u8> = SortedVecSet::new();
+        assert!(set.is_empty());
+        assert_eq!(set.first(), None);
+        assert_eq!(set.last(), None);
+        set.insert(7);
+        set.insert(2);
+        assert_eq!(set.first(), Some(&2));
+        assert_eq!(set.last(), Some(&7));
+    }
+
+    #[test]
+    fn collect_sorts_and_dedups_and_borrowing_iter_works() {
+        let set: SortedVecSet<i32> = vec![4, 1, 4, 3, 1].into_iter().collect();
+        let mut seen = Vec::new();
+        for value in &set {
+            seen.push(*value);
+        }
+        assert_eq!(seen, [1, 3, 4]);
+    }
+
+    #[test]
+    fn set_operations_return_expected_values() {
+        let a: SortedVecSet<i32> = [1, 2, 4, 6].into_iter().collect();
+        let b: SortedVecSet<i32> = [2, 3, 6, 7].into_iter().collect();
+        assert_eq!(a.union(&b), [&1, &2, &3, &4, &6, &7]);
+        assert_eq!(a.intersection(&b), [&2, &6]);
+        assert_eq!(a.difference(&b), [&1, &4]);
+    }
+}
