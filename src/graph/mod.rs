@@ -15,6 +15,7 @@ pub mod directed_cycle_detection;
 pub mod edmonds_karp;
 pub mod floyd_warshall;
 pub mod hopcroft_karp;
+pub mod hungarian;
 pub mod johnson;
 pub mod kosaraju_scc;
 pub mod kruskal_mst;
