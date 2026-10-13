@@ -42,3 +42,46 @@ fn find(parent: &mut [usize], mut x: usize) -> usize {
     }
     x
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn triangle_has_a_cycle() {
+        assert_eq!(
+            has_undirected_cycle(3, &[(0, 1), (1, 2), (2, 0)]),
+            Some(true)
+        );
+    }
+
+    #[test]
+    fn path_is_a_forest() {
+        assert_eq!(
+            has_undirected_cycle(4, &[(0, 1), (1, 2), (2, 3)]),
+            Some(false)
+        );
+    }
+
+    #[test]
+    fn parallel_edges_form_a_cycle() {
+        assert_eq!(has_undirected_cycle(2, &[(0, 1), (1, 0)]), Some(true));
+    }
+
+    #[test]
+    fn self_loop_is_a_cycle() {
+        assert_eq!(has_undirected_cycle(1, &[(0, 0)]), Some(true));
+    }
+
+    #[test]
+    fn cycle_in_one_component_is_enough() {
+        let edges = [(0, 1), (2, 3), (3, 4), (4, 2)];
+        assert_eq!(has_undirected_cycle(5, &edges), Some(true));
+    }
+
+    #[test]
+    fn empty_graph_and_invalid_endpoint() {
+        assert_eq!(has_undirected_cycle(0, &[]), Some(false));
+        assert_eq!(has_undirected_cycle(2, &[(0, 2)]), None);
+    }
+}
