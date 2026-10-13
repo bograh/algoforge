@@ -252,3 +252,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `numeric::pearson_correlation`: Pearson correlation
 - `dp::decode_ways`: Decode ways
 - `collections::sorted_vec_set`: Sorted vec set
+- `sorting::intro_sort`: Introspective sort
