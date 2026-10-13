@@ -1,8 +1,26 @@
 //! Hamming distance between equal-length strings.
+//!
+//! The Hamming distance counts positions where two sequences of equal length
+//! disagree. Strings are walked by Unicode scalar value, so multi-byte characters
+//! count once. Length is only known by walking both iterators in lockstep, which
+//! also lets the function stop early at the first length mismatch.
+//!
+//! - Time: O(n), where n is the length of the shorter string up to the mismatch
+//! - Space: O(1) for `distance`; O(d) for `mismatch_positions` with d differences
+//! - Undefined lengths are reported as `None` rather than as a distance
 
 /// Returns the number of character positions at which `a` and `b` differ.
 /// Lengths are compared in Unicode scalar values, and `None` is returned when
 /// the strings have different lengths.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::strings::hamming_str::distance;
+///
+/// assert_eq!(distance("karolin", "kathrin"), Some(3));
+/// assert_eq!(distance("abc", "ab"), None);
+/// ```
 pub fn distance(a: &str, b: &str) -> Option<usize> {
     let mut left = a.chars();
     let mut right = b.chars();
@@ -18,6 +36,14 @@ pub fn distance(a: &str, b: &str) -> Option<usize> {
 
 /// Returns the character indices at which `a` and `b` differ, in increasing
 /// order, or `None` when the lengths differ. `distance` is the length of this list.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::strings::hamming_str::mismatch_positions;
+///
+/// assert_eq!(mismatch_positions("1011101", "1001001"), Some(vec![2, 4]));
+/// ```
 pub fn mismatch_positions(a: &str, b: &str) -> Option<Vec<usize>> {
     let mut left = a.chars();
     let mut right = b.chars();
