@@ -3,15 +3,21 @@
 /// XORs each byte of `data` with the key byte at the same position, cycling through `key`.
 /// Returns `None` if `key` is empty.
 pub fn xor_bytes(data: &[u8], key: &[u8]) -> Option<Vec<u8>> {
+    let mut out = data.to_vec();
+    xor_in_place(&mut out, key)?;
+    Some(out)
+}
+
+/// XORs `data` with the repeating `key` in place. Returns `None` if `key` is empty,
+/// leaving `data` unchanged.
+pub fn xor_in_place(data: &mut [u8], key: &[u8]) -> Option<()> {
     if key.is_empty() {
         return None;
     }
-    Some(
-        data.iter()
-            .zip(key.iter().cycle())
-            .map(|(d, k)| d ^ k)
-            .collect(),
-    )
+    for (d, k) in data.iter_mut().zip(key.iter().cycle()) {
+        *d ^= k;
+    }
+    Some(())
 }
 
 #[cfg(test)]
@@ -51,5 +57,20 @@ mod tests {
     #[test]
     fn empty_key_is_rejected() {
         assert_eq!(xor_bytes(b"data", &[]), None);
+    }
+
+    #[test]
+    fn in_place_matches_allocating_version() {
+        let data = b"in place and allocating agree";
+        let mut buf = data.to_vec();
+        assert_eq!(xor_in_place(&mut buf, b"k3y"), Some(()));
+        assert_eq!(Some(buf), xor_bytes(data, b"k3y"));
+    }
+
+    #[test]
+    fn in_place_rejects_empty_key_and_keeps_data() {
+        let mut buf = b"untouched".to_vec();
+        assert_eq!(xor_in_place(&mut buf, &[]), None);
+        assert_eq!(buf, b"untouched");
     }
 }
