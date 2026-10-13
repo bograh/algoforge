@@ -1,4 +1,14 @@
 //! Double-ended queue.
+//!
+//! The elements sit in a ring of slots starting at `head`, so pushing or popping
+//! at either end only moves `head` or updates the length. When the ring is full,
+//! `grow` doubles it and copies the elements to the start of the new storage.
+//! Because the capacity doubles, the copies are amortised over the pushes that
+//! caused them.
+//!
+//! - `push_*`, `pop_*`, `front`, `back`, `get`: O(1) amortised
+//! - `iter`: O(len)
+//! - Space: O(len), with at most about twice as many slots as elements
 
 /// A growable double-ended queue backed by a ring buffer.
 #[derive(Debug, Clone)]
@@ -63,6 +73,17 @@ impl<T> Deque<T> {
     }
 
     /// Adds `value` to the front.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use algoforge::collections::deque::Deque;
+    ///
+    /// let mut deque = Deque::new();
+    /// deque.push_back(2);
+    /// deque.push_front(1);
+    /// assert_eq!(deque.front(), Some(&1));
+    /// ```
     pub fn push_front(&mut self, value: T) {
         if self.len == self.buf.len() {
             self.grow();
@@ -123,6 +144,18 @@ impl<T> Deque<T> {
     }
 
     /// Iterates over the elements from front to back.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use algoforge::collections::deque::Deque;
+    ///
+    /// let mut deque = Deque::new();
+    /// deque.push_back(1);
+    /// deque.push_front(0);
+    /// let values: Vec<i32> = deque.iter().copied().collect();
+    /// assert_eq!(values, [0, 1]);
+    /// ```
     pub fn iter(&self) -> impl Iterator<Item = &T> + '_ {
         (0..self.len).filter_map(move |index| self.get(index))
     }
