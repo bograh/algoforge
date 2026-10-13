@@ -65,6 +65,11 @@ impl<K: Hash + Eq, V> ChainedHashMap<K, V> {
         let pos = self.buckets[idx].iter().position(|entry| entry.0 == *key)?;
         let (_, value) = self.buckets[idx].swap_remove(pos);
         self.len -= 1;
+        // Shrink once the average chain falls below one eighth of an entry per bucket.
+        if self.buckets.len() > INITIAL_BUCKETS && self.len * 8 < self.buckets.len() {
+            let new_len = self.buckets.len() / 2;
+            self.resize(new_len);
+        }
         Some(value)
     }
 
@@ -214,5 +219,19 @@ mod tests {
         for (key, value) in &reference {
             assert_eq!(map.get(key), Some(value));
         }
+    }
+
+    #[test]
+    fn shrinks_after_heavy_removal() {
+        let mut map = ChainedHashMap::new();
+        for key in 0..1000 {
+            map.insert(key, key);
+        }
+        for key in 10..1000 {
+            assert_eq!(map.remove(&key), Some(key));
+        }
+        assert_eq!(map.len(), 10);
+        assert!(map.buckets.len() < 100);
+        assert!((0..10).all(|key| map.get(&key) == Some(&key)));
     }
 }
