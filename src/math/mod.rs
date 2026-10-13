@@ -10,6 +10,7 @@ pub mod matrix_fibonacci;
 pub mod miller_rabin;
 pub mod mod_inverse;
 pub mod mod_pow;
+pub mod permutations;
 pub mod pollard_rho;
 pub mod prime_factorization;
 pub mod segmented_sieve;
