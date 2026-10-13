@@ -1,4 +1,15 @@
 //! Triangle area from side lengths using Heron's formula.
+//!
+//! Heron's formula computes `sqrt(s (s - a)(s - b)(s - c))` with `s` the
+//! semi-perimeter. The implementation sorts the sides and uses the algebraically
+//! equivalent form `sqrt((a + (b + c)) (c - (a - b)) (c + (a - b)) (a + (b - c))) / 4`
+//! with `a >= b >= c`, which avoids the cancellation of the textbook product for
+//! long, thin triangles.
+//!
+//! - Time: O(1)
+//! - Space: O(1)
+//! - Invalid input (non-finite or non-positive sides, or a violated triangle
+//!   inequality) returns `None`
 
 /// Relative slack allowed on the triangle inequality for rounding error.
 const TOLERANCE: f64 = 1e-12;
@@ -7,6 +18,16 @@ const TOLERANCE: f64 = 1e-12;
 ///
 /// Returns `None` if a side is not a positive finite number or if the sides
 /// violate the triangle inequality.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::geometry::heron_triangle_area::heron_area;
+///
+/// let area = heron_area(3.0, 4.0, 5.0).unwrap();
+/// assert!((area - 6.0).abs() < 1e-12);
+/// assert_eq!(heron_area(1.0, 1.0, 3.0), None);
+/// ```
 pub fn heron_area(a: f64, b: f64, c: f64) -> Option<f64> {
     if [a, b, c].iter().any(|&s| !s.is_finite() || s <= 0.0) {
         return None;
