@@ -80,3 +80,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `collections::circular_buffer`: Circular buffer
 - `searching::upper_bound`: Upper bound
 - `bits::next_power_of_two`: Next power of two
+- `geometry::shoelace_area`: Shoelace area
