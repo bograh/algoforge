@@ -11,6 +11,38 @@ pub fn apply_pad(data: &[u8], pad: &[u8]) -> Option<Vec<u8>> {
     Some(data.iter().zip(pad).map(|(d, k)| d ^ k).collect())
 }
 
+/// A pad that hands out each key byte at most once.
+///
+/// Reusing key bytes breaks the one-time pad, so `apply` consumes the bytes it
+/// uses and refuses to run when too few remain.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct OneTimePad {
+    pad: Vec<u8>,
+    offset: usize,
+}
+
+impl OneTimePad {
+    /// Wraps `pad`. Key bytes are used in order from the start.
+    pub fn new(pad: Vec<u8>) -> Self {
+        Self { pad, offset: 0 }
+    }
+
+    /// Number of key bytes that have not been used yet.
+    pub fn remaining(&self) -> usize {
+        self.pad.len() - self.offset
+    }
+
+    /// XORs `data` with the next unused key bytes and consumes them.
+    ///
+    /// Returns `None` and consumes nothing if fewer than `data.len()` bytes remain.
+    pub fn apply(&mut self, data: &[u8]) -> Option<Vec<u8>> {
+        let key = self.pad.get(self.offset..self.offset + data.len())?;
+        let out = apply_pad(data, key)?;
+        self.offset += data.len();
+        Some(out)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -63,5 +95,22 @@ mod tests {
     fn longer_pad_is_truncated_to_message_length() {
         let out = apply_pad(&[0x0f], &[0xf0, 0xaa, 0x55]).unwrap();
         assert_eq!(out, vec![0xff]);
+    }
+
+    #[test]
+    fn pad_bytes_are_consumed_and_never_reused() {
+        let mut pad = OneTimePad::new(vec![1, 2, 3, 4, 5, 6]);
+        assert_eq!(pad.apply(b"ab"), Some(vec![b'a' ^ 1, b'b' ^ 2]));
+        assert_eq!(pad.apply(b"cd"), Some(vec![b'c' ^ 3, b'd' ^ 4]));
+        assert_eq!(pad.remaining(), 2);
+    }
+
+    #[test]
+    fn exhausted_pad_refuses_and_keeps_its_state() {
+        let mut pad = OneTimePad::new(vec![9, 9]);
+        assert_eq!(pad.apply(b"toolong"), None);
+        assert_eq!(pad.remaining(), 2);
+        assert!(pad.apply(b"ok").is_some());
+        assert_eq!(pad.remaining(), 0);
     }
 }
