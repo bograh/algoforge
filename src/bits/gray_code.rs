@@ -1,6 +1,22 @@
 //! Gray code.
-
+//!
+//! A Gray code orders binary numbers so that successive values differ in exactly
+//! one bit. This avoids glitches when a counter's bits change at slightly different
+//! times, for example in rotary encoders. The reflected binary code is built from
+//! `g = n XOR (n >> 1)`; decoding is the inverse, a running XOR of higher bits.
+//!
+//! - Time: O(log w) per conversion for a w-bit word (the decode loop has 6 steps)
+//! - Space: O(1)
 /// Returns the Gray code of `n`.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::bits::gray_code::{gray_decode, gray_encode};
+///
+/// assert_eq!(gray_encode(4), 6);
+/// assert_eq!(gray_decode(6), 4);
+/// ```
 pub fn gray_encode(n: u64) -> u64 {
     n ^ (n >> 1)
 }
@@ -19,6 +35,14 @@ pub fn gray_decode(g: u64) -> u64 {
 
 /// Returns the Gray codes for all `bits`-bit values, in order, or `None` when
 /// `bits` is more than 20 (the sequence would be too large to build).
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::bits::gray_code::gray_sequence;
+///
+/// assert_eq!(gray_sequence(2), Some(vec![0, 1, 3, 2]));
+/// ```
 pub fn gray_sequence(bits: u32) -> Option<Vec<u64>> {
     if bits > 20 {
         return None;
