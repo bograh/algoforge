@@ -1,54 +1,70 @@
 //! Static range-minimum queries with a sparse table.
 
-use std::cmp::min;
 use std::ops::Range;
 
-/// Answers range-minimum queries over a fixed slice of values.
+/// Answers range-minimum queries over a fixed list of values.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SparseTable<T> {
-    levels: Vec<Vec<T>>,
+    values: Vec<T>,
+    levels: Vec<Vec<usize>>,
 }
 
-impl<T: Ord + Clone> SparseTable<T> {
-    /// Builds a table over a copy of `values`.
-    pub fn new(values: &[T]) -> Self {
-        let mut levels = Vec::new();
-        if values.is_empty() {
-            return Self { levels };
+impl<T: Ord> SparseTable<T> {
+    /// Builds a table that owns `values`.
+    pub fn new(values: Vec<T>) -> Self {
+        let mut levels: Vec<Vec<usize>> = Vec::new();
+        if !values.is_empty() {
+            levels.push((0..values.len()).collect());
         }
-        levels.push(values.to_vec());
         let mut half = 1;
         while half * 2 <= values.len() {
             let Some(prev) = levels.last() else { break };
-            let next: Vec<T> = (0..prev.len() - half)
-                .map(|i| min(&prev[i], &prev[i + half]).clone())
+            let next: Vec<usize> = (0..prev.len() - half)
+                .map(|i| smaller_index(&values, prev[i], prev[i + half]))
                 .collect();
             levels.push(next);
             half *= 2;
         }
-        Self { levels }
+        Self { values, levels }
     }
 
-    /// Returns the smallest value in `range`, or `None` if the range is empty
-    /// or extends past the end of the table.
-    pub fn query(&self, range: Range<usize>) -> Option<&T> {
+    /// Returns the index of a smallest value in `range`, or `None` if the range
+    /// is empty or extends past the end of the table.
+    pub fn min_index(&self, range: Range<usize>) -> Option<usize> {
         if range.start >= range.end || range.end > self.len() {
             return None;
         }
         let k = (range.end - range.start).ilog2() as usize;
         let row = &self.levels[k];
         let width = 1_usize << k;
-        Some(min(&row[range.start], &row[range.end - width]))
+        let left = row[range.start];
+        let right = row[range.end - width];
+        Some(smaller_index(&self.values, left, right))
+    }
+
+    /// Returns the smallest value in `range`, or `None` if the range is empty
+    /// or extends past the end of the table.
+    pub fn query(&self, range: Range<usize>) -> Option<&T> {
+        self.min_index(range).map(|i| &self.values[i])
     }
 
     /// Returns the number of values the table was built from.
     pub fn len(&self) -> usize {
-        self.levels.first().map_or(0, Vec::len)
+        self.values.len()
     }
 
     /// Returns `true` if the table was built from no values.
     pub fn is_empty(&self) -> bool {
-        self.levels.is_empty()
+        self.values.is_empty()
+    }
+}
+
+/// Returns whichever of two indices points at the smaller value, preferring `a` on ties.
+fn smaller_index<T: Ord>(values: &[T], a: usize, b: usize) -> usize {
+    if values[b] < values[a] {
+        b
+    } else {
+        a
     }
 }
 
@@ -70,7 +86,7 @@ mod tests {
 
     #[test]
     fn empty_table_has_no_ranges() {
-        let table: SparseTable<i32> = SparseTable::new(&[]);
+        let table = SparseTable::new(Vec::<i32>::new());
         assert!(table.is_empty());
         assert_eq!(table.len(), 0);
         assert_eq!(table.query(0..0), None);
@@ -78,7 +94,7 @@ mod tests {
 
     #[test]
     fn single_value_is_its_own_minimum() {
-        let table = SparseTable::new(&[9]);
+        let table = SparseTable::new(vec![9]);
         assert_eq!(table.len(), 1);
         assert_eq!(table.query(0..1), Some(&9));
     }
@@ -86,7 +102,7 @@ mod tests {
     #[test]
     fn matches_brute_force_on_every_range() {
         let values = lcg_values(37, 42);
-        let table = SparseTable::new(&values);
+        let table = SparseTable::new(values.clone());
         for start in 0..values.len() {
             for end in start + 1..=values.len() {
                 let expected = values[start..end].iter().min();
@@ -97,7 +113,7 @@ mod tests {
 
     #[test]
     fn invalid_ranges_return_none() {
-        let table = SparseTable::new(&[1, 2, 3]);
+        let table = SparseTable::new(vec![1, 2, 3]);
         let (reversed_start, reversed_end) = (3, 1);
         assert_eq!(table.query(2..2), None);
         assert_eq!(table.query(reversed_start..reversed_end), None);
@@ -107,9 +123,27 @@ mod tests {
 
     #[test]
     fn works_with_strings() {
-        let table = SparseTable::new(&["pear", "apple", "fig", "apple"]);
+        let table = SparseTable::new(vec!["pear", "apple", "fig", "apple"]);
         assert_eq!(table.query(0..3), Some(&"apple"));
         assert_eq!(table.query(0..1), Some(&"pear"));
         assert_eq!(table.query(2..4), Some(&"apple"));
+    }
+
+    #[test]
+    fn works_without_clone() {
+        #[derive(Debug, PartialEq, Eq, PartialOrd, Ord)]
+        struct Reading(u8);
+
+        let table = SparseTable::new(vec![Reading(4), Reading(1), Reading(3)]);
+        assert_eq!(table.query(0..3), Some(&Reading(1)));
+        assert_eq!(table.query(2..3), Some(&Reading(3)));
+    }
+
+    #[test]
+    fn min_index_points_at_a_minimum() {
+        let table = SparseTable::new(vec![5, 2, 8, 2]);
+        assert!(matches!(table.min_index(0..4), Some(1 | 3)));
+        assert_eq!(table.min_index(2..3), Some(2));
+        assert_eq!(table.min_index(3..3), None);
     }
 }
