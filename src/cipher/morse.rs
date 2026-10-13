@@ -1,4 +1,23 @@
 //! International Morse code for letters and digits.
+//!
+//! Morse code, devised in the 1830s for the electric telegraph, represents each
+//! character as a sequence of short signals (dots) and long signals (dashes).
+//! Letters are separated by a single space and words by a slash surrounded by
+//! spaces, so the output stays readable as text. The table below is the
+//! International (ITU) form covering A to Z and 0 to 9.
+//!
+//! [`encode`] refuses any character without a Morse form and returns `None`,
+//! so a message is never silently altered. [`encode_lossy`] is the alternative
+//! for free text: it skips unsupported characters and drops words that become
+//! empty. [`decode`] reads the same format back and returns `None` for any
+//! token that is not in the table. Lookups ignore case when encoding, and
+//! decoding always produces uppercase.
+//!
+//! The lookup is a linear scan over 36 entries, which keeps the table easy to
+//! audit. Each character costs a constant amount of work.
+//!
+//! - Time: O(n) for encoding and decoding, given the fixed table size
+//! - Space: O(n) for the output
 
 const TABLE: [(char, &str); 36] = [
     ('A', ".-"),
@@ -41,6 +60,14 @@ const TABLE: [(char, &str); 36] = [
 
 /// Encodes letters and digits, separating letters with spaces and words with ` / `.
 /// Returns `None` if a character has no Morse form.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::cipher::morse::encode;
+///
+/// assert_eq!(encode("SOS").as_deref(), Some("... --- ..."));
+/// ```
 pub fn encode(text: &str) -> Option<String> {
     let mut words = Vec::new();
     for word in text.split_whitespace() {
@@ -51,6 +78,14 @@ pub fn encode(text: &str) -> Option<String> {
 }
 
 /// Decodes Morse produced by [`encode`]. Returns `None` for unknown codes.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::cipher::morse::decode;
+///
+/// assert_eq!(decode(".... . .-.. .-.. --- / .-- --- .-. .-.. -..").as_deref(), Some("HELLO WORLD"));
+/// ```
 pub fn decode(code: &str) -> Option<String> {
     if code.is_empty() {
         return Some(String::new());
@@ -83,6 +118,14 @@ fn lookup_code(token: &str) -> Option<char> {
 
 /// Like [`encode`], but skips characters without a Morse form and drops words
 /// that end up empty.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::cipher::morse::encode_lossy;
+///
+/// assert_eq!(encode_lossy("hi! ok"), ".... .. / --- -.-");
+/// ```
 pub fn encode_lossy(text: &str) -> String {
     let words: Vec<String> = text
         .split_whitespace()
