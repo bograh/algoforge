@@ -33,3 +33,42 @@ fn letter_index(c: char) -> Option<u8> {
         _ => None,
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn encrypts_known_vector() {
+        assert_eq!(
+            encrypt("ATTACKATDAWN", "QUEEN").as_deref(),
+            Some("QNXEPKTMDCGN")
+        );
+    }
+
+    #[test]
+    fn key_letters_are_case_insensitive() {
+        assert_eq!(
+            encrypt("Attack at dawn", "lemon").as_deref(),
+            Some("Lxfopk tm dcgn")
+        );
+    }
+
+    #[test]
+    fn plaintext_extends_the_key_stream() {
+        // After the keyword, each key letter is the plaintext letter before it.
+        assert_eq!(encrypt("AAAA", "B").as_deref(), Some("BAAA"));
+        assert_eq!(encrypt("ZZ", "A").as_deref(), Some("ZY"));
+    }
+
+    #[test]
+    fn non_letters_do_not_use_key_letters() {
+        assert_eq!(encrypt("A T", "Q").as_deref(), Some("Q T"));
+    }
+
+    #[test]
+    fn key_without_letters_is_rejected() {
+        assert_eq!(encrypt("hello", ""), None);
+        assert_eq!(encrypt("hello", "1 2"), None);
+    }
+}
