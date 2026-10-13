@@ -27,3 +27,36 @@ pub fn min_search_cost(freq: &[u64]) -> u64 {
     }
     cost[0][n]
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn empty_and_single_key() {
+        assert_eq!(min_search_cost(&[]), 0);
+        assert_eq!(min_search_cost(&[9]), 9);
+    }
+
+    #[test]
+    fn two_keys_put_the_hot_key_at_the_root() {
+        assert_eq!(min_search_cost(&[1, 10]), 12);
+        assert_eq!(min_search_cost(&[10, 1]), 12);
+    }
+
+    #[test]
+    fn three_keys_known_answer() {
+        assert_eq!(min_search_cost(&[34, 8, 50]), 142);
+    }
+
+    #[test]
+    fn uniform_frequencies_give_a_balanced_tree() {
+        // Seven equal keys form a perfect tree: 1 key at depth 1, 2 at depth 2, 4 at depth 3.
+        assert_eq!(min_search_cost(&[1; 7]), 1 + 2 * 2 + 4 * 3);
+    }
+
+    #[test]
+    fn zero_frequencies_cost_nothing() {
+        assert_eq!(min_search_cost(&[0, 0, 0, 0]), 0);
+    }
+}
