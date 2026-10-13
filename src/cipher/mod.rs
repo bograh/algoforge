@@ -10,6 +10,7 @@ pub mod beaufort;
 pub mod caesar;
 pub mod columnar_transposition;
 pub mod hex;
+pub mod morse;
 pub mod playfair;
 pub mod polybius;
 pub mod rail_fence;
