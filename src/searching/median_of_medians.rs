@@ -48,3 +48,52 @@ fn partition<T>(data: &mut [T], keep: impl Fn(&T) -> bool) -> usize {
     }
     store
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn every_rank_matches_sorted_order() {
+        let original = [13, 2, 8, 21, 5, 1, 34, 3, 9, 0, 11, 7, 4, 6, 10, 12];
+        let mut sorted = original;
+        sorted.sort();
+        for (k, expected) in sorted.iter().enumerate() {
+            let mut v = original;
+            assert_eq!(select_kth(&mut v, k), Some(*expected), "k = {k}");
+        }
+    }
+
+    #[test]
+    fn out_of_range_rank_returns_none() {
+        let mut v = [1, 2, 3];
+        assert_eq!(select_kth(&mut v, 3), None);
+        let mut empty: Vec<i32> = Vec::new();
+        assert_eq!(select_kth(&mut empty, 0), None);
+    }
+
+    #[test]
+    fn duplicates_are_handled() {
+        let mut v = [6, 6, 2, 6, 2, 6, 6, 2, 6, 6];
+        assert_eq!(select_kth(&mut v, 0), Some(2));
+        let mut v = [6, 6, 2, 6, 2, 6, 6, 2, 6, 6];
+        assert_eq!(select_kth(&mut v, 9), Some(6));
+    }
+
+    #[test]
+    fn matches_sort_on_pseudo_random_data() {
+        let mut seed: u64 = 77;
+        let original: Vec<u32> = (0..300)
+            .map(|_| {
+                seed = seed.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1);
+                ((seed >> 33) % 1000) as u32
+            })
+            .collect();
+        let mut sorted = original.clone();
+        sorted.sort();
+        for k in (0..original.len()).step_by(11) {
+            let mut v = original.clone();
+            assert_eq!(select_kth(&mut v, k), Some(sorted[k]));
+        }
+    }
+}
