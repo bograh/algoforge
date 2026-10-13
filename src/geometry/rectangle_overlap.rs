@@ -1,4 +1,13 @@
 //! Axis-aligned rectangle intersection.
+//!
+//! Two axis-aligned rectangles overlap in a rectangle whose lower bounds are the
+//! larger of the two lower bounds and whose upper bounds are the smaller of the
+//! two upper bounds. The overlap is only kept when it has positive width and
+//! height, so rectangles that merely touch along an edge or corner do not count
+//! as overlapping.
+//!
+//! - Time: O(1)
+//! - Space: O(1)
 
 /// An axis-aligned rectangle with `min_*` no greater than `max_*`.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -11,6 +20,15 @@ pub struct Rect {
 
 impl Rect {
     /// Creates a rectangle from two opposite corners, in any order.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use algoforge::geometry::rectangle_overlap::Rect;
+    ///
+    /// let r = Rect::new(3.0, 3.0, 1.0, 1.0);
+    /// assert_eq!((r.min_x, r.min_y, r.max_x, r.max_y), (1.0, 1.0, 3.0, 3.0));
+    /// ```
     pub fn new(x1: f64, y1: f64, x2: f64, y2: f64) -> Self {
         Self {
             min_x: x1.min(x2),
@@ -23,6 +41,16 @@ impl Rect {
 
 /// Returns the overlapping region of `a` and `b`, or `None` if they share no
 /// interior. Rectangles that only touch along an edge or corner do not overlap.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::geometry::rectangle_overlap::{intersection, Rect};
+///
+/// let a = Rect::new(0.0, 0.0, 2.0, 2.0);
+/// let b = Rect::new(1.0, 1.0, 3.0, 3.0);
+/// assert_eq!(intersection(&a, &b), Some(Rect::new(1.0, 1.0, 2.0, 2.0)));
+/// ```
 pub fn intersection(a: &Rect, b: &Rect) -> Option<Rect> {
     let min_x = a.min_x.max(b.min_x);
     let min_y = a.min_y.max(b.min_y);
