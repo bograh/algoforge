@@ -141,3 +141,80 @@ impl<K: Hash + Eq + Clone, V> LruCache<K, V> {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn new_cache_is_empty() {
+        let mut cache: LruCache<i32, &str> = LruCache::new(3);
+        assert!(cache.is_empty());
+        assert_eq!(cache.len(), 0);
+        assert_eq!(cache.capacity(), 3);
+        assert_eq!(cache.get(&1), None);
+    }
+
+    #[test]
+    fn evicts_least_recently_used_when_full() {
+        let mut cache = LruCache::new(2);
+        assert_eq!(cache.put(1, "a"), None);
+        assert_eq!(cache.put(2, "b"), None);
+        assert_eq!(cache.put(3, "c"), Some((1, "a")));
+        assert!(!cache.contains(&1));
+        assert!(cache.contains(&2));
+        assert!(cache.contains(&3));
+        assert_eq!(cache.len(), 2);
+    }
+
+    #[test]
+    fn get_refreshes_recency() {
+        let mut cache = LruCache::new(2);
+        cache.put(1, "a");
+        cache.put(2, "b");
+        assert_eq!(cache.get(&1), Some(&"a"));
+        assert_eq!(cache.put(3, "c"), Some((2, "b")));
+        assert_eq!(cache.peek(&1), Some(&"a"));
+    }
+
+    #[test]
+    fn peek_does_not_refresh_recency() {
+        let mut cache = LruCache::new(2);
+        cache.put(1, "a");
+        cache.put(2, "b");
+        assert_eq!(cache.peek(&1), Some(&"a"));
+        assert_eq!(cache.put(3, "c"), Some((1, "a")));
+    }
+
+    #[test]
+    fn updating_existing_key_refreshes_without_evicting() {
+        let mut cache = LruCache::new(2);
+        cache.put(1, "a");
+        cache.put(2, "b");
+        assert_eq!(cache.put(1, "z"), None);
+        assert_eq!(cache.len(), 2);
+        assert_eq!(cache.put(3, "c"), Some((2, "b")));
+        assert_eq!(cache.get(&1), Some(&"z"));
+    }
+
+    #[test]
+    fn zero_capacity_hands_back_every_entry() {
+        let mut cache = LruCache::new(0);
+        assert_eq!(cache.capacity(), 0);
+        assert_eq!(cache.put(1, "a"), Some((1, "a")));
+        assert!(cache.is_empty());
+        assert_eq!(cache.get(&1), None);
+    }
+
+    #[test]
+    fn length_never_exceeds_capacity() {
+        let mut cache = LruCache::new(4);
+        for i in 0..100 {
+            cache.put(i, i * 2);
+            assert!(cache.len() <= 4);
+        }
+        assert_eq!(cache.len(), 4);
+        assert_eq!(cache.get(&99), Some(&198));
+        assert_eq!(cache.get(&0), None);
+    }
+}
