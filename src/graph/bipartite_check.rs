@@ -37,3 +37,56 @@ pub fn two_colour(adj: &[Vec<usize>]) -> Option<Vec<bool>> {
     }
     colour.into_iter().collect()
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn undirected(n: usize, edges: &[(usize, usize)]) -> Vec<Vec<usize>> {
+        let mut adj = vec![Vec::new(); n];
+        for &(u, v) in edges {
+            adj[u].push(v);
+            adj[v].push(u);
+        }
+        adj
+    }
+
+    fn assert_proper(adj: &[Vec<usize>], colour: &[bool]) {
+        for (u, vs) in adj.iter().enumerate() {
+            for &v in vs {
+                assert_ne!(colour[u], colour[v]);
+            }
+        }
+    }
+
+    #[test]
+    fn even_cycle_is_bipartite() {
+        let adj = undirected(4, &[(0, 1), (1, 2), (2, 3), (3, 0)]);
+        let colour = two_colour(&adj).unwrap();
+        assert_proper(&adj, &colour);
+    }
+
+    #[test]
+    fn odd_cycle_is_not_bipartite() {
+        let adj = undirected(3, &[(0, 1), (1, 2), (2, 0)]);
+        assert_eq!(two_colour(&adj), None);
+    }
+
+    #[test]
+    fn disconnected_components_are_coloured_independently() {
+        let adj = undirected(5, &[(0, 1), (2, 3), (3, 4)]);
+        let colour = two_colour(&adj).unwrap();
+        assert_proper(&adj, &colour);
+    }
+
+    #[test]
+    fn self_loop_is_not_bipartite() {
+        assert_eq!(two_colour(&[vec![0]]), None);
+    }
+
+    #[test]
+    fn empty_and_invalid_inputs() {
+        assert_eq!(two_colour(&[]), Some(vec![]));
+        assert_eq!(two_colour(&[vec![4], vec![]]), None);
+    }
+}
