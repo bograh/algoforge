@@ -8,11 +8,19 @@ const EPS: f64 = 1e-12;
 
 /// Clips `subject` to the convex polygon `clip` and returns the result.
 ///
-/// `clip` must be convex and listed counter-clockwise.
+/// `clip` must be convex. Either winding is accepted. A clip with fewer than
+/// three vertices clips everything away.
 pub fn clip_polygon(subject: &[Point], clip: &[Point]) -> Vec<Point> {
+    if clip.len() < 3 {
+        return Vec::new();
+    }
+    let mut edges = clip.to_vec();
+    if signed_area(&edges) < 0.0 {
+        edges.reverse();
+    }
     let mut output = subject.to_vec();
-    for (i, &a) in clip.iter().enumerate() {
-        let b = clip[(i + 1) % clip.len()];
+    for (i, &a) in edges.iter().enumerate() {
+        let b = edges[(i + 1) % edges.len()];
         let input = std::mem::take(&mut output);
         let n = input.len();
         for (j, &cur) in input.iter().enumerate() {
@@ -30,6 +38,19 @@ pub fn clip_polygon(subject: &[Point], clip: &[Point]) -> Vec<Point> {
         }
     }
     output
+}
+
+/// Signed area by the shoelace formula; positive for counter-clockwise order.
+fn signed_area(polygon: &[Point]) -> f64 {
+    let n = polygon.len();
+    let twice: f64 = (0..n)
+        .map(|i| {
+            let (x0, y0) = polygon[i];
+            let (x1, y1) = polygon[(i + 1) % n];
+            x0 * y1 - x1 * y0
+        })
+        .sum();
+    twice / 2.0
 }
 
 /// Signed distance-like value: positive to the left of the directed edge `a -> b`.
@@ -56,32 +77,20 @@ fn intersect(s: Point, e: Point, a: Point, b: Point) -> Point {
 mod tests {
     use super::*;
 
-    fn area(polygon: &[Point]) -> f64 {
-        let n = polygon.len();
-        let twice: f64 = (0..n)
-            .map(|i| {
-                let (x0, y0) = polygon[i];
-                let (x1, y1) = polygon[(i + 1) % n];
-                x0 * y1 - x1 * y0
-            })
-            .sum();
-        twice.abs() / 2.0
-    }
-
     const SQUARE: [Point; 4] = [(0.0, 0.0), (2.0, 0.0), (2.0, 2.0), (0.0, 2.0)];
 
     #[test]
     fn overlapping_squares_share_a_unit_square() {
         let clip = [(1.0, 1.0), (3.0, 1.0), (3.0, 3.0), (1.0, 3.0)];
         let result = clip_polygon(&SQUARE, &clip);
-        assert!((area(&result) - 1.0).abs() < 1e-9);
+        assert!((signed_area(&result).abs() - 1.0).abs() < 1e-9);
     }
 
     #[test]
     fn subject_inside_clip_is_unchanged() {
         let clip = [(-1.0, -1.0), (3.0, -1.0), (3.0, 3.0), (-1.0, 3.0)];
         let result = clip_polygon(&SQUARE, &clip);
-        assert!((area(&result) - 4.0).abs() < 1e-9);
+        assert!((signed_area(&result).abs() - 4.0).abs() < 1e-9);
     }
 
     #[test]
@@ -94,6 +103,21 @@ mod tests {
     fn triangle_clip_cuts_the_square() {
         let triangle = [(0.0, 0.0), (2.0, 0.0), (0.0, 2.0)];
         let result = clip_polygon(&SQUARE, &triangle);
-        assert!((area(&result) - 2.0).abs() < 1e-9);
+        assert!((signed_area(&result).abs() - 2.0).abs() < 1e-9);
+    }
+
+    #[test]
+    fn clockwise_clip_gives_the_same_result() {
+        let ccw = [(1.0, 1.0), (3.0, 1.0), (3.0, 3.0), (1.0, 3.0)];
+        let cw = [(1.0, 1.0), (1.0, 3.0), (3.0, 3.0), (3.0, 1.0)];
+        let from_ccw = clip_polygon(&SQUARE, &ccw);
+        let from_cw = clip_polygon(&SQUARE, &cw);
+        assert!((signed_area(&from_ccw).abs() - signed_area(&from_cw).abs()).abs() < 1e-9);
+        assert!((signed_area(&from_cw).abs() - 1.0).abs() < 1e-9);
+    }
+
+    #[test]
+    fn degenerate_clip_removes_everything() {
+        assert!(clip_polygon(&SQUARE, &[(0.0, 0.0), (1.0, 1.0)]).is_empty());
     }
 }
