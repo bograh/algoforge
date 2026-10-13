@@ -13,6 +13,7 @@ pub mod longest_common_substring;
 pub mod manacher;
 pub mod palindrome;
 pub mod rabin_karp;
+pub mod regex_match;
 pub mod reverse_words;
 pub mod rotation_check;
 pub mod run_length_encoding;
