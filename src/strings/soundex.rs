@@ -2,6 +2,45 @@
 
 /// Returns the four-character Soundex code for `name`, or `None` if `name` has
 /// no ASCII letters.
-pub fn soundex(_name: &str) -> Option<String> {
-    todo!()
+///
+/// Non-letters are ignored. The first letter is kept, the remaining letters map
+/// to digits, adjacent duplicates collapse, and vowels separate duplicates.
+pub fn soundex(name: &str) -> Option<String> {
+    let mut letters = name
+        .chars()
+        .filter(char::is_ascii_alphabetic)
+        .map(|c| c.to_ascii_uppercase());
+    let first = letters.next()?;
+    let mut code = String::from(first);
+    let mut previous = digit(first).unwrap_or(0);
+    for c in letters {
+        let Some(d) = digit(c) else {
+            continue;
+        };
+        if d != 0 && d != previous {
+            code.push(char::from(b'0' + d));
+        }
+        previous = d;
+        if code.len() == 4 {
+            break;
+        }
+    }
+    while code.len() < 4 {
+        code.push('0');
+    }
+    Some(code)
+}
+
+/// Soundex digit for an uppercase letter: 0 for vowels and Y, `None` for H and W.
+fn digit(c: char) -> Option<u8> {
+    match c {
+        'B' | 'F' | 'P' | 'V' => Some(1),
+        'C' | 'G' | 'J' | 'K' | 'Q' | 'S' | 'X' | 'Z' => Some(2),
+        'D' | 'T' => Some(3),
+        'L' => Some(4),
+        'M' | 'N' => Some(5),
+        'R' => Some(6),
+        'H' | 'W' => None,
+        _ => Some(0),
+    }
 }
