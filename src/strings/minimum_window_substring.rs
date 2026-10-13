@@ -2,6 +2,50 @@
 
 use std::collections::HashMap;
 
+/// Character counts with a direct array for ASCII, which covers most text.
+struct Counter {
+    ascii: [usize; 128],
+    other: HashMap<char, usize>,
+}
+
+// Arrays longer than 32 elements do not implement `Default`, so derive is not available.
+impl Default for Counter {
+    fn default() -> Self {
+        Counter {
+            ascii: [0; 128],
+            other: HashMap::new(),
+        }
+    }
+}
+
+impl Counter {
+    fn get(&self, c: char) -> usize {
+        if c.is_ascii() {
+            self.ascii[c as usize]
+        } else {
+            self.other.get(&c).copied().unwrap_or(0)
+        }
+    }
+
+    fn add(&mut self, c: char) {
+        let slot = if c.is_ascii() {
+            &mut self.ascii[c as usize]
+        } else {
+            self.other.entry(c).or_insert(0)
+        };
+        *slot += 1;
+    }
+
+    fn remove(&mut self, c: char) {
+        let slot = if c.is_ascii() {
+            &mut self.ascii[c as usize]
+        } else {
+            self.other.entry(c).or_insert(0)
+        };
+        *slot -= 1;
+    }
+}
+
 /// Returns the shortest substring of `s` that contains every character of `t`,
 /// counting repeated characters, or `None` if no such substring exists.
 ///
@@ -10,26 +54,25 @@ pub fn minimum_window<'a>(s: &'a str, t: &str) -> Option<&'a str> {
     if t.is_empty() {
         return None;
     }
-    let mut need: HashMap<char, usize> = HashMap::new();
+    let mut need = Counter::default();
     for c in t.chars() {
-        *need.entry(c).or_insert(0) += 1;
+        need.add(c);
     }
 
     // Byte offset and character of every position; slicing uses the offsets.
     let chars: Vec<(usize, char)> = s.char_indices().collect();
-    let mut have: HashMap<char, usize> = HashMap::new();
+    let mut have = Counter::default();
     // Units of `need` not yet covered by the current window.
-    let mut missing: usize = need.values().sum();
+    let mut missing = t.chars().count();
     let mut best: Option<(usize, usize)> = None;
     let mut left = 0;
 
     for (right, &(_, c)) in chars.iter().enumerate() {
-        if let Some(&wanted) = need.get(&c) {
-            let count = have.entry(c).or_insert(0);
-            if *count < wanted {
+        if need.get(c) > 0 {
+            if have.get(c) < need.get(c) {
                 missing -= 1;
             }
-            *count += 1;
+            have.add(c);
         }
 
         while missing == 0 {
@@ -41,12 +84,10 @@ pub fn minimum_window<'a>(s: &'a str, t: &str) -> Option<&'a str> {
                 best = Some((left, right));
             }
             let d = chars[left].1;
-            if let Some(&wanted) = need.get(&d) {
-                if let Some(count) = have.get_mut(&d) {
-                    *count -= 1;
-                    if *count < wanted {
-                        missing += 1;
-                    }
+            if need.get(d) > 0 {
+                have.remove(d);
+                if have.get(d) < need.get(d) {
+                    missing += 1;
                 }
             }
             left += 1;
@@ -149,5 +190,11 @@ mod tests {
                 "s={s:?} t={t:?}"
             );
         }
+    }
+
+    #[test]
+    fn counts_non_ascii_characters() {
+        assert_eq!(minimum_window("ééaé", "éé"), Some("éé"));
+        assert_eq!(minimum_window("aéé", "éé"), Some("éé"));
     }
 }
