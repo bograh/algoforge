@@ -1,9 +1,33 @@
 //! Patience sort.
+//!
+//! Elements are dealt one by one onto "piles" like the card game: each element
+//! goes on the leftmost pile whose top is greater than it, or starts a new pile
+//! on the right. Piles are stacks of strictly decreasing values, so each top is
+//! the pile's minimum. The sorted output comes from repeatedly taking the
+//! smallest top with a min-heap (a k-way merge of the piles). Ties are broken
+//! by original index, which keeps the sort stable.
+//!
+//! - Time: O(n log n) worst, average and best
+//! - Space: O(n)
+//! - Stable: yes
+//!
+//! The number of piles equals the length of the longest non-decreasing
+//! subsequence, which [`pile_count`] reports.
 
 use std::cmp::Reverse;
 use std::collections::BinaryHeap;
 
 /// Sorts a slice in ascending order using patience sort.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::sorting::patience_sort::patience_sort;
+///
+/// let mut v = vec![4, 1, 3, 2];
+/// patience_sort(&mut v);
+/// assert_eq!(v, [1, 2, 3, 4]);
+/// ```
 pub fn patience_sort<T: Ord>(data: &mut [T]) {
     let order = sorted_order(data);
     apply_order(data, &order);
@@ -12,6 +36,15 @@ pub fn patience_sort<T: Ord>(data: &mut [T]) {
 /// Returns the number of piles patience sorting creates for `data`.
 ///
 /// This equals the length of the longest non-decreasing subsequence of `data`.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::sorting::patience_sort::pile_count;
+///
+/// assert_eq!(pile_count(&[3, 1, 2]), 2);
+/// assert_eq!(pile_count(&[9, 8, 7]), 1);
+/// ```
 pub fn pile_count<T: Ord>(data: &[T]) -> usize {
     build_piles(data).len()
 }
