@@ -1,6 +1,33 @@
 //! Min stack.
+//!
+//! A stack that reports its smallest value in constant time. Alongside the
+//! values, it keeps a second stack of running minimums. A push records the
+//! position of its value only when the value is no larger than the current
+//! minimum, so the last recorded position always points at the smallest value.
+//! A pop removes that record when the popped value was the one it pointed at.
+//! Equal values are recorded too, so removing one copy of a minimum leaves the
+//! other copy in place.
+//!
+//! - Push, pop, peek, min, len and is_empty: O(1) amortised for push, O(1) otherwise
+//! - Space: O(n) in the worst case, where every push is a new minimum
+//! - Values are never cloned; only their positions are stored
 
 /// A last-in, first-out stack that also reports its smallest value.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::collections::min_stack::MinStack;
+///
+/// let mut stack = MinStack::new();
+/// stack.push(4);
+/// stack.push(1);
+/// stack.push(3);
+/// assert_eq!(stack.min(), Some(&1));
+/// assert_eq!(stack.pop(), Some(3));
+/// stack.pop();
+/// assert_eq!(stack.min(), Some(&4));
+/// ```
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct MinStack<T> {
     items: Vec<T>,
@@ -19,6 +46,17 @@ impl<T> MinStack<T> {
     }
 
     /// Removes and returns the top value, or `None` if the stack is empty.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use algoforge::collections::min_stack::MinStack;
+    ///
+    /// let mut stack: MinStack<i32> = MinStack::new();
+    /// assert_eq!(stack.pop(), None);
+    /// stack.push(2);
+    /// assert_eq!(stack.pop(), Some(2));
+    /// ```
     pub fn pop(&mut self) -> Option<T> {
         let value = self.items.pop()?;
         // The popped value sat at the old last index, which is `items.len()` now.
@@ -53,6 +91,17 @@ impl<T> MinStack<T> {
 
 impl<T: Ord> MinStack<T> {
     /// Pushes `value` onto the top of the stack.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use algoforge::collections::min_stack::MinStack;
+    ///
+    /// let mut stack = MinStack::new();
+    /// stack.push("pear");
+    /// stack.push("apple");
+    /// assert_eq!(stack.min(), Some(&"apple"));
+    /// ```
     pub fn push(&mut self, value: T) {
         let is_min = match self.min_positions.last() {
             Some(&current) => value <= self.items[current],
