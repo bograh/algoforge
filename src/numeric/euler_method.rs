@@ -1,6 +1,29 @@
 //! Forward Euler method for ordinary differential equations.
+//!
+//! Forward Euler is the simplest way to march `y' = f(t, y)` forward: take the slope
+//! at the current point and move along it for one step, `y_{n+1} = y_n + h f(t_n,
+//! y_n)`. It needs one slope evaluation per step and is first-order accurate, so the
+//! global error scales with `h`. Halving the step roughly halves the error, which
+//! makes it a useful baseline but a slow one for demanding problems.
+//!
+//! [`heun_step`] adds a second slope evaluation at the predicted endpoint and
+//! averages the two. That raises the order to two, so the error scales with `h^2`.
+//!
+//! Both solvers return `None` when the solution stops being finite.
+//!
+//! - Time: O(steps) evaluations of `f` for Euler, twice that for Heun
+//! - Space: O(steps) for the returned path
 
 /// Advances the solution of `y' = f(t, y)` by one Euler step of size `h`.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::numeric::euler_method::euler_step;
+///
+/// // y' = 3 at y = 2 gives 2 + 0.5 * 3.
+/// assert_eq!(euler_step(|_, _| 3.0, 0.0, 2.0, 0.5), 3.5);
+/// ```
 pub fn euler_step<F>(mut f: F, t: f64, y: f64, h: f64) -> f64
 where
     F: FnMut(f64, f64) -> f64,
@@ -12,6 +35,16 @@ where
 /// returns the `(t, y)` pairs, including the initial point.
 ///
 /// Returns `None` if `steps` is zero or the solution stops being finite.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::numeric::euler_method::euler_solve;
+///
+/// // y' = 2 with y(0) = 1 is y = 1 + 2t, reproduced exactly by Euler.
+/// let path = euler_solve(|_, _| 2.0, 0.0, 1.0, 3.0, 6).unwrap();
+/// assert!((path.last().unwrap().1 - 7.0).abs() < 1e-12);
+/// ```
 pub fn euler_solve<F>(
     mut f: F,
     t0: f64,
@@ -44,6 +77,15 @@ where
 ///
 /// Heun averages the slope at the start and the slope at the Euler predictor,
 /// which makes the method second-order accurate.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::numeric::euler_method::heun_step;
+///
+/// // Heun is exact for y' = 2 from any point.
+/// assert_eq!(heun_step(|_, _| 2.0, 0.0, 1.0, 0.5), 2.0);
+/// ```
 pub fn heun_step<F>(mut f: F, t: f64, y: f64, h: f64) -> f64
 where
     F: FnMut(f64, f64) -> f64,
@@ -56,6 +98,15 @@ where
 /// Solves `y' = f(t, y)` like [`euler_solve`] but with Heun steps, returning the
 /// `(t, y)` pairs. Returns `None` if `steps` is zero or the solution stops being
 /// finite.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::numeric::euler_method::heun_solve;
+///
+/// let path = heun_solve(|_, y| y, 0.0, 1.0, 1.0, 100).unwrap();
+/// assert!((path.last().unwrap().1 - 1f64.exp()).abs() < 1e-4);
+/// ```
 pub fn heun_solve<F>(
     mut f: F,
     t0: f64,
