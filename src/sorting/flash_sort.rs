@@ -1,4 +1,17 @@
 //! Flash sort.
+//!
+//! A distribution sort that works on numbers rather than comparisons. Values are
+//! mapped linearly onto about `0.43 n` classes between the minimum and maximum.
+//! A prefix sum of the class sizes gives each class its region of the array, and
+//! a cycle-leader permutation moves every element into its region in place. The
+//! classes are then almost sorted, so a final insertion sort finishes the job.
+//!
+//! - Time: O(n) on uniformly distributed input, O(n^2) worst case
+//! - Space: O(n) for the class table (`0.43 n` counters), O(1) auxiliary otherwise
+//! - Stable: no
+//!
+//! Only finite values and infinities are meaningful here: NaN is rejected with
+//! [`NotANumber`] because it has no place in the order.
 
 /// Error returned when flash sort is given a NaN, which has no position in the order.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -18,6 +31,25 @@ impl std::error::Error for NotANumber {}
 /// Sorts a slice of floating-point numbers in ascending order using flash sort.
 ///
 /// Returns [`NotANumber`] and leaves `data` untouched if any value is NaN.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::sorting::flash_sort::flash_sort;
+///
+/// let mut v = vec![0.7, -2.0, 0.1, 0.7];
+/// flash_sort(&mut v).unwrap();
+/// assert_eq!(v, [-2.0, 0.1, 0.7, 0.7]);
+/// ```
+///
+/// NaN is refused:
+///
+/// ```
+/// use algoforge::sorting::flash_sort::flash_sort;
+///
+/// let mut v = vec![1.0, f64::NAN];
+/// assert!(flash_sort(&mut v).is_err());
+/// ```
 pub fn flash_sort(data: &mut [f64]) -> Result<(), NotANumber> {
     if let Some(index) = data.iter().position(|x| x.is_nan()) {
         return Err(NotANumber { index });
