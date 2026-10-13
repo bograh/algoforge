@@ -1,8 +1,31 @@
 //! Interpolation search.
-
+//!
+//! Binary search always probes the midpoint. If the values are roughly evenly
+//! spread, a better guess is the proportional position: if the target is 30% of
+//! the way from the first value to the last, look 30% of the way into the range.
+//! The probe is that linear interpolation, and the bounds are narrowed exactly as
+//! in binary search, so the method never fails on correctness, only on speed.
+//!
+//! On uniformly distributed keys the expected number of probes is O(log log n).
+//! Adversarial distributions, such as exponentially growing values, degrade it to
+//! O(n).
+//!
+//! - Time: O(log log n) expected on uniform data, O(n) worst case
+//! - Space: O(1)
+//! - Requires a sorted slice of integers
 /// Returns the index of an element equal to `target` in a sorted slice of integers.
 ///
 /// The probe is computed in `i128`, so the full `i64` range is safe.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::searching::interpolation_search::interpolation_search;
+///
+/// let v: Vec<i64> = (0..10).map(|i| i * 100).collect();
+/// assert_eq!(interpolation_search(&v, 700), Some(7));
+/// assert_eq!(interpolation_search(&v, 750), None);
+/// ```
 pub fn interpolation_search(data: &[i64], target: i64) -> Option<usize> {
     if data.is_empty() {
         return None;
