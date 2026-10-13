@@ -31,3 +31,42 @@ fn is_two_digit_letter(first: u8, second: u8) -> bool {
         _ => false,
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn empty_string_has_one_decoding() {
+        assert_eq!(count_decodings(""), 1);
+    }
+
+    #[test]
+    fn single_digits() {
+        assert_eq!(count_decodings("7"), 1);
+        assert_eq!(count_decodings("0"), 0);
+    }
+
+    #[test]
+    fn pair_can_be_one_or_two_letters() {
+        assert_eq!(count_decodings("12"), 2);
+    }
+
+    #[test]
+    fn classic_example() {
+        assert_eq!(count_decodings("226"), 3);
+        assert_eq!(count_decodings("11106"), 2);
+    }
+
+    #[test]
+    fn leading_zero_and_invalid_pairs() {
+        assert_eq!(count_decodings("06"), 0);
+        assert_eq!(count_decodings("27"), 1);
+        assert_eq!(count_decodings("30"), 0);
+    }
+
+    #[test]
+    fn non_digit_input_has_no_decoding() {
+        assert_eq!(count_decodings("1x2"), 0);
+    }
+}
