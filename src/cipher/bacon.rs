@@ -44,3 +44,46 @@ fn letter_index(c: char) -> Option<u8> {
         _ => None,
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn encodes_worked_example() {
+        assert_eq!(encode("HELLO"), "AABBBAABAAABABBABABBABBBA");
+    }
+
+    #[test]
+    fn first_and_last_letters() {
+        assert_eq!(encode("a"), "AAAAA");
+        assert_eq!(encode("Z"), "BBAAB");
+    }
+
+    #[test]
+    fn ignores_case_and_non_letters() {
+        assert_eq!(encode("Bacon!"), encode("BACON"));
+        assert_eq!(encode("1 2 3"), "");
+    }
+
+    #[test]
+    fn decodes_back_to_uppercase_letters() {
+        assert_eq!(
+            decode("AABBBAABAAABABBABABBABBBA").as_deref(),
+            Some("HELLO")
+        );
+    }
+
+    #[test]
+    fn rejects_bad_length_symbols_and_out_of_range_groups() {
+        assert_eq!(decode("AABBB AAB"), None);
+        assert_eq!(decode("AABBC"), None);
+        assert_eq!(decode("BBBBB"), None);
+    }
+
+    #[test]
+    fn round_trips_the_alphabet() {
+        let alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+        assert_eq!(decode(&encode(alphabet)).as_deref(), Some(alphabet));
+    }
+}
