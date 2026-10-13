@@ -1,6 +1,27 @@
 //! Sentinel linear search.
-
+//!
+//! A plain linear search checks for the end of the data on every step. The sentinel
+//! trick appends the target after the last element, so the scan is guaranteed to
+//! stop at a match. After the scan the sentinel is removed, and the answer is
+//! reported as a hit only if it lies inside the original data.
+//!
+//! The vector is borrowed mutably because it is briefly extended. Its contents are
+//! unchanged when the function returns.
+//!
+//! - Time: O(n) worst and average, O(1) best
+//! - Space: O(1) extra (one temporary slot)
 /// Returns the index of the first element equal to `target`, if any.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::searching::sentinel_linear_search::sentinel_linear_search;
+///
+/// let mut v = vec![8, 3, 5];
+/// assert_eq!(sentinel_linear_search(&mut v, 5), Some(2));
+/// assert_eq!(sentinel_linear_search(&mut v, 4), None);
+/// assert_eq!(v, [8, 3, 5]);
+/// ```
 pub fn sentinel_linear_search<T: PartialEq>(data: &mut Vec<T>, target: T) -> Option<usize> {
     let n = data.len();
     data.push(target);
