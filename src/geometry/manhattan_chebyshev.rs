@@ -1,7 +1,25 @@
 //! Manhattan (L1) and Chebyshev (L-infinity) distances between integer points.
+//!
+//! For two points with coordinates `a` and `b`, the Manhattan distance is the sum
+//! of coordinate differences, the distance a grid walker must travel. The
+//! Chebyshev distance is the largest coordinate difference, the number of king
+//! moves on a chessboard. Differences are taken with `abs_diff`, so the full
+//! `i64` range never overflows on the way to `u64`. Only the Manhattan sum can
+//! overflow, which is reported as `None`.
+//!
+//! - Time: O(d) for points of dimension d
+//! - Space: O(1)
 
 /// Returns the Manhattan distance between `a` and `b`, or `None` if their
 /// dimensions differ or the sum does not fit in `u64`.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::geometry::manhattan_chebyshev::manhattan;
+///
+/// assert_eq!(manhattan(&[0, 0], &[3, 4]), Some(7));
+/// ```
 pub fn manhattan(a: &[i64], b: &[i64]) -> Option<u64> {
     if a.len() != b.len() {
         return None;
@@ -13,6 +31,14 @@ pub fn manhattan(a: &[i64], b: &[i64]) -> Option<u64> {
 
 /// Returns the Chebyshev distance between `a` and `b`, or `None` if their
 /// dimensions differ.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::geometry::manhattan_chebyshev::chebyshev;
+///
+/// assert_eq!(chebyshev(&[0, 0], &[3, 4]), Some(4));
+/// ```
 pub fn chebyshev(a: &[i64], b: &[i64]) -> Option<u64> {
     if a.len() != b.len() {
         return None;
