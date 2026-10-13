@@ -27,7 +27,8 @@ impl Complex {
 
     /// Returns the magnitude `|z|`.
     pub fn abs(self) -> f64 {
-        (self.re * self.re + self.im * self.im).sqrt()
+        // hypot avoids overflow when the squares of the parts would not fit in an f64.
+        self.re.hypot(self.im)
     }
 
     /// Returns the argument (angle from the positive real axis) in `(-pi, pi]`.
@@ -129,6 +130,13 @@ mod tests {
         assert!((z.abs() - 5.0).abs() < 1e-9);
         assert!(close(z.conj(), Complex::new(3.0, -4.0)));
         assert!((Complex::new(0.0, 1.0).arg() - PI / 2.0).abs() < 1e-9);
+    }
+
+    #[test]
+    fn magnitude_does_not_overflow_for_large_parts() {
+        let z = Complex::new(3e200, 4e200);
+        let expected = 5e200;
+        assert!((z.abs() - expected).abs() <= 1e-9 * expected);
     }
 
     #[test]
