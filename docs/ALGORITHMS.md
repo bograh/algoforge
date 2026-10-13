@@ -80,6 +80,7 @@
 - [`edmonds_karp`](../src/graph/edmonds_karp.rs): Maximum flow in a capacitated directed network by shortest augmenting paths in O(V * E^2), with a minimum cut helper.
 - [`floyd_warshall`](../src/graph/floyd_warshall.rs): All-pairs shortest paths over weighted directed edges with negative weights in O(V^3), with negative cycle detection.
 - [`hopcroft_karp`](../src/graph/hopcroft_karp.rs): Maximum bipartite matching by augmenting along many shortest paths per phase; O(E sqrt V) time.
+- [`hungarian`](../src/graph/hungarian.rs): Minimum-cost assignment of rows to distinct columns using potentials and augmenting paths; O(n^2 m) for an n-by-m cost matrix with n <= m.
 - [`johnson`](../src/graph/johnson.rs): All-pairs shortest paths on sparse graphs with negative weights in O(V * E log V), via Bellman-Ford reweighting and Dijkstra.
 - [`kosaraju_scc`](../src/graph/kosaraju_scc.rs): Strongly connected components via two DFS passes over a graph and its reverse in O(V + E), returned in topological order.
 - [`kruskal_mst`](../src/graph/kruskal_mst.rs): Minimum spanning tree by sorting edges and joining components with union-find in O(E log E), plus a forest variant.
