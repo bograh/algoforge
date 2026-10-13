@@ -10,6 +10,7 @@ pub mod circular_buffer;
 pub mod deque;
 pub mod fenwick_tree;
 pub mod indexed_priority_queue;
+pub mod interval_set;
 pub mod lazy_segment_tree;
 pub mod lfu_cache;
 pub mod lru_cache;
