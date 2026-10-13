@@ -117,3 +117,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `bits::count_leading_zeros`: Count leading zeros
 - `geometry::rotating_calipers`: Rotating calipers diameter
 - `cipher::autokey`: Autokey cipher
+- `dp::rod_cutting`: Rod cutting
