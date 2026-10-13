@@ -3,6 +3,7 @@
 pub mod aho_corasick;
 pub mod boyer_moore_horspool;
 pub mod damerau_levenshtein;
+pub mod hamming_str;
 pub mod kmp;
 pub mod lcp_array;
 pub mod levenshtein;
