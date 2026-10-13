@@ -1,8 +1,25 @@
 //! Longest common substring of two sequences.
+//!
+//! Dynamic programming over pairs of positions: `L[i][j]` is the length of the
+//! common run ending at `a[i - 1]` and `b[j - 1]`, which is `L[i - 1][j - 1] + 1`
+//! on a match and `0` otherwise. The table is kept as two rolling rows, and the
+//! best run is tracked while filling it.
+//!
+//! - Time: O(n * m)
+//! - Space: O(m) for the two rows
+//! - Operates on any slice of `T: PartialEq`
 
 /// Returns a longest contiguous run that appears in both `a` and `b`, taken from
 /// `a`. When several runs share the maximum length, the one ending earliest in
 /// `a` is returned. Returns an empty slice when nothing is shared.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::strings::longest_common_substring::longest_common_substring;
+///
+/// assert_eq!(longest_common_substring(b"abcdxyz", b"xyzabcd"), b"abcd");
+/// ```
 pub fn longest_common_substring<'a, T: PartialEq>(a: &'a [T], b: &[T]) -> &'a [T] {
     let (start, _, len) = longest_common_substring_positions(a, b);
     &a[start..start + len]
@@ -10,6 +27,14 @@ pub fn longest_common_substring<'a, T: PartialEq>(a: &'a [T], b: &[T]) -> &'a [T
 
 /// Like [`longest_common_substring`], but returns `(start_in_a, start_in_b, len)`.
 /// For nothing shared, the result is `(0, 0, 0)`.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::strings::longest_common_substring::longest_common_substring_positions;
+///
+/// assert_eq!(longest_common_substring_positions(b"abcdxyz", b"xyzabcd"), (0, 3, 4));
+/// ```
 pub fn longest_common_substring_positions<T: PartialEq>(a: &[T], b: &[T]) -> (usize, usize, usize) {
     let mut prev = vec![0; b.len() + 1];
     let mut cur = vec![0; b.len() + 1];
