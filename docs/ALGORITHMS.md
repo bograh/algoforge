@@ -159,6 +159,7 @@
 - [`matrix_inverse`](../src/numeric/matrix_inverse.rs): Inverts a square matrix by Gauss-Jordan elimination on [A | I] with partial pivoting; O(n^3) time, O(n^2) space.
 - [`matrix`](../src/numeric/matrix.rs): Dense row-major matrix type with shape-checked multiplication, transpose and fast exponentiation; O(m k n) per product, O(log e) products for a power.
 - [`newton_raphson`](../src/numeric/newton_raphson.rs): Finds a root of a differentiable function by following tangent lines; quadratic convergence near simple roots, O(k) evaluations.
+- [`runge_kutta`](../src/numeric/runge_kutta.rs): Classical fourth-order Runge-Kutta solver for scalar ODEs with fixed step; O(h^4) global error, four slope evaluations per step.
 - [`secant`](../src/numeric/secant.rs): Derivative-free root finder that replaces Newton's slope with a secant through the last two iterates; superlinear convergence, O(k) evaluations.
 - [`simpson`](../src/numeric/simpson.rs): Numerical integration with parabolic panels; exact for cubics, O(h^4) error, O(n) evaluations plus an adaptive variant.
 - [`trapezoidal`](../src/numeric/trapezoidal.rs): Numerical integration by joining samples with straight chords; O(h^2) error, O(n) evaluations.
