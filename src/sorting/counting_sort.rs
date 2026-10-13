@@ -49,3 +49,46 @@ where
     data.clone_from_slice(&out);
     Some(())
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn sorts_empty_and_single() {
+        let mut empty: Vec<u32> = vec![];
+        counting_sort(&mut empty);
+        assert!(empty.is_empty());
+        let mut one = vec![7];
+        counting_sort(&mut one);
+        assert_eq!(one, [7]);
+    }
+
+    #[test]
+    fn sorts_values_with_duplicates() {
+        let mut v = vec![5, 3, 8, 3, 1, 9, 0];
+        counting_sort(&mut v);
+        assert_eq!(v, [0, 1, 3, 3, 5, 8, 9]);
+    }
+
+    #[test]
+    fn sorts_reversed() {
+        let mut v: Vec<u32> = (0..50).rev().collect();
+        counting_sort(&mut v);
+        assert_eq!(v, (0..50).collect::<Vec<_>>());
+    }
+
+    #[test]
+    fn by_key_is_stable() {
+        let mut v = vec![("b", 2), ("a", 1), ("c", 2), ("d", 0), ("e", 1)];
+        assert_eq!(counting_sort_by_key(&mut v, 2, |p| p.1), Some(()));
+        assert_eq!(v, [("d", 0), ("a", 1), ("e", 1), ("b", 2), ("c", 2)]);
+    }
+
+    #[test]
+    fn by_key_rejects_out_of_range_keys_without_touching_data() {
+        let mut v = vec![3, 1, 4];
+        assert_eq!(counting_sort_by_key(&mut v, 3, |&x| x), None);
+        assert_eq!(v, [3, 1, 4]);
+    }
+}
