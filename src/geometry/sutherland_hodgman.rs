@@ -1,4 +1,15 @@
 //! Sutherland-Hodgman clipping of a polygon against a convex polygon.
+//!
+//! The subject polygon is clipped one clip edge at a time. For each edge, every
+//! subject edge `prev -> cur` contributes the output points that lie on the
+//! inside half-plane: the crossing point when the edge enters or leaves the
+//! half-plane, and `cur` when it is inside. Clipping against a convex region
+//! keeps the result a single polygon, though it may contain degenerate edges
+//! along the clip boundary.
+//!
+//! - Time: O(n * m) for a subject of n vertices and a clip of m vertices
+//! - Space: O(n + m) for the intermediate polygons
+//! - The clip polygon must be convex; either winding order is accepted
 
 /// A point as `(x, y)`.
 type Point = (f64, f64);
@@ -10,6 +21,17 @@ const EPS: f64 = 1e-12;
 ///
 /// `clip` must be convex. Either winding is accepted. A clip with fewer than
 /// three vertices clips everything away.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::geometry::sutherland_hodgman::clip_polygon;
+///
+/// let subject = [(0.0, 0.0), (2.0, 0.0), (2.0, 2.0), (0.0, 2.0)];
+/// let clip = [(1.0, 1.0), (3.0, 1.0), (3.0, 3.0), (1.0, 3.0)];
+/// let clipped = clip_polygon(&subject, &clip);
+/// assert_eq!(clipped.len(), 4);
+/// ```
 pub fn clip_polygon(subject: &[Point], clip: &[Point]) -> Vec<Point> {
     if clip.len() < 3 {
         return Vec::new();
