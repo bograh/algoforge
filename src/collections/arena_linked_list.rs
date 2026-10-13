@@ -1,4 +1,14 @@
 //! Arena linked list.
+//!
+//! Nodes are stored in one `Vec` and point at their neighbours by index instead
+//! of by pointer. This keeps the list entirely safe code, and it keeps all nodes
+//! in one allocation that is reused: a popped node goes onto a free list and the
+//! next push takes its slot back. Each node has a `prev` and a `next` index, so
+//! the list is doubly linked, with separate head and tail indices.
+//!
+//! - `push_*`, `pop_*`, `front`, `back`, `len`: O(1) amortised
+//! - `iter`: O(1) per step
+//! - Space: O(peak length); freed slots are reused rather than returned
 
 /// A doubly linked list whose nodes live in a `Vec` and refer to each other by index.
 #[derive(Debug)]
@@ -92,6 +102,17 @@ impl<T> ArenaList<T> {
     }
 
     /// Adds `elem` to the front of the list.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use algoforge::collections::arena_linked_list::ArenaList;
+    ///
+    /// let mut list = ArenaList::new();
+    /// list.push_back(2);
+    /// list.push_front(1);
+    /// assert_eq!(list.front(), Some(&1));
+    /// ```
     pub fn push_front(&mut self, elem: T) {
         let index = self.alloc(elem);
         self.nodes[index].next = self.head;
@@ -158,6 +179,18 @@ impl<T> ArenaList<T> {
     }
 
     /// Iterates over the elements from front to back.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use algoforge::collections::arena_linked_list::ArenaList;
+    ///
+    /// let mut list = ArenaList::new();
+    /// list.push_back(1);
+    /// list.push_back(2);
+    /// let values: Vec<i32> = list.iter().copied().collect();
+    /// assert_eq!(values, [1, 2]);
+    /// ```
     pub fn iter(&self) -> Iter<'_, T> {
         Iter {
             nodes: &self.nodes,
