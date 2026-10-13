@@ -249,3 +249,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `strings::longest_unique_substring`: Longest substring without repeating characters
 - `cipher::hill`: Hill cipher
 - `math::fibonacci_doubling`: Fibonacci by fast doubling
+- `numeric::pearson_correlation`: Pearson correlation
