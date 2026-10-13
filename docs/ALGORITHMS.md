@@ -103,6 +103,7 @@
 - [`point`](../src/geometry/point.rs): 2D point and vector type with arithmetic, dot and cross products, and distances in O(1).
 - [`polygon_centroid`](../src/geometry/polygon_centroid.rs): Area centroid of a simple polygon via the shoelace-weighted formula, with a relative zero-area check, O(n).
 - [`polygon_perimeter`](../src/geometry/polygon_perimeter.rs): Sum of closed polygon edge lengths with wrap-around from the last vertex to the first, O(n).
+- [`rectangle_overlap`](../src/geometry/rectangle_overlap.rs): Intersection and overlap test for axis-aligned rectangles, in O(1) time.
 - [`rotating_calipers`](../src/geometry/rotating_calipers.rs): Farthest pair of vertices in a convex polygon found in O(n) by walking two calipers around the hull.
 - [`segment_intersection`](../src/geometry/segment_intersection.rs): Tests whether two line segments intersect using orientation tests, in O(1).
 - [`shoelace_area`](../src/geometry/shoelace_area.rs): Signed and unsigned polygon area via the shoelace formula, in O(n) time and O(1) space.
