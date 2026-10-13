@@ -24,6 +24,7 @@ pub mod rotation_check;
 pub mod run_length_encoding;
 pub mod soundex;
 pub mod suffix_array;
+pub mod text_justify;
 pub mod trie;
 pub mod wildcard_match;
 pub mod word_frequency;
