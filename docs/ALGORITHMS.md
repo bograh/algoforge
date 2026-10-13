@@ -184,6 +184,7 @@
 - [`one_time_pad`](../src/cipher/one_time_pad.rs): XOR one-time pad with a stateful pad that never reuses key bytes, in O(n) time.
 - [`playfair`](../src/cipher/playfair.rs): Digraph substitution over a 5x5 key square with J folded into I, encrypt and decrypt in O(n) time for a 25-letter square.
 - [`polybius`](../src/cipher/polybius.rs): Encodes letters as row and column digit pairs on a 5x5 grid with J folded into I, linear time in the text length.
+- [`porta`](../src/cipher/porta.rs): Polyalphabetic cipher with 13 self-inverse alphabets chosen by key letter pairs; O(n) time.
 - [`rail_fence`](../src/cipher/rail_fence.rs): Zig-zag transposition across a number of rails, encrypted by reading rails in turn, in O(n) time and space.
 - [`rot13`](../src/cipher/rot13.rs): Self-inverse letter rotation by 13 places, applied to text or bytes in O(n) time.
 - [`scytale`](../src/cipher/scytale.rs): Columnar transposition cipher modelled on the Spartan scytale rod, in O(n) time.
