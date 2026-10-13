@@ -1,7 +1,39 @@
 //! Rail fence (zig-zag) transposition cipher.
+//!
+//! The rail fence is a transposition cipher. The plaintext is written
+//! diagonally down and up across a fixed number of rails, like a fence, and the
+//! ciphertext is the rails read one after another from top to bottom. The
+//! letters are unchanged, only their order moves, so letter frequencies
+//! survive and the cipher is weak against anyone who can guess the rail count.
+//!
+//! The rail that character `i` lands on follows a zig-zag with period
+//! `2 * (rails - 1)`. Rail `r` is `min(i mod p, p - (i mod p))` with `p` the
+//! period. That gives the rail for each position without building a grid.
+//! [`decrypt`] uses the same rule. It counts how many characters each rail
+//! holds, cuts the ciphertext into those rows, and replays the zig-zag to pull
+//! characters back in order.
+//!
+//! Zero rails has no meaning, so both functions return `None`. One rail leaves
+//! the text as it is. Characters are treated as Unicode scalar values, so
+//! multi-byte text is handled one character at a time.
+//!
+//! - Time: O(n) for both directions
+//! - Space: O(n) for the output and the per-rail buffers
 
 /// Writes `text` in a zig-zag over `rails` rows and reads the rows top to bottom.
+///
 /// Returns `None` if `rails` is zero.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::cipher::rail_fence::encrypt;
+///
+/// assert_eq!(
+///     encrypt("WEAREDISCOVEREDFLEEATONCE", 3).as_deref(),
+///     Some("WECRLTEERDSOEEFEAOCAIVDEN")
+/// );
+/// ```
 pub fn encrypt(text: &str, rails: usize) -> Option<String> {
     if rails == 0 {
         return None;
@@ -17,7 +49,16 @@ pub fn encrypt(text: &str, rails: usize) -> Option<String> {
 }
 
 /// Reverses [`encrypt`] for the same number of rails.
+///
 /// Returns `None` if `rails` is zero.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::cipher::rail_fence::decrypt;
+///
+/// assert_eq!(decrypt("ACEBDF", 2).as_deref(), Some("ABCDEF"));
+/// ```
 pub fn decrypt(cipher: &str, rails: usize) -> Option<String> {
     if rails == 0 {
         return None;
