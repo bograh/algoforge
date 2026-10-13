@@ -264,6 +264,7 @@
 - [`interleaving_strings`](../src/dp/interleaving_strings.rs): Checks whether a string is an order-preserving interleaving of two others via a prefix DP, O(m*n) time and O(min(m, n)) space.
 - [`kadane`](../src/dp/kadane.rs): Finds the maximum sum over non-empty contiguous subarrays in one pass, O(n) time and O(1) space.
 - [`knapsack_01`](../src/dp/knapsack_01.rs): Maximum value of items chosen at most once each under a weight capacity; O(n * W) time and O(W) space.
+- [`longest_bitonic_subsequence`](../src/dp/longest_bitonic_subsequence.rs): Longest subsequence that strictly rises then falls, via rising and falling run tables, O(n^2) time and O(n) space.
 - [`longest_common_subsequence`](../src/dp/longest_common_subsequence.rs): Length and one witness of the longest subsequence shared by two sequences; O(n * m) time, O(n * m) table with O(min(n, m)) length-only space.
 - [`longest_increasing_subsequence`](../src/dp/longest_increasing_subsequence.rs): Longest strictly increasing subsequence with one witness; O(n^2) table DP, refined to O(n log n) patience sorting.
 - [`longest_palindromic_subsequence`](../src/dp/longest_palindromic_subsequence.rs): Length of the longest subsequence that reads the same both ways, O(n^2) time and O(n) space over any equality-comparable items.
