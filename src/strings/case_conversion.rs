@@ -1,6 +1,26 @@
 //! Case conversion between snake, kebab, camel, Pascal and title case.
+//!
+//! Every conversion goes through one tokenizer, [`split_words`], which turns
+//! the input into lowercase words. It treats any non-alphanumeric character as
+//! a separator and starts a new word at a case boundary: a lowercase letter
+//! followed by an uppercase one (`fooBar`), or an uppercase letter that ends an
+//! acronym (`HTTPRequest` splits before `R`). Each style is then just a
+//! different way of joining the words.
+//!
+//! - Time: O(n) in the length of the input
+//! - Space: O(n) for the word list and output
+//! - Digits end a word, so an uppercase letter after one starts a new word
+//!   (`version2Beta` gives `version2`, `beta`)
 
 /// Splits text into lowercase words on separators and case boundaries.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::strings::case_conversion::split_words;
+///
+/// assert_eq!(split_words("parseHTTPRequest"), ["parse", "http", "request"]);
+/// ```
 pub fn split_words(input: &str) -> Vec<String> {
     let chars: Vec<char> = input.chars().collect();
     let mut words = Vec::new();
@@ -31,16 +51,40 @@ pub fn split_words(input: &str) -> Vec<String> {
 }
 
 /// Converts text to `snake_case`.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::strings::case_conversion::to_snake_case;
+///
+/// assert_eq!(to_snake_case("parseHTTPRequest"), "parse_http_request");
+/// ```
 pub fn to_snake_case(input: &str) -> String {
     split_words(input).join("_")
 }
 
 /// Converts text to `kebab-case`.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::strings::case_conversion::to_kebab_case;
+///
+/// assert_eq!(to_kebab_case("some_var name"), "some-var-name");
+/// ```
 pub fn to_kebab_case(input: &str) -> String {
     split_words(input).join("-")
 }
 
 /// Converts text to `camelCase`.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::strings::case_conversion::to_camel_case;
+///
+/// assert_eq!(to_camel_case("user_id-token"), "userIdToken");
+/// ```
 pub fn to_camel_case(input: &str) -> String {
     let mut out = String::new();
     for (i, word) in split_words(input).iter().enumerate() {
@@ -54,11 +98,27 @@ pub fn to_camel_case(input: &str) -> String {
 }
 
 /// Converts text to `PascalCase`.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::strings::case_conversion::to_pascal_case;
+///
+/// assert_eq!(to_pascal_case("user_id-token"), "UserIdToken");
+/// ```
 pub fn to_pascal_case(input: &str) -> String {
     split_words(input).iter().map(|w| capitalize(w)).collect()
 }
 
 /// Converts text to `Title Case`, with each word capitalized and separated by spaces.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::strings::case_conversion::to_title_case;
+///
+/// assert_eq!(to_title_case("the_quick-brown fox"), "The Quick Brown Fox");
+/// ```
 pub fn to_title_case(input: &str) -> String {
     split_words(input)
         .iter()
