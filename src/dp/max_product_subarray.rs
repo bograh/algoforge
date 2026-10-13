@@ -1,6 +1,8 @@
 //! Maximum product subarray.
 
 /// Returns the largest product of a non-empty contiguous run of `values`.
+///
+/// Returns `None` for empty input, or if an intermediate product overflows `i64`.
 pub fn max_product_subarray(values: &[i64]) -> Option<i64> {
     let (&first, rest) = values.split_first()?;
     // Track the largest and smallest products of subarrays ending here: a negative
@@ -9,8 +11,8 @@ pub fn max_product_subarray(values: &[i64]) -> Option<i64> {
     let mut min_here = first;
     let mut best = first;
     for &value in rest {
-        let scaled_max = max_here * value;
-        let scaled_min = min_here * value;
+        let scaled_max = max_here.checked_mul(value)?;
+        let scaled_min = min_here.checked_mul(value)?;
         max_here = scaled_max.max(scaled_min).max(value);
         min_here = scaled_max.min(scaled_min).min(value);
         best = best.max(max_here);
@@ -48,5 +50,11 @@ mod tests {
     #[test]
     fn all_positive_multiplies_everything() {
         assert_eq!(max_product_subarray(&[1, 2, 3, 4]), Some(24));
+    }
+
+    #[test]
+    fn overflow_is_reported() {
+        assert_eq!(max_product_subarray(&[i64::MAX, 2]), None);
+        assert_eq!(max_product_subarray(&[i64::MAX, -1]), Some(i64::MAX));
     }
 }
