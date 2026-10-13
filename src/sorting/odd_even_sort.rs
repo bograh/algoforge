@@ -1,13 +1,46 @@
 //! Odd-even sort.
+//!
+//! Also called brick sort. It is a parallel-friendly relative of bubble sort. Each
+//! round has two phases: first every pair starting at an even index is compared and
+//! swapped if out of order, then every pair starting at an odd index. Within a
+//! phase the pairs are disjoint, so all their comparisons could run at once on
+//! parallel hardware. The rounds repeat until a full round makes no swaps.
+//!
+//! On a single thread the algorithm is just as slow as bubble sort, but its
+//! structure is what matters for SIMD and parallel implementations.
+//!
+//! - Time: O(n^2) worst and average, O(n) best (already sorted input)
+//! - Space: O(1)
+//! - Stable: yes, a swap only happens between strictly out-of-order neighbours
 
 use std::cmp::Ordering;
 
 /// Sorts a slice in ascending order by alternating compare-swaps on even and odd pairs.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::sorting::odd_even_sort::odd_even_sort;
+///
+/// let mut v = vec![6, 1, 4, 2, 5];
+/// odd_even_sort(&mut v);
+/// assert_eq!(v, [1, 2, 4, 5, 6]);
+/// ```
 pub fn odd_even_sort<T: Ord>(data: &mut [T]) {
     odd_even_sort_by(data, |a, b| a.cmp(b));
 }
 
 /// Sorts a slice with a custom comparator using odd-even sort.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::sorting::odd_even_sort::odd_even_sort_by;
+///
+/// let mut v = vec![1, 3, 2];
+/// odd_even_sort_by(&mut v, |a, b| b.cmp(a));
+/// assert_eq!(v, [3, 2, 1]);
+/// ```
 pub fn odd_even_sort_by<T, F>(data: &mut [T], mut compare: F)
 where
     F: FnMut(&T, &T) -> Ordering,
@@ -31,6 +64,16 @@ where
 }
 
 /// Sorts a slice by a key extracted from each element using odd-even sort.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::sorting::odd_even_sort::odd_even_sort_by_key;
+///
+/// let mut v = vec!["ccc", "a", "bb"];
+/// odd_even_sort_by_key(&mut v, |s| s.len());
+/// assert_eq!(v, ["a", "bb", "ccc"]);
+/// ```
 pub fn odd_even_sort_by_key<T, K, F>(data: &mut [T], mut key: F)
 where
     K: Ord,
