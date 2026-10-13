@@ -176,6 +176,7 @@
 - [`gaussian_elimination`](../src/numeric/gaussian_elimination.rs): Solves dense linear systems by forward elimination with partial pivoting and back substitution; O(n^3) time, O(n^2) space.
 - [`horner`](../src/numeric/horner.rs): Evaluates a polynomial with n multiplications by nesting the coefficients, plus a combined value-and-derivative pass; O(n) time, O(1) space.
 - [`lagrange_interpolation`](../src/numeric/lagrange_interpolation.rs): Builds the unique polynomial through n points; O(n^2) setup with barycentric weights, then O(n) per evaluation.
+- [`lcg`](../src/numeric/lcg.rs): 64-bit LCG with MMIX constants returning raw u64, unit floats and unbiased bounded integers; O(1) per value.
 - [`linear_regression`](../src/numeric/linear_regression.rs): Ordinary least squares straight-line fit with centred sums and an R-squared measure; O(n) time, O(1) space.
 - [`lu_decomposition`](../src/numeric/lu_decomposition.rs): Factorises a square matrix as P*A = L*U with partial pivoting; O(n^3) once, then O(n^2) per solve.
 - [`matrix_inverse`](../src/numeric/matrix_inverse.rs): Inverts a square matrix by Gauss-Jordan elimination on [A | I] with partial pivoting; O(n^3) time, O(n^2) space.

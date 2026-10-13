@@ -7,6 +7,7 @@ pub mod euler_method;
 pub mod gaussian_elimination;
 pub mod horner;
 pub mod lagrange_interpolation;
+pub mod lcg;
 pub mod linear_regression;
 pub mod lu_decomposition;
 pub mod matrix;
