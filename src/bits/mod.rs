@@ -1,5 +1,6 @@
 //! Bit manipulation utilities.
 
+pub mod bit_set;
 pub mod gray_code;
 pub mod is_power_of_two;
 pub mod next_power_of_two;
