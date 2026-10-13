@@ -285,6 +285,7 @@
 - [`lru_cache`](../src/collections/lru_cache.rs): Least-recently-used cache on an index-linked list with O(1) expected get, put and eviction.
 - [`monotonic_queue`](../src/collections/monotonic_queue.rs): FIFO window with amortised O(1) push and pop, O(1) max and min, and O(n) sliding window extremes.
 - [`open_addressing_map`](../src/collections/open_addressing_map.rs): Hash map with linear probing and tombstones over a Vec of slots, O(1) expected operations.
+- [`persistent_stack`](../src/collections/persistent_stack.rs): Immutable LIFO stack of shared Rc nodes with O(1) push, pop and peek; old versions stay valid.
 - [`segment_tree`](../src/collections/segment_tree.rs): Bottom-up segment tree over any associative combine, O(log n) point update and range query.
 - [`singly_linked_list`](../src/collections/singly_linked_list.rs): Owning singly linked list built from Option<Box<Node>>, with O(1) push and pop at the front, O(n) push at the back and iterative drop.
 - [`skip_list`](../src/collections/skip_list.rs): Ordered map built on a randomised multi-level linked list, O(log n) expected get, insert and remove.
