@@ -4,13 +4,8 @@
 /// Returns `None` if `key` is empty.
 pub fn encrypt(text: &str, key: &str) -> Option<String> {
     let chars: Vec<char> = text.chars().collect();
-    let key: Vec<char> = key.chars().collect();
-    if key.is_empty() {
-        return None;
-    }
-    let mut order: Vec<usize> = (0..key.len()).collect();
-    order.sort_by_key(|&j| key[j]);
-    let k = key.len();
+    let order = column_order(key)?;
+    let k = order.len();
     Some(
         order
             .iter()
@@ -22,13 +17,8 @@ pub fn encrypt(text: &str, key: &str) -> Option<String> {
 /// Reverses [`encrypt`] for the same `key`. Returns `None` if `key` is empty.
 pub fn decrypt(cipher: &str, key: &str) -> Option<String> {
     let chars: Vec<char> = cipher.chars().collect();
-    let key: Vec<char> = key.chars().collect();
-    if key.is_empty() {
-        return None;
-    }
-    let mut order: Vec<usize> = (0..key.len()).collect();
-    order.sort_by_key(|&j| key[j]);
-    let (n, k) = (chars.len(), key.len());
+    let order = column_order(key)?;
+    let (n, k) = (chars.len(), order.len());
     let mut slots: Vec<Option<char>> = vec![None; n];
     let mut offset = 0;
     for &j in &order {
@@ -39,6 +29,19 @@ pub fn decrypt(cipher: &str, key: &str) -> Option<String> {
         offset += len;
     }
     slots.into_iter().collect()
+}
+
+/// Column indices of `key` in the order they are read: sorted by letter.
+///
+/// The sort is stable, so repeated letters keep their left-to-right order.
+fn column_order(key: &str) -> Option<Vec<usize>> {
+    let key: Vec<char> = key.chars().collect();
+    if key.is_empty() {
+        return None;
+    }
+    let mut order: Vec<usize> = (0..key.len()).collect();
+    order.sort_by_key(|&j| key[j]);
+    Some(order)
 }
 
 #[cfg(test)]
@@ -88,5 +91,11 @@ mod tests {
     fn key_longer_than_text() {
         assert_eq!(encrypt("ab", "zyx").as_deref(), Some("ba"));
         assert_eq!(decrypt("ba", "zyx").as_deref(), Some("ab"));
+    }
+
+    #[test]
+    fn repeated_key_letters_keep_left_to_right_order() {
+        assert_eq!(encrypt("ABCDEF", "BAB").as_deref(), Some("BEADCF"));
+        assert_eq!(decrypt("BEADCF", "BAB").as_deref(), Some("ABCDEF"));
     }
 }
