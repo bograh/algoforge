@@ -21,6 +21,32 @@ impl SparseVector {
         }
     }
 
+    /// Builds a vector from `(index, value)` pairs in any order.
+    ///
+    /// Repeated indices are summed and entries that end up zero are dropped.
+    /// Returns `None` if an index is out of range or a sum overflows.
+    pub fn from_entries<I>(dimension: usize, entries: I) -> Option<Self>
+    where
+        I: IntoIterator<Item = (usize, i64)>,
+    {
+        let mut pairs: Vec<(usize, i64)> = entries.into_iter().collect();
+        if pairs.iter().any(|&(index, _)| index >= dimension) {
+            return None;
+        }
+        pairs.sort_by_key(|&(index, _)| index);
+        let mut vector = Self::with_dimension(dimension);
+        for (index, value) in pairs {
+            match vector.entries.last_mut() {
+                Some((last, total)) if *last == index => {
+                    *total = total.checked_add(value)?;
+                }
+                _ => vector.entries.push((index, value)),
+            }
+        }
+        vector.entries.retain(|&(_, value)| value != 0);
+        Some(vector)
+    }
+
     /// Returns the dimension of the vector, including its zero entries.
     pub fn len(&self) -> usize {
         self.dimension
@@ -226,5 +252,26 @@ mod tests {
         let one = vector(2, &[(0, 1)]);
         assert_eq!(big.add(&one), None);
         assert_eq!(big.dot(&big), None);
+    }
+
+    #[test]
+    fn from_entries_sums_duplicates_and_drops_zeros() {
+        let v = SparseVector::from_entries(6, [(4, 2), (1, 5), (4, -2), (1, 1)]).unwrap();
+        assert_eq!(v.get(1), Some(6));
+        assert_eq!(v.get(4), Some(0));
+        assert_eq!(v.nnz(), 1);
+        let items: Vec<(usize, i64)> = v.iter().map(|(i, &x)| (i, x)).collect();
+        assert_eq!(items, [(1, 6)]);
+    }
+
+    #[test]
+    fn from_entries_rejects_out_of_range_indices() {
+        assert!(SparseVector::from_entries(3, [(3, 1)]).is_none());
+        assert!(SparseVector::from_entries(3, [(2, 1)]).is_some());
+    }
+
+    #[test]
+    fn from_entries_reports_overflow_in_duplicates() {
+        assert!(SparseVector::from_entries(2, [(0, i64::MAX), (0, 1)]).is_none());
     }
 }
