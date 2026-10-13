@@ -2,6 +2,33 @@
 
 /// Replaces each letter with `key - letter (mod 26)`, using the key letters in turn.
 /// Returns `None` if `key` contains no ASCII letters.
-pub fn encrypt(_text: &str, _key: &str) -> Option<String> {
-    todo!()
+pub fn encrypt(text: &str, key: &str) -> Option<String> {
+    let shifts: Vec<u8> = key.chars().filter_map(letter_index).collect();
+    if shifts.is_empty() {
+        return None;
+    }
+    let mut out = String::with_capacity(text.len());
+    let mut used = 0;
+    for c in text.chars() {
+        match c {
+            'a'..='z' | 'A'..='Z' => {
+                let base = if c.is_ascii_lowercase() { b'a' } else { b'A' };
+                let plain = c as u8 - base;
+                let key_letter = shifts[used % shifts.len()];
+                used += 1;
+                out.push(char::from(base + (key_letter + 26 - plain) % 26));
+            }
+            _ => out.push(c),
+        }
+    }
+    Some(out)
+}
+
+/// Index (0 to 25) of an ASCII letter in the alphabet, ignoring case.
+fn letter_index(c: char) -> Option<u8> {
+    match c {
+        'a'..='z' => Some(c as u8 - b'a'),
+        'A'..='Z' => Some(c as u8 - b'A'),
+        _ => None,
+    }
 }
