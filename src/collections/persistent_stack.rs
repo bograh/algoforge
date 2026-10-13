@@ -1,5 +1,6 @@
 //! Persistent stack.
 
+use std::fmt;
 use std::rc::Rc;
 
 /// A cell of the linked list. Cells are shared between stacks through `Rc`.
@@ -95,6 +96,20 @@ impl<T> Clone for PersistentStack<T> {
     }
 }
 
+impl<T: fmt::Debug> fmt::Debug for PersistentStack<T> {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_list().entries(self.iter()).finish()
+    }
+}
+
+impl<T> FromIterator<T> for PersistentStack<T> {
+    /// Builds a stack in which the last item yielded is on top.
+    fn from_iter<I: IntoIterator<Item = T>>(iter: I) -> Self {
+        iter.into_iter()
+            .fold(Self::new(), |stack, value| stack.push(value))
+    }
+}
+
 impl<T> Drop for PersistentStack<T> {
     fn drop(&mut self) {
         // The default drop recurses once per node and overflows the call stack
@@ -183,5 +198,22 @@ mod tests {
         }
         assert_eq!(stack.len(), 100_000);
         drop(stack);
+    }
+
+    #[test]
+    fn collect_puts_the_last_item_on_top() {
+        let stack: PersistentStack<i32> = (1..=3).collect();
+        assert_eq!(stack.len(), 3);
+        assert_eq!(stack.peek(), Some(&3));
+        let order: Vec<i32> = stack.iter().copied().collect();
+        assert_eq!(order, [3, 2, 1]);
+    }
+
+    #[test]
+    fn debug_lists_values_from_top_to_bottom() {
+        let stack = PersistentStack::new().push(1).push(2);
+        assert_eq!(format!("{stack:?}"), "[2, 1]");
+        let empty: PersistentStack<i32> = PersistentStack::new();
+        assert_eq!(format!("{empty:?}"), "[]");
     }
 }
