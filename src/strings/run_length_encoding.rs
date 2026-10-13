@@ -1,4 +1,14 @@
 //! Run-length encoding of text.
+//!
+//! Consecutive equal characters are replaced by a count followed by the
+//! character. The count comes first so that the character can be any
+//! non-digit. Because a digit in the input would be indistinguishable from a
+//! count, [`encode`] rejects such input rather than producing an encoding that
+//! cannot be decoded.
+//!
+//! - Encode: O(n) time, O(n) output
+//! - Decode: O(n + output) time; a count that overflows `usize` is rejected
+//! - Space: O(output) for the result string
 
 /// Splits `input` into maximal runs of equal characters, as `(character, count)`.
 pub fn runs(input: &str) -> Vec<(char, usize)> {
@@ -15,6 +25,14 @@ pub fn runs(input: &str) -> Vec<(char, usize)> {
 /// Encodes `input` as count-then-character runs, e.g. `"AAAB"` becomes `"3A1B"`.
 /// Returns `None` if `input` contains an ASCII digit, which would make the
 /// encoding ambiguous.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::strings::run_length_encoding::encode;
+///
+/// assert_eq!(encode("AAAABBBCCDAA").as_deref(), Some("4A3B2C1D2A"));
+/// ```
 pub fn encode(input: &str) -> Option<String> {
     if input.chars().any(|c| c.is_ascii_digit()) {
         return None;
@@ -30,6 +48,15 @@ pub fn encode(input: &str) -> Option<String> {
 /// Decodes text produced by [`encode`]. Returns `None` when the input is malformed:
 /// a run without a count, a zero count, a count without a character, or a count
 /// that overflows `usize`.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::strings::run_length_encoding::decode;
+///
+/// assert_eq!(decode("4A3B").as_deref(), Some("AAAABBB"));
+/// assert_eq!(decode("3A2"), None);
+/// ```
 pub fn decode(encoded: &str) -> Option<String> {
     let mut out = String::new();
     let mut digits = String::new();
