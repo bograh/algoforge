@@ -15,8 +15,14 @@ fn dist_sq(a: (f64, f64), b: (f64, f64)) -> f64 {
 
 /// Returns the convex hull of `points` in counter-clockwise order.
 ///
-/// Collinear points on the hull boundary are dropped.
+/// Collinear points on the hull boundary are dropped. Duplicate points are
+/// removed first, so all-identical input yields a single point.
 pub fn convex_hull(points: &[(f64, f64)]) -> Vec<(f64, f64)> {
+    let mut pts = points.to_vec();
+    // Duplicates would make the walk stall on zero-length edges.
+    pts.sort_by(|a, b| a.0.total_cmp(&b.0).then(a.1.total_cmp(&b.1)));
+    pts.dedup();
+    let points = pts.as_slice();
     let n = points.len();
     if n < 3 {
         return points.to_vec();
@@ -119,5 +125,31 @@ mod tests {
                 assert!(cross(a, b, *p) >= -1e-9);
             }
         }
+    }
+
+    #[test]
+    fn all_identical_points_give_single_point() {
+        assert_eq!(convex_hull(&[(4.0, 4.0); 5]), [(4.0, 4.0)]);
+    }
+
+    #[test]
+    fn duplicates_give_distinct_vertices() {
+        let pts = [
+            (0.0, 0.0),
+            (0.0, 0.0),
+            (3.0, 0.0),
+            (3.0, 0.0),
+            (0.0, 3.0),
+            (0.0, 3.0),
+        ];
+        let hull = convex_hull(&pts);
+        assert_eq!(hull.len(), 3);
+        assert!(signed_area(&hull) > 0.0);
+    }
+
+    #[test]
+    fn many_collinear_points_give_endpoints() {
+        let pts: Vec<(f64, f64)> = (0..10).map(|i| (i as f64, 2.0 * i as f64)).collect();
+        assert_eq!(convex_hull(&pts), [(0.0, 0.0), (9.0, 18.0)]);
     }
 }
