@@ -1,8 +1,38 @@
 //! K-d tree.
+//!
+//! A static tree over two-dimensional points that answers nearest-neighbour and
+//! rectangle queries without scanning every point. Each level splits the points
+//! on one axis, alternating between x and y. The median point becomes the node
+//! and the two halves become its children, so the tree is balanced by
+//! construction. Median finding uses `select_nth_unstable_by`, so the build does
+//! not need a full sort at every level.
+//!
+//! Nodes are stored in a `Vec` and refer to their children by index, so the
+//! tree needs no pointers or `unsafe`. A query skips a whole subtree when the
+//! splitting line shows that none of its points can qualify.
+//!
+//! - Build: O(n log n)
+//! - `nearest` and `k_nearest`: O(log n) on typical inputs; a degenerate query
+//!   can still visit every node
+//! - `count_in_rect` and `report_in_rect`: O(sqrt(n) + k) on typical inputs for
+//!   `k` reported points, plus O(k log k) to sort the report
+//! - Space: O(n)
+//! - Points are fixed after construction; there is no insert or remove
 
 /// A static two-dimensional k-d tree over points.
 ///
 /// Nodes live in an arena and refer to their children by index.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::collections::kd_tree::KdTree;
+///
+/// let tree = KdTree::new(vec![[0.0, 0.0], [5.0, 5.0], [9.0, 1.0]]).unwrap();
+/// assert_eq!(tree.len(), 3);
+/// assert_eq!(tree.nearest([8.0, 2.0]), Some(2));
+/// assert_eq!(tree.report_in_rect([-1.0, -1.0], [5.0, 5.0]), [0, 1]);
+/// ```
 #[derive(Debug, Clone, PartialEq)]
 pub struct KdTree {
     points: Vec<[f64; 2]>,
@@ -23,6 +53,16 @@ impl KdTree {
     /// Builds a tree from `points`, which keep their input order as indices.
     ///
     /// Returns `None` if any coordinate is NaN.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use algoforge::collections::kd_tree::KdTree;
+    ///
+    /// assert!(KdTree::new(vec![[f64::NAN, 0.0]]).is_none());
+    /// let empty = KdTree::new(Vec::new()).unwrap();
+    /// assert!(empty.is_empty());
+    /// ```
     pub fn new(points: Vec<[f64; 2]>) -> Option<Self> {
         if points.iter().any(|&p| has_nan(p)) {
             return None;
@@ -50,6 +90,15 @@ impl KdTree {
     /// Returns the index of the point closest to `query`, or `None` if the tree is empty.
     ///
     /// Ties go to the point found first. Returns `None` if `query` contains NaN.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use algoforge::collections::kd_tree::KdTree;
+    ///
+    /// let tree = KdTree::new(vec![[0.0, 0.0], [10.0, 10.0]]).unwrap();
+    /// assert_eq!(tree.nearest([9.0, 8.0]), Some(1));
+    /// ```
     pub fn nearest(&self, query: [f64; 2]) -> Option<usize> {
         if has_nan(query) {
             return None;
@@ -63,6 +112,15 @@ impl KdTree {
     ///
     /// Returns fewer than `k` indices if the tree holds fewer points, and an
     /// empty list if `k` is zero or `query` contains NaN.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use algoforge::collections::kd_tree::KdTree;
+    ///
+    /// let tree = KdTree::new(vec![[0.0, 0.0], [4.0, 0.0], [9.0, 0.0]]).unwrap();
+    /// assert_eq!(tree.k_nearest([3.0, 0.0], 2), [1, 0]);
+    /// ```
     pub fn k_nearest(&self, query: [f64; 2], k: usize) -> Vec<usize> {
         if k == 0 || has_nan(query) {
             return Vec::new();
@@ -81,6 +139,16 @@ impl KdTree {
     }
 
     /// Returns the indices of all points inside the closed rectangle, in ascending order.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use algoforge::collections::kd_tree::KdTree;
+    ///
+    /// let tree = KdTree::new(vec![[1.0, 1.0], [7.0, 7.0], [2.0, 2.0]]).unwrap();
+    /// assert_eq!(tree.report_in_rect([0.0, 0.0], [2.0, 2.0]), [0, 2]);
+    /// assert_eq!(tree.count_in_rect([0.0, 0.0], [10.0, 10.0]), 3);
+    /// ```
     pub fn report_in_rect(&self, min: [f64; 2], max: [f64; 2]) -> Vec<usize> {
         let mut found = Vec::new();
         self.visit_rect(self.root, min, max, &mut |index| found.push(index));
