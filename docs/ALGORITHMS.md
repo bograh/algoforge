@@ -135,6 +135,7 @@
 - [`beaufort`](../src/cipher/beaufort.rs): Reciprocal polyalphabetic substitution C = K - P mod 26 over a repeating key, self-inverse, in O(n) time.
 - [`caesar`](../src/cipher/caesar.rs): Shifts ASCII letters by a fixed amount modulo 26, with decryption and brute-force search, in O(n) time.
 - [`columnar_transposition`](../src/cipher/columnar_transposition.rs): Keyed transposition that writes text in rows under a key and reads the columns in alphabetical key order, O(n) time for a key of length k.
+- [`crc32`](../src/cipher/crc32.rs): IEEE 802.3 CRC-32 with the reflected polynomial 0xEDB88320, bitwise then table-driven, O(n) time and O(1) state.
 - [`hex`](../src/cipher/hex.rs): Byte to hexadecimal text conversion in both directions, linear time with a 2x size expansion.
 - [`morse`](../src/cipher/morse.rs): International Morse encoding and decoding for letters and digits, with words separated by slashes, linear time in the text length.
 - [`playfair`](../src/cipher/playfair.rs): Digraph substitution over a 5x5 key square with J folded into I, encrypt and decrypt in O(n) time for a 25-letter square.

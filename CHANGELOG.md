@@ -201,3 +201,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `graph::directed_cycle_detection`: Directed cycle detection
 - `geometry::haversine`: Haversine distance
 - `strings::word_frequency`: Word frequency
+- `cipher::crc32`: CRC-32 checksum
