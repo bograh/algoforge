@@ -1,4 +1,12 @@
 //! Circumcircle of a triangle.
+//!
+//! The circumcircle is the unique circle through three non-collinear points.
+//! It is found from the determinant formula: the triangle is translated so
+//! that one vertex is the origin, then the circumcenter is the solution of a
+//! 2x2 linear system whose determinant is twice the signed area.
+//!
+//! - Time: O(1)
+//! - Space: O(1)
 
 /// Relative tolerance for treating a triangle as degenerate.
 const DEGENERATE_EPS: f64 = 1e-12;
@@ -25,6 +33,17 @@ impl Circle {
 /// Returns the circle through the three points of a triangle.
 ///
 /// Returns `None` when the points are collinear or degenerate.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::geometry::circumcircle::circumcircle;
+///
+/// let circle = circumcircle((2.0, 0.0), (0.0, 2.0), (0.0, 0.0)).unwrap();
+/// assert!((circle.center.0 - 1.0).abs() < 1e-9);
+/// assert!((circle.center.1 - 1.0).abs() < 1e-9);
+/// assert!((circle.radius - 2.0_f64.sqrt()).abs() < 1e-9);
+/// ```
 pub fn circumcircle(a: (f64, f64), b: (f64, f64), c: (f64, f64)) -> Option<Circle> {
     // Translate so that `c` is the origin, which keeps the formula well conditioned.
     let (ax, ay) = (a.0 - c.0, a.1 - c.1);
