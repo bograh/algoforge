@@ -1,6 +1,11 @@
 //! Treap.
 
+use std::cmp::Ordering;
+
 type Link<K, V> = Option<Box<Node<K, V>>>;
+
+/// Seed used by [`Treap::new`]. Any non-zero value works.
+const DEFAULT_SEED: u64 = 0x9E37_79B9_7F4A_7C15;
 
 #[derive(Debug)]
 struct Node<K, V> {
@@ -35,44 +40,69 @@ pub struct Iter<'a, K, V> {
 impl<K, V> Treap<K, V> {
     /// Creates an empty treap with a fixed default seed.
     pub fn new() -> Self {
-        todo!()
+        Self {
+            root: None,
+            len: 0,
+            rng: XorShift64::new(DEFAULT_SEED),
+        }
     }
 
     /// Returns the number of entries.
     pub fn len(&self) -> usize {
-        todo!()
+        self.len
     }
 
     /// Returns `true` if the treap holds no entries.
     pub fn is_empty(&self) -> bool {
-        todo!()
+        self.len == 0
     }
 }
 
 impl<K: Ord, V> Treap<K, V> {
     /// Inserts `value` under `key`, returning the previous value if the key existed.
-    pub fn insert(&mut self, _key: K, _value: V) -> Option<V> {
-        todo!()
+    pub fn insert(&mut self, key: K, value: V) -> Option<V> {
+        let priority = self.rng.next_u64();
+        let (root, previous) = insert_node(self.root.take(), key, value, priority);
+        self.root = Some(root);
+        if previous.is_none() {
+            self.len += 1;
+        }
+        previous
     }
 
     /// Returns a reference to the value stored under `key`.
-    pub fn get(&self, _key: &K) -> Option<&V> {
-        todo!()
+    pub fn get(&self, key: &K) -> Option<&V> {
+        let mut link = &self.root;
+        while let Some(node) = link {
+            match key.cmp(&node.key) {
+                Ordering::Less => link = &node.left,
+                Ordering::Greater => link = &node.right,
+                Ordering::Equal => return Some(&node.value),
+            }
+        }
+        None
     }
 
     /// Returns `true` if `key` is present.
-    pub fn contains_key(&self, _key: &K) -> bool {
-        todo!()
+    pub fn contains_key(&self, key: &K) -> bool {
+        self.get(key).is_some()
     }
 
     /// Removes `key`, returning its value if it was present.
-    pub fn remove(&mut self, _key: &K) -> Option<V> {
-        todo!()
+    pub fn remove(&mut self, key: &K) -> Option<V> {
+        let (root, removed) = remove_node(self.root.take(), key);
+        self.root = root;
+        if removed.is_some() {
+            self.len -= 1;
+        }
+        removed
     }
 
     /// Iterates over the entries in ascending key order.
     pub fn iter(&self) -> Iter<'_, K, V> {
-        todo!()
+        let mut iter = Iter { stack: Vec::new() };
+        iter.push_left_spine(self.root.as_deref());
+        iter
     }
 }
 
@@ -84,13 +114,28 @@ impl<K, V> Default for Treap<K, V> {
 
 impl XorShift64 {
     /// Creates a generator. A zero state would stay zero forever, so it is replaced.
-    fn new(_seed: u64) -> Self {
-        todo!()
+    fn new(seed: u64) -> Self {
+        Self { state: seed.max(1) }
     }
 
     /// Returns the next pseudo-random value.
     fn next_u64(&mut self) -> u64 {
-        todo!()
+        let mut x = self.state;
+        x ^= x << 13;
+        x ^= x >> 7;
+        x ^= x << 17;
+        self.state = x;
+        x
+    }
+}
+
+impl<'a, K, V> Iter<'a, K, V> {
+    /// Pushes `node` and every left descendant of it onto the stack.
+    fn push_left_spine(&mut self, mut node: Option<&'a Node<K, V>>) {
+        while let Some(current) = node {
+            self.stack.push(current);
+            node = current.left.as_deref();
+        }
     }
 }
 
@@ -98,6 +143,120 @@ impl<'a, K, V> Iterator for Iter<'a, K, V> {
     type Item = (&'a K, &'a V);
 
     fn next(&mut self) -> Option<Self::Item> {
-        todo!()
+        let node = self.stack.pop()?;
+        self.push_left_spine(node.right.as_deref());
+        Some((&node.key, &node.value))
+    }
+}
+
+/// Rotates `node` to the right, promoting its left child.
+fn rotate_right<K, V>(mut node: Box<Node<K, V>>) -> Box<Node<K, V>> {
+    let Some(mut pivot) = node.left.take() else {
+        return node;
+    };
+    node.left = pivot.right.take();
+    pivot.right = Some(node);
+    pivot
+}
+
+/// Rotates `node` to the left, promoting its right child.
+fn rotate_left<K, V>(mut node: Box<Node<K, V>>) -> Box<Node<K, V>> {
+    let Some(mut pivot) = node.right.take() else {
+        return node;
+    };
+    node.right = pivot.left.take();
+    pivot.left = Some(node);
+    pivot
+}
+
+/// Inserts into the subtree at `link` with the given priority. Returns the new
+/// subtree root and the replaced value, if any.
+fn insert_node<K: Ord, V>(
+    link: Link<K, V>,
+    key: K,
+    value: V,
+    priority: u64,
+) -> (Box<Node<K, V>>, Option<V>) {
+    let Some(mut node) = link else {
+        let leaf = Node {
+            key,
+            value,
+            priority,
+            left: None,
+            right: None,
+        };
+        return (Box::new(leaf), None);
+    };
+    let previous = match key.cmp(&node.key) {
+        Ordering::Less => {
+            let (child, previous) = insert_node(node.left.take(), key, value, priority);
+            node.left = Some(child);
+            // Rotate up while the child outranks its parent, to keep the heap order.
+            if node
+                .left
+                .as_ref()
+                .is_some_and(|c| c.priority > node.priority)
+            {
+                node = rotate_right(node);
+            }
+            previous
+        }
+        Ordering::Greater => {
+            let (child, previous) = insert_node(node.right.take(), key, value, priority);
+            node.right = Some(child);
+            if node
+                .right
+                .as_ref()
+                .is_some_and(|c| c.priority > node.priority)
+            {
+                node = rotate_left(node);
+            }
+            previous
+        }
+        Ordering::Equal => Some(std::mem::replace(&mut node.value, value)),
+    };
+    (node, previous)
+}
+
+/// Removes `key` from the subtree at `link`, returning the new root and the value.
+fn remove_node<K: Ord, V>(link: Link<K, V>, key: &K) -> (Link<K, V>, Option<V>) {
+    let Some(mut node) = link else {
+        return (None, None);
+    };
+    match key.cmp(&node.key) {
+        Ordering::Less => {
+            let (left, removed) = remove_node(node.left.take(), key);
+            node.left = left;
+            (Some(node), removed)
+        }
+        Ordering::Greater => {
+            let (right, removed) = remove_node(node.right.take(), key);
+            node.right = right;
+            (Some(node), removed)
+        }
+        Ordering::Equal => {
+            let Node {
+                value, left, right, ..
+            } = *node;
+            (merge(left, right), Some(value))
+        }
+    }
+}
+
+/// Joins two subtrees where every key in `left` is smaller than every key in `right`,
+/// keeping the heap order on priorities.
+fn merge<K, V>(left: Link<K, V>, right: Link<K, V>) -> Link<K, V> {
+    match (left, right) {
+        (None, right) => right,
+        (left, None) => left,
+        (Some(mut l), Some(mut r)) => {
+            if l.priority > r.priority {
+                l.right = merge(l.right.take(), Some(r));
+                Some(l)
+            } else {
+                r.left = merge(Some(l), r.left.take());
+                Some(r)
+            }
+        }
     }
 }
