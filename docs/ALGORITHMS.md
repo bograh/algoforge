@@ -259,6 +259,7 @@
 ## dp
 
 - [`boolean_parenthesization`](../src/dp/boolean_parenthesization.rs): Counts groupings of a T/F expression with &, | and ^ that evaluate to true via an interval DP, O(n^3) time and O(n^2) space.
+- [`box_stacking`](../src/dp/box_stacking.rs): Tallest stack of rotatable boxes via orientation sorting and a longest-chain DP, O(k^2) time for k orientations and O(k) space.
 - [`burst_balloons`](../src/dp/burst_balloons.rs): Maximum coins from bursting balloons using interval DP over the last balloon burst, O(n^3) time and O(n^2) space.
 - [`climbing_stairs`](../src/dp/climbing_stairs.rs): Counts the ways to climb n stairs taking one or two steps at a time, O(n) time and O(1) space, with a checked variant for large n.
 - [`coin_change_min`](../src/dp/coin_change_min.rs): Fewest coins that sum to an amount, with None when impossible; O(n * amount) time and O(amount) space.
