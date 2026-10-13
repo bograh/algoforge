@@ -81,6 +81,21 @@ impl<T> CircularBuffer<T> {
         }
     }
 
+    /// Returns a reference to the element at `index`, counting from the oldest.
+    pub fn get(&self, index: usize) -> Option<&T> {
+        if index >= self.len {
+            return None;
+        }
+        self.slots[(self.head + index) % self.capacity()].as_ref()
+    }
+
+    /// Removes every element. The capacity is unchanged.
+    pub fn clear(&mut self) {
+        self.slots.fill_with(|| None);
+        self.head = 0;
+        self.len = 0;
+    }
+
     /// Iterates over the elements from oldest to newest.
     pub fn iter(&self) -> impl Iterator<Item = &T> + '_ {
         (0..self.len)
@@ -172,5 +187,28 @@ mod tests {
             }
             assert_eq!(buffer.iter().copied().collect::<Vec<_>>(), model);
         }
+    }
+
+    #[test]
+    fn get_counts_from_the_oldest_element() {
+        let mut buffer = CircularBuffer::new(3);
+        for value in [10, 20, 30, 40] {
+            buffer.push(value);
+        }
+        assert_eq!(buffer.get(0), Some(&20));
+        assert_eq!(buffer.get(2), Some(&40));
+        assert_eq!(buffer.get(3), None);
+    }
+
+    #[test]
+    fn clear_empties_and_keeps_capacity() {
+        let mut buffer = CircularBuffer::new(2);
+        buffer.push(1);
+        buffer.push(2);
+        buffer.clear();
+        assert!(buffer.is_empty());
+        assert_eq!(buffer.capacity(), 2);
+        assert_eq!(buffer.push(3), None);
+        assert_eq!(buffer.iter().copied().collect::<Vec<_>>(), [3]);
     }
 }
