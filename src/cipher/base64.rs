@@ -1,8 +1,36 @@
 //! Base64 encoding as specified by RFC 4648.
+//!
+//! Base64 represents binary data with 64 printable ASCII characters, so it can
+//! travel through text-only channels such as email bodies, JSON strings and
+//! URLs with the caveats noted below. Each group of three input bytes (24
+//! bits) becomes four 6-bit values, each looked up in the alphabet. A final
+//! group of one or two bytes is padded with `=` so the output is always a
+//! multiple of four characters.
+//!
+//! The encoding is not encryption. It only changes the representation and
+//! makes the output about a third longer than the input.
+//!
+//! [`decode`] is strict about the characters and padding it accepts. It
+//! rejects anything outside the standard alphabet, padding in the middle of the
+//! input, and a length that is not a multiple of four. It ignores ASCII
+//! whitespace, so line-wrapped text decodes correctly. Unused trailing bits in
+//! the last group are accepted without checking that they are zero.
+//!
+//! - Time: O(n) for both directions
+//! - Space: O(n) for the output
 
 const ALPHABET: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 
 /// Encodes bytes using the standard alphabet with `=` padding.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::cipher::base64::encode;
+///
+/// assert_eq!(encode(b"foobar"), "Zm9vYmFy");
+/// assert_eq!(encode(b"fo"), "Zm8=");
+/// ```
 pub fn encode(data: &[u8]) -> String {
     let mut out = String::with_capacity(data.len().div_ceil(3) * 4);
     for chunk in data.chunks(3) {
@@ -24,6 +52,15 @@ pub fn encode(data: &[u8]) -> String {
 
 /// Decodes standard padded Base64, ignoring ASCII whitespace such as line breaks.
 /// Returns `None` for invalid input.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::cipher::base64::decode;
+///
+/// assert_eq!(decode("Zm9v\nYmFy").as_deref(), Some(&b"foobar"[..]));
+/// assert_eq!(decode("Zm9"), None);
+/// ```
 pub fn decode(text: &str) -> Option<Vec<u8>> {
     let bytes: Vec<u8> = text.bytes().filter(|b| !b.is_ascii_whitespace()).collect();
     if bytes.len() % 4 != 0 {
