@@ -136,6 +136,7 @@
 - [`manacher`](../src/strings/manacher.rs): Linear-time longest palindromic substring using mirrored radii, O(n) time and O(n) space.
 - [`minimum_window_substring`](../src/strings/minimum_window_substring.rs): Shortest substring covering every character of a target, found with a sliding window and a missing-count, O(n + m) time.
 - [`palindrome`](../src/strings/palindrome.rs): Two-pointer palindrome tests for slices and phrases, O(n) time with early exit on the first mismatch.
+- [`polynomial_hash`](../src/strings/polynomial_hash.rs): Prefix-hash substring hashing with O(1) queries after O(n) preprocessing, using a modular polynomial hash.
 - [`rabin_karp`](../src/strings/rabin_karp.rs): Substring search with a rolling polynomial hash, O(n + m) expected time and O(1) extra space.
 - [`regex_match`](../src/strings/regex_match.rs): Anchored full-match for patterns with '.' and 'x*', using a set-of-positions dynamic programme, O(p * t) time.
 - [`reverse_words`](../src/strings/reverse_words.rs): Reverses word order in a string by splitting on whitespace, O(n) time and O(n) space.
