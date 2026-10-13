@@ -1,8 +1,31 @@
 //! Lowest common ancestor queries on a rooted tree by binary lifting.
+//!
+//! The tree is rooted once. For every node `v` and every power of two `2^k`,
+//! the table stores the `2^k`-th ancestor of `v`, computed from the previous
+//! level as `up[k][v] = up[k - 1][up[k - 1][v]]`. A query first lifts the
+//! deeper node to the depth of the other, then lifts both nodes together while
+//! their ancestors differ. The last step is the parent of the node reached.
+//!
+//! - Preprocessing: O(n log n) time and space
+//! - Query (`lca`, `kth_ancestor`, `distance`): O(log n) time
+//! - The input must be a tree listed in both directions, such as `[[1], [0]]`.
 
 use std::collections::VecDeque;
 
 /// Precomputed ancestor table for answering LCA queries on a fixed tree.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::graph::lca_binary_lifting::Lca;
+///
+/// // 0 is the root; 1 and 2 are its children; 3 hangs below 1.
+/// let adj = vec![vec![1, 2], vec![0, 3], vec![0], vec![1]];
+/// let tree = Lca::new(&adj, 0).unwrap();
+/// assert_eq!(tree.lca(3, 2), Some(0));
+/// assert_eq!(tree.kth_ancestor(3, 1), Some(1));
+/// assert_eq!(tree.distance(3, 2), Some(3));
+/// ```
 pub struct Lca {
     depth: Vec<usize>,
     /// `up[k][v]` is the 2^k-th ancestor of `v`; the root is its own parent.
@@ -60,6 +83,17 @@ impl Lca {
     }
 
     /// The ancestor `k` steps above `u`, or `None` if it does not exist.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use algoforge::graph::lca_binary_lifting::Lca;
+    ///
+    /// let adj = vec![vec![1], vec![0, 2], vec![1]];
+    /// let tree = Lca::new(&adj, 0).unwrap();
+    /// assert_eq!(tree.kth_ancestor(2, 2), Some(0));
+    /// assert_eq!(tree.kth_ancestor(2, 3), None);
+    /// ```
     pub fn kth_ancestor(&self, u: usize, k: usize) -> Option<usize> {
         if k > self.depth(u)? {
             return None;
