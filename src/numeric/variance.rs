@@ -2,13 +2,36 @@
 
 /// Returns the population variance of `data`, or `None` if `data` is empty.
 pub fn variance(data: &[f64]) -> Option<f64> {
+    let (count, _mean, m2) = welford(data)?;
+    Some(m2 / count as f64)
+}
+
+/// Returns the unbiased sample variance (divisor `n - 1`), or `None` when
+/// fewer than two values are given.
+pub fn sample_variance(data: &[f64]) -> Option<f64> {
+    let (count, _mean, m2) = welford(data)?;
+    if count < 2 {
+        None
+    } else {
+        Some(m2 / (count - 1) as f64)
+    }
+}
+
+/// Single-pass Welford update. Returns `(count, mean, sum of squared deviations)`.
+fn welford(data: &[f64]) -> Option<(usize, f64, f64)> {
     if data.is_empty() {
         return None;
     }
-    let n = data.len() as f64;
-    let mean = data.iter().sum::<f64>() / n;
-    let squared_deviations: f64 = data.iter().map(|x| (x - mean).powi(2)).sum();
-    Some(squared_deviations / n)
+    let mut count = 0usize;
+    let mut mean = 0.0;
+    let mut m2 = 0.0;
+    for &x in data {
+        count += 1;
+        let delta = x - mean;
+        mean += delta / count as f64;
+        m2 += delta * (x - mean);
+    }
+    Some((count, mean, m2))
 }
 
 #[cfg(test)]
@@ -20,11 +43,13 @@ mod tests {
     #[test]
     fn empty_input_has_no_variance() {
         assert_eq!(variance(&[]), None);
+        assert_eq!(sample_variance(&[]), None);
     }
 
     #[test]
     fn single_value_has_zero_variance() {
         assert_eq!(variance(&[42.0]), Some(0.0));
+        assert_eq!(sample_variance(&[42.0]), None);
     }
 
     #[test]
@@ -44,5 +69,19 @@ mod tests {
         let base = variance(&[1.0, 2.0, 3.0, 4.0]).unwrap();
         let shifted = variance(&[101.0, 102.0, 103.0, 104.0]).unwrap();
         assert!((base - shifted).abs() < EPS);
+    }
+
+    #[test]
+    fn stable_for_large_offset() {
+        // A naive sum-of-squares formula loses all precision here.
+        let data = [1e9 + 4.0, 1e9 + 7.0, 1e9 + 13.0, 1e9 + 16.0];
+        let v = variance(&data).unwrap();
+        assert!((v - 22.5).abs() < 1e-6);
+    }
+
+    #[test]
+    fn sample_variance_uses_n_minus_one() {
+        let v = sample_variance(&[1.0, 2.0, 3.0, 4.0]).unwrap();
+        assert!((v - 5.0 / 3.0).abs() < EPS);
     }
 }
