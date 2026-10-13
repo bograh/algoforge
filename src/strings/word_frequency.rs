@@ -15,6 +15,15 @@ pub fn count_words(text: &str) -> BTreeMap<String, usize> {
     counts
 }
 
+/// Returns the `n` most frequent words, most frequent first. Ties are broken
+/// alphabetically so the order is deterministic.
+pub fn top_words(text: &str, n: usize) -> Vec<(String, usize)> {
+    let mut ranked: Vec<(String, usize)> = count_words(text).into_iter().collect();
+    ranked.sort_by(|(wa, ca), (wb, cb)| cb.cmp(ca).then_with(|| wa.cmp(wb)));
+    ranked.truncate(n);
+    ranked
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -53,5 +62,13 @@ mod tests {
     fn handles_non_ascii_letters() {
         let counts = count_words("Café café CAFÉ");
         assert_eq!(counts.get("café"), Some(&3));
+    }
+
+    #[test]
+    fn top_words_sorted_by_count_then_name() {
+        let top = top_words("b a b c a b", 2);
+        assert_eq!(top, [("b".to_string(), 3), ("a".to_string(), 2)]);
+        assert_eq!(top_words("x y", 10).len(), 2);
+        assert!(top_words("x", 0).is_empty());
     }
 }
