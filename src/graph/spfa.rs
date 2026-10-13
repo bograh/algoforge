@@ -16,12 +16,45 @@ pub enum SpfaError {
 ///
 /// Unreachable vertices get `None`.
 pub fn spfa(adj: &[Vec<(usize, i64)>], source: usize) -> Result<Vec<Option<i64>>, SpfaError> {
+    let (dist, _) = run(adj, source)?;
+    Ok(dist)
+}
+
+/// Shortest path from `source` to `target` as `(total weight, vertices)`.
+///
+/// Returns `Ok(None)` when `target` is unreachable. The vertex list starts at
+/// `source` and ends at `target`.
+pub fn shortest_path(
+    adj: &[Vec<(usize, i64)>],
+    source: usize,
+    target: usize,
+) -> Result<Option<(i64, Vec<usize>)>, SpfaError> {
+    let (dist, pred) = run(adj, source)?;
+    let Some(total) = dist.get(target).copied().flatten() else {
+        return Ok(None);
+    };
+    let mut path = vec![target];
+    let mut v = target;
+    while let Some(p) = pred[v] {
+        path.push(p);
+        v = p;
+    }
+    path.reverse();
+    Ok(Some((total, path)))
+}
+
+/// Distances and predecessors produced by the SPFA loop.
+type Run = (Vec<Option<i64>>, Vec<Option<usize>>);
+
+/// Core SPFA loop. Returns distances and each vertex's predecessor on its best walk.
+fn run(adj: &[Vec<(usize, i64)>], source: usize) -> Result<Run, SpfaError> {
     let n = adj.len();
     if source >= n {
         return Err(SpfaError::SourceOutOfRange);
     }
 
     let mut dist: Vec<Option<i64>> = vec![None; n];
+    let mut pred: Vec<Option<usize>> = vec![None; n];
     let mut in_queue = vec![false; n];
     // Number of edges on the walk that produced each distance. A shortest walk
     // has fewer than n edges, so reaching n proves a negative cycle.
@@ -47,6 +80,7 @@ pub fn spfa(adj: &[Vec<(usize, i64)>], source: usize) -> Result<Vec<Option<i64>>
                 continue;
             }
             dist[v] = Some(candidate);
+            pred[v] = Some(u);
             edges[v] = edges[u] + 1;
             if edges[v] >= n {
                 return Err(SpfaError::NegativeCycle);
@@ -57,7 +91,7 @@ pub fn spfa(adj: &[Vec<(usize, i64)>], source: usize) -> Result<Vec<Option<i64>>
             }
         }
     }
-    Ok(dist)
+    Ok((dist, pred))
 }
 
 #[cfg(test)]
@@ -146,5 +180,13 @@ mod tests {
                 "n = {n}"
             );
         }
+    }
+
+    #[test]
+    fn shortest_path_reconstructs_the_route() {
+        let adj = vec![vec![(1, 4), (2, 5)], vec![(3, 2)], vec![(1, -3)], vec![]];
+        assert_eq!(shortest_path(&adj, 0, 3), Ok(Some((4, vec![0, 2, 1, 3]))));
+        assert_eq!(shortest_path(&adj, 0, 0), Ok(Some((0, vec![0]))));
+        assert_eq!(shortest_path(&adj, 3, 0), Ok(None));
     }
 }
