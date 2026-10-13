@@ -12,6 +12,17 @@ fn porta_letter(p: u8, k: u8) -> u8 {
     }
 }
 
+/// Builds the 13 keyed alphabets, one per key letter pair, as lookup tables.
+fn tableau() -> [[u8; 26]; 13] {
+    let mut table = [[0u8; 26]; 13];
+    for (k, row) in table.iter_mut().enumerate() {
+        for (p, cell) in row.iter_mut().enumerate() {
+            *cell = porta_letter(p as u8, k as u8);
+        }
+    }
+    table
+}
+
 /// Encrypts `text` with the Porta cipher, using the letters of `key` to pick the alphabets.
 ///
 /// Returns `None` if `key` is empty or contains a non-letter. The output is upper-case
@@ -23,12 +34,13 @@ pub fn encrypt(text: &str, key: &str) -> Option<String> {
     }
     // Two key letters share an alphabet, so AB -> 0, CD -> 1, ..., YZ -> 12.
     let pairs: Vec<u8> = key.bytes().map(|b| (b - b'A') / 2).collect();
+    let table = tableau();
     let mut out = String::with_capacity(text.len());
     let letters = text.bytes().filter(|b| b.is_ascii_alphabetic());
     for (i, b) in letters.enumerate() {
-        let p = b.to_ascii_uppercase() - b'A';
-        let k = pairs[i % pairs.len()];
-        out.push(char::from(b'A' + porta_letter(p, k)));
+        let p = usize::from(b.to_ascii_uppercase() - b'A');
+        let row = &table[usize::from(pairs[i % pairs.len()])];
+        out.push(char::from(b'A' + row[p]));
     }
     Some(out)
 }
@@ -42,6 +54,16 @@ pub fn decrypt(text: &str, key: &str) -> Option<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn tableau_is_an_involution() {
+        let table = tableau();
+        for row in &table {
+            for p in 0..26 {
+                assert_eq!(usize::from(row[usize::from(row[p])]), p);
+            }
+        }
+    }
 
     #[test]
     fn rejects_empty_or_non_letter_keys() {
