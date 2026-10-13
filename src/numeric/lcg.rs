@@ -27,6 +27,24 @@ impl Lcg {
     pub fn next_unit(&mut self) -> f64 {
         (self.next_u64() >> 11) as f64 / (1u64 << 53) as f64
     }
+
+    /// Returns a value uniformly distributed in `[0, bound)` with no modulo bias.
+    ///
+    /// Draws that fall in the incomplete final block of the 64-bit range are
+    /// rejected and redrawn. Returns `None` if `bound` is zero.
+    pub fn next_below(&mut self, bound: u64) -> Option<u64> {
+        if bound == 0 {
+            return None;
+        }
+        // Number of 64-bit values that must be discarded so the rest split evenly.
+        let threshold = bound.wrapping_neg() % bound;
+        loop {
+            let r = self.next_u64();
+            if r >= threshold {
+                return Some(r % bound);
+            }
+        }
+    }
 }
 
 #[cfg(test)]
@@ -68,5 +86,31 @@ mod tests {
         let n = 100_000;
         let mean: f64 = (0..n).map(|_| rng.next_unit()).sum::<f64>() / n as f64;
         assert!((mean - 0.5).abs() < 0.01);
+    }
+
+    #[test]
+    fn zero_bound_gives_none() {
+        assert_eq!(Lcg::new(1).next_below(0), None);
+    }
+
+    #[test]
+    fn bounded_values_stay_in_range() {
+        let mut rng = Lcg::new(3);
+        for _ in 0..10_000 {
+            assert!(rng.next_below(10).unwrap() < 10);
+        }
+        assert_eq!(Lcg::new(5).next_below(1), Some(0));
+    }
+
+    #[test]
+    fn bounded_values_are_roughly_uniform() {
+        let mut rng = Lcg::new(2024);
+        let mut counts = [0usize; 6];
+        for _ in 0..60_000 {
+            counts[rng.next_below(6).unwrap() as usize] += 1;
+        }
+        for &c in &counts {
+            assert!((9_000..11_000).contains(&c), "bucket count {c}");
+        }
     }
 }
