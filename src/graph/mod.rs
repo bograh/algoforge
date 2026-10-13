@@ -8,6 +8,7 @@ pub mod bfs;
 pub mod bipartite_check;
 pub mod boruvka_mst;
 pub mod bridges;
+pub mod connected_components;
 pub mod dfs;
 pub mod dijkstra;
 pub mod dinic;
