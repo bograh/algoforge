@@ -1,7 +1,23 @@
 //! Lower bound.
-
+//!
+//! Finds the first position where a value could be inserted without breaking the
+//! sorted order while staying before every equal element. It is a binary search
+//! on the predicate "element is less than target", which is true for a prefix of
+//! a sorted slice.
+//!
+//! - Time: O(log n)
+//! - Space: O(1)
 /// Returns the first index for which `before` is false, assuming `before` is
 /// true for a prefix of the slice and false for the rest.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::searching::lower_bound::lower_bound_by;
+///
+/// let v = [1.5, 2.5, 4.0];
+/// assert_eq!(lower_bound_by(&v, |x| *x < 3.0), 2);
+/// ```
 pub fn lower_bound_by<T, F>(data: &[T], mut before: F) -> usize
 where
     F: FnMut(&T) -> bool,
@@ -20,6 +36,16 @@ where
 }
 
 /// Returns the first index whose element is not less than `target`.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::searching::lower_bound::lower_bound;
+///
+/// let v = [1, 2, 2, 2, 5];
+/// assert_eq!(lower_bound(&v, &2), 1);
+/// assert_eq!(lower_bound(&v, &3), 4);
+/// ```
 pub fn lower_bound<T: Ord>(data: &[T], target: &T) -> usize {
     lower_bound_by(data, |x| x < target)
 }
