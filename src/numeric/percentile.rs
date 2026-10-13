@@ -15,3 +15,45 @@ pub fn percentile(data: &[f64], p: f64) -> Option<f64> {
     let frac = rank - rank.floor();
     Some(sorted[lo] + (sorted[hi] - sorted[lo]) * frac)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn close(a: f64, b: f64) -> bool {
+        (a - b).abs() < 1e-9
+    }
+
+    #[test]
+    fn empty_or_out_of_range_gives_none() {
+        assert_eq!(percentile(&[], 50.0), None);
+        assert_eq!(percentile(&[1.0], 101.0), None);
+        assert_eq!(percentile(&[1.0], -0.5), None);
+        assert_eq!(percentile(&[1.0], f64::NAN), None);
+    }
+
+    #[test]
+    fn endpoints_return_min_and_max() {
+        let data = [1.0, 2.0, 3.0, 4.0, 5.0];
+        assert!(close(percentile(&data, 0.0).unwrap(), 1.0));
+        assert!(close(percentile(&data, 50.0).unwrap(), 3.0));
+        assert!(close(percentile(&data, 100.0).unwrap(), 5.0));
+    }
+
+    #[test]
+    fn interpolates_between_neighbours() {
+        assert!(close(percentile(&[1.0, 2.0, 3.0, 4.0], 50.0).unwrap(), 2.5));
+        assert!(close(
+            percentile(&[1.0, 2.0, 3.0, 4.0, 5.0], 25.0).unwrap(),
+            2.0
+        ));
+    }
+
+    #[test]
+    fn input_order_does_not_matter() {
+        assert!(close(
+            percentile(&[5.0, 1.0, 4.0, 2.0, 3.0], 75.0).unwrap(),
+            4.0
+        ));
+    }
+}
