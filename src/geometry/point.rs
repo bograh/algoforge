@@ -56,3 +56,39 @@ impl Mul<f64> for Point {
         Point::new(self.x * scalar, self.y * scalar)
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn new_stores_coordinates() {
+        let p = Point::new(1.5, -2.0);
+        assert_eq!(p.x, 1.5);
+        assert_eq!(p.y, -2.0);
+    }
+
+    #[test]
+    fn distance_is_pythagorean() {
+        let d = Point::new(0.0, 0.0).distance(&Point::new(3.0, 4.0));
+        assert!((d - 5.0).abs() < 1e-9);
+    }
+
+    #[test]
+    fn dot_and_cross_signs() {
+        let a = Point::new(1.0, 0.0);
+        let b = Point::new(0.0, 1.0);
+        assert!(a.dot(&b).abs() < 1e-9);
+        assert!((a.cross(&b) - 1.0).abs() < 1e-9);
+        assert!((b.cross(&a) + 1.0).abs() < 1e-9);
+    }
+
+    #[test]
+    fn arithmetic_operators() {
+        let a = Point::new(1.0, 2.0);
+        let b = Point::new(3.0, -1.0);
+        assert_eq!(a + b, Point::new(4.0, 1.0));
+        assert_eq!(a - b, Point::new(-2.0, 3.0));
+        assert_eq!(a * 2.0, Point::new(2.0, 4.0));
+    }
+}
