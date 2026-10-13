@@ -1,9 +1,31 @@
 //! Digital root.
+//!
+//! The digital root of `n` is what remains after repeatedly replacing `n` by
+//! the sum of its decimal digits, until a single digit is left. Repeated
+//! summing preserves `n mod 9`, because `10 ≡ 1 (mod 9)` makes every digit
+//! count the same as its value. The single-digit result is therefore the
+//! unique value in `1..=9` congruent to `n` mod 9, except that `0` maps to `0`.
+//!
+//! The closed form `1 + (n - 1) % 9` gives that value directly, so no loop is
+//! needed.
+//!
+//! - Time: O(1)
+//! - Space: O(1)
 
 /// Returns the single digit reached by repeatedly summing the decimal digits of `n`.
 ///
 /// A number leaves the same remainder mod 9 as its digit sum, which gives the
 /// closed form used here: `0` for `0`, otherwise `1 + (n - 1) % 9`.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::math::digital_root::digital_root;
+///
+/// assert_eq!(digital_root(942), 6);
+/// assert_eq!(digital_root(132_189), 6);
+/// assert_eq!(digital_root(0), 0);
+/// ```
 pub fn digital_root(n: u64) -> u64 {
     if n == 0 {
         0
