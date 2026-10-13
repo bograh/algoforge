@@ -1,9 +1,30 @@
 //! Golden section search.
-
+//!
+//! Finds the minimum of a unimodal function (one that decreases then increases) on
+//! an interval, without derivatives. Two interior points are placed at the golden
+//! ratio positions. Comparing their function values discards the outer part that
+//! cannot contain the minimum. Because the ratio is the golden ratio, one interior
+//! point is always reused in the next step, so only one new evaluation is needed
+//! per iteration.
+//!
+//! The bracket shrinks by a factor of about 0.618 per step. Results are accurate to
+//! the requested tolerance on the position, not on the function value.
+//!
+//! - Time: O(log(width / tol)) function evaluations
+//! - Space: O(1)
 /// Returns an approximate minimiser of the unimodal function `f` on `[lo, hi]`.
 ///
 /// Returns NaN when the bounds are not finite or `lo > hi`, or when `tol` is not a
 /// positive number, since the bracket could never shrink below it.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::searching::golden_section_search::golden_section_search;
+///
+/// let x = golden_section_search(|x| (x - 3.0).powi(2), 0.0, 10.0, 1e-8);
+/// assert!((x - 3.0).abs() < 1e-6);
+/// ```
 pub fn golden_section_search<F>(f: F, lo: f64, hi: f64, tol: f64) -> f64
 where
     F: Fn(f64) -> f64,
