@@ -185,6 +185,7 @@
 - [`luhn`](../src/cipher/luhn.rs): Luhn mod-10 validation and check-digit generation for card and identifier numbers, in O(n) time.
 - [`morse`](../src/cipher/morse.rs): International Morse encoding and decoding for letters and digits, with words separated by slashes, linear time in the text length.
 - [`one_time_pad`](../src/cipher/one_time_pad.rs): XOR one-time pad with a stateful pad that never reuses key bytes, in O(n) time.
+- [`percent_encoding`](../src/cipher/percent_encoding.rs): URL percent-encoding per RFC 3986 with strict decoding and form-style plus handling; O(n) time.
 - [`playfair`](../src/cipher/playfair.rs): Digraph substitution over a 5x5 key square with J folded into I, encrypt and decrypt in O(n) time for a 25-letter square.
 - [`polybius`](../src/cipher/polybius.rs): Encodes letters as row and column digit pairs on a 5x5 grid with J folded into I, linear time in the text length.
 - [`porta`](../src/cipher/porta.rs): Polyalphabetic cipher with 13 self-inverse alphabets chosen by key letter pairs; O(n) time.
