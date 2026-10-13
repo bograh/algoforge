@@ -2,6 +2,9 @@
 
 use std::ops::{Add, Mul, Neg, Sub};
 
+/// Denominators with squared magnitude below this are treated as zero.
+const EPSILON: f64 = 1e-300;
+
 /// A complex number `re + im * i`.
 #[derive(Debug, Clone, Copy, PartialEq, Default)]
 pub struct Complex {
@@ -13,62 +16,72 @@ pub struct Complex {
 
 impl Complex {
     /// Creates a complex number from its real and imaginary parts.
-    pub const fn new(_re: f64, _im: f64) -> Self {
-        todo!()
+    pub const fn new(re: f64, im: f64) -> Self {
+        Complex { re, im }
     }
 
     /// Returns the complex conjugate `re - im * i`.
     pub fn conj(self) -> Self {
-        todo!()
+        Complex::new(self.re, -self.im)
     }
 
     /// Returns the magnitude `|z|`.
     pub fn abs(self) -> f64 {
-        todo!()
+        (self.re * self.re + self.im * self.im).sqrt()
     }
 
     /// Returns the argument (angle from the positive real axis) in `(-pi, pi]`.
     pub fn arg(self) -> f64 {
-        todo!()
+        self.im.atan2(self.re)
     }
 
     /// Builds `r * e^(i * theta)` from a magnitude and an angle.
-    pub fn from_polar(_r: f64, _theta: f64) -> Self {
-        todo!()
+    pub fn from_polar(r: f64, theta: f64) -> Self {
+        Complex::new(r * theta.cos(), r * theta.sin())
     }
 
     /// Returns `e^z`.
     pub fn exp(self) -> Self {
-        todo!()
+        Complex::from_polar(self.re.exp(), self.im)
     }
 
     /// Divides by `rhs`, or returns `None` when `rhs` is (near) zero.
-    pub fn checked_div(self, _rhs: Self) -> Option<Self> {
-        todo!()
+    pub fn checked_div(self, rhs: Self) -> Option<Self> {
+        let denom = rhs.re * rhs.re + rhs.im * rhs.im;
+        if denom < EPSILON {
+            return None;
+        }
+        // (a + bi) / (c + di) = ((ac + bd) + (bc - ad)i) / (c^2 + d^2)
+        let re = (self.re * rhs.re + self.im * rhs.im) / denom;
+        let im = (self.im * rhs.re - self.re * rhs.im) / denom;
+        Some(Complex::new(re, im))
     }
 }
 
 impl Add for Complex {
     type Output = Complex;
 
-    fn add(self, _rhs: Complex) -> Complex {
-        todo!()
+    fn add(self, rhs: Complex) -> Complex {
+        Complex::new(self.re + rhs.re, self.im + rhs.im)
     }
 }
 
 impl Sub for Complex {
     type Output = Complex;
 
-    fn sub(self, _rhs: Complex) -> Complex {
-        todo!()
+    fn sub(self, rhs: Complex) -> Complex {
+        Complex::new(self.re - rhs.re, self.im - rhs.im)
     }
 }
 
 impl Mul for Complex {
     type Output = Complex;
 
-    fn mul(self, _rhs: Complex) -> Complex {
-        todo!()
+    fn mul(self, rhs: Complex) -> Complex {
+        Complex::new(
+            self.re * rhs.re - self.im * rhs.im,
+            self.re * rhs.im + self.im * rhs.re,
+        )
     }
 }
 
@@ -76,6 +89,6 @@ impl Neg for Complex {
     type Output = Complex;
 
     fn neg(self) -> Complex {
-        todo!()
+        Complex::new(-self.re, -self.im)
     }
 }
