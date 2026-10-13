@@ -2,17 +2,14 @@
 
 /// Returns row `n` of Pascal's triangle, where row 0 is `[1]`. Returns `None` on overflow.
 pub fn row(n: usize) -> Option<Vec<u64>> {
-    let mut current = vec![1u64];
-    for _ in 0..n {
-        let mut next = Vec::with_capacity(current.len() + 1);
-        next.push(1);
-        for pair in current.windows(2) {
-            next.push(pair[0].checked_add(pair[1])?);
+    // One buffer is updated in place, right to left, so each row needs no new allocation.
+    let mut values = vec![1u64; n + 1];
+    for m in 1..=n {
+        for k in (1..m).rev() {
+            values[k] = values[k].checked_add(values[k - 1])?;
         }
-        next.push(1);
-        current = next;
     }
-    Some(current)
+    Some(values)
 }
 
 /// Returns the first `rows` rows of Pascal's triangle. Returns `None` on overflow.
@@ -58,6 +55,11 @@ mod tests {
     fn binomial_matches_row_entries() {
         assert_eq!(binomial(5, 2), Some(10));
         assert_eq!(binomial(3, 5), None);
+    }
+
+    #[test]
+    fn in_place_row_matches_known_row_seven() {
+        assert_eq!(row(7), Some(vec![1, 7, 21, 35, 35, 21, 7, 1]));
     }
 
     #[test]
