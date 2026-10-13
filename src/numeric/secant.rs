@@ -25,3 +25,36 @@ where
     }
     None
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn finds_square_root_of_two() {
+        let r = secant(|x| x * x - 2.0, 1.0, 2.0, 1e-12, 100).unwrap();
+        assert!((r - 2f64.sqrt()).abs() < 1e-9);
+    }
+
+    #[test]
+    fn finds_root_of_cosine_minus_x() {
+        let r = secant(|x| x.cos() - x, 0.0, 1.0, 1e-12, 100).unwrap();
+        assert!((r - 0.739_085_133_215_160_6).abs() < 1e-9);
+    }
+
+    #[test]
+    fn exact_guess_returns_immediately() {
+        assert_eq!(secant(|x| x - 4.0, 5.0, 4.0, 1e-12, 1), Some(4.0));
+    }
+
+    #[test]
+    fn iteration_limit_gives_none() {
+        assert_eq!(secant(|x| x * x - 2.0, 1.0, 2.0, 1e-15, 1), None);
+    }
+
+    #[test]
+    fn linear_function_converges_in_one_step() {
+        let r = secant(|x| 3.0 * x - 9.0, 0.0, 1.0, 1e-12, 5).unwrap();
+        assert!((r - 3.0).abs() < 1e-12);
+    }
+}
