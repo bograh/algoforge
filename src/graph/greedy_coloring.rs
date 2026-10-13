@@ -33,3 +33,57 @@ pub fn greedy_coloring(adj: &[Vec<usize>]) -> Option<Vec<usize>> {
     }
     Some(color)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Checks that no edge joins two vertices of the same colour.
+    fn is_proper(adj: &[Vec<usize>], color: &[usize]) -> bool {
+        adj.iter()
+            .enumerate()
+            .all(|(u, nbrs)| nbrs.iter().all(|&v| color[u] != color[v]))
+    }
+
+    fn colours_used(color: &[usize]) -> usize {
+        color.iter().copied().collect::<HashSet<_>>().len()
+    }
+
+    #[test]
+    fn empty_graph_has_no_colours() {
+        assert_eq!(greedy_coloring(&[]), Some(vec![]));
+    }
+
+    #[test]
+    fn path_is_two_coloured() {
+        let adj = vec![vec![1], vec![0, 2], vec![1, 3], vec![2]];
+        let color = greedy_coloring(&adj).unwrap();
+        assert!(is_proper(&adj, &color));
+        assert_eq!(colours_used(&color), 2);
+    }
+
+    #[test]
+    fn odd_cycle_needs_three_colours() {
+        let adj = vec![vec![1, 4], vec![0, 2], vec![1, 3], vec![2, 4], vec![3, 0]];
+        let color = greedy_coloring(&adj).unwrap();
+        assert!(is_proper(&adj, &color));
+        assert_eq!(colours_used(&color), 3);
+    }
+
+    #[test]
+    fn complete_graph_uses_one_colour_per_vertex() {
+        let n = 4;
+        let adj: Vec<Vec<usize>> = (0..n)
+            .map(|u| (0..n).filter(|&v| v != u).collect())
+            .collect();
+        let color = greedy_coloring(&adj).unwrap();
+        assert!(is_proper(&adj, &color));
+        assert_eq!(colours_used(&color), n);
+    }
+
+    #[test]
+    fn rejects_self_loops_and_bad_indices() {
+        assert_eq!(greedy_coloring(&[vec![0]]), None);
+        assert_eq!(greedy_coloring(&[vec![3], vec![0]]), None);
+    }
+}
