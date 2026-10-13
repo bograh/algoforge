@@ -71,3 +71,102 @@ fn dfs(
     dist[u] = INF;
     false
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Independent reference: simple augmenting-path matching (Kuhn's algorithm).
+    fn kuhn(adj: &[Vec<usize>], right: usize) -> usize {
+        fn try_kuhn(
+            u: usize,
+            adj: &[Vec<usize>],
+            seen: &mut [bool],
+            pair_v: &mut [Option<usize>],
+        ) -> bool {
+            for &v in &adj[u] {
+                if !seen[v] {
+                    seen[v] = true;
+                    if pair_v[v].is_none_or(|w| try_kuhn(w, adj, seen, pair_v)) {
+                        pair_v[v] = Some(u);
+                        return true;
+                    }
+                }
+            }
+            false
+        }
+        let mut pair_v = vec![None; right];
+        let mut count = 0;
+        for u in 0..adj.len() {
+            let mut seen = vec![false; right];
+            if try_kuhn(u, adj, &mut seen, &mut pair_v) {
+                count += 1;
+            }
+        }
+        count
+    }
+
+    /// Checks that `m` is a valid matching in `adj`: every pair is an edge, and no right
+    /// vertex is used twice.
+    fn is_valid_matching(adj: &[Vec<usize>], m: &[Option<usize>], right: usize) -> bool {
+        let mut used = vec![false; right];
+        for (u, partner) in m.iter().enumerate() {
+            if let Some(v) = *partner {
+                if !adj[u].contains(&v) || used[v] {
+                    return false;
+                }
+                used[v] = true;
+            }
+        }
+        true
+    }
+
+    #[test]
+    fn complete_bipartite_graph_matches_everyone() {
+        let adj = vec![vec![0, 1, 2]; 3];
+        let m = hopcroft_karp(&adj, 3);
+        assert!(m.iter().all(Option::is_some));
+        assert!(is_valid_matching(&adj, &m, 3));
+    }
+
+    #[test]
+    fn augmenting_path_is_found() {
+        // Greedy would match 0-0 and block 1; the optimum uses 0-1, 1-0, 2-2.
+        let adj = vec![vec![0, 1], vec![0], vec![1, 2]];
+        let m = hopcroft_karp(&adj, 3);
+        assert_eq!(m.iter().flatten().count(), 3);
+        assert!(is_valid_matching(&adj, &m, 3));
+    }
+
+    #[test]
+    fn graph_without_edges_has_empty_matching() {
+        let adj: Vec<Vec<usize>> = vec![vec![], vec![]];
+        assert_eq!(hopcroft_karp(&adj, 2), vec![None, None]);
+        assert!(hopcroft_karp(&[], 0).is_empty());
+    }
+
+    #[test]
+    fn agrees_with_kuhn_on_pseudo_random_graphs() {
+        let mut seed: u64 = 42;
+        for _ in 0..200 {
+            seed = seed.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1);
+            let left = 1 + (seed >> 33) as usize % 8;
+            let right = 1 + (seed >> 40) as usize % 8;
+            let adj: Vec<Vec<usize>> = (0..left)
+                .map(|u| {
+                    (0..right)
+                        .filter(|_| {
+                            seed = seed
+                                .wrapping_mul(6_364_136_223_846_793_005)
+                                .wrapping_add(u as u64 + 1);
+                            (seed >> 60) % 3 == 0
+                        })
+                        .collect()
+                })
+                .collect();
+            let m = hopcroft_karp(&adj, right);
+            assert!(is_valid_matching(&adj, &m, right));
+            assert_eq!(m.iter().flatten().count(), kuhn(&adj, right));
+        }
+    }
+}
