@@ -180,3 +180,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `searching::kth_smallest_two_sorted`: k-th smallest of two sorted slices
 - `graph::articulation_points`: Articulation points
 - `geometry::is_convex_polygon`: Convex polygon test
+- `strings::rotation_check`: Rotation check
