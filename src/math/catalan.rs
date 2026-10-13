@@ -1,9 +1,29 @@
 //! Catalan numbers.
+//!
+//! The Catalan numbers count many structures: balanced bracket sequences,
+//! binary trees with `n` internal nodes, and ways to triangulate a convex
+//! polygon with `n + 2` sides. They satisfy `C(n) = binomial(2n, n) / (n + 1)`
+//! and the recurrence `C(k + 1) = C(k) * 2(2k + 1) / (k + 2)`.
+//!
+//! The recurrence is used here, so the computation needs no binomial table.
+//! Every step yields an integer, which makes the division exact.
+//!
+//! - Time: O(n) multiplications and divisions
+//! - Space: O(1)
 
 /// Returns the `n`-th Catalan number, with `C(0) = 1`.
 ///
 /// Returns `None` when the value does not fit in a `u64`, which happens from
 /// `n = 35` onward.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::math::catalan::catalan;
+///
+/// assert_eq!(catalan(4), Some(14));
+/// assert_eq!(catalan(100), None);
+/// ```
 pub fn catalan(n: u64) -> Option<u64> {
     let mut c: u128 = 1;
     for k in 0..n {
