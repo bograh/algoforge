@@ -1,4 +1,12 @@
 //! 2D point with basic vector operations.
+//!
+//! A [`Point`] doubles as a 2D vector: it supports addition, subtraction and
+//! scaling by a float, plus the dot and cross products that the other geometry
+//! modules build on. The cross product's sign tells which side of a directed
+//! line a point lies on, which is the basis of orientation tests.
+//!
+//! - Time: O(1) for every operation
+//! - Space: O(1), `Point` is two `f64` values and is `Copy`
 
 use std::ops::{Add, Mul, Sub};
 
@@ -13,11 +21,30 @@ pub struct Point {
 
 impl Point {
     /// Creates a point from its coordinates.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use algoforge::geometry::point::Point;
+    ///
+    /// let p = Point::new(3.0, 4.0);
+    /// assert!((p.x - 3.0).abs() < 1e-9);
+    /// assert!((p.y - 4.0).abs() < 1e-9);
+    /// ```
     pub fn new(x: f64, y: f64) -> Self {
         Point { x, y }
     }
 
     /// Euclidean distance to `other`.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use algoforge::geometry::point::Point;
+    ///
+    /// let d = Point::new(0.0, 0.0).distance(&Point::new(3.0, 4.0));
+    /// assert!((d - 5.0).abs() < 1e-9);
+    /// ```
     pub fn distance(&self, other: &Point) -> f64 {
         self.distance_squared(other).sqrt()
     }
@@ -37,6 +64,20 @@ impl Point {
     }
 
     /// Z component of the cross product with `other`.
+    ///
+    /// Positive when `other` is counter-clockwise from `self`, negative when
+    /// it is clockwise, and zero when the two vectors are parallel.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use algoforge::geometry::point::Point;
+    ///
+    /// let x_axis = Point::new(1.0, 0.0);
+    /// let y_axis = Point::new(0.0, 1.0);
+    /// assert!(x_axis.cross(&y_axis) > 0.0);
+    /// assert!(y_axis.cross(&x_axis) < 0.0);
+    /// ```
     pub fn cross(&self, other: &Point) -> f64 {
         self.x * other.y - self.y * other.x
     }
