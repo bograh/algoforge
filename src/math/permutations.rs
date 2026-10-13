@@ -1,4 +1,15 @@
 //! All permutations of a slice.
+//!
+//! Generates every ordering of the input by building the output one position
+//! at a time. A boolean slot per input item records which items are already
+//! placed. At each depth, every unplaced item is tried in input order, and the
+//! placement is undone on the way back. Because the items are tried in order,
+//! the results come out in lexicographic order of input positions.
+//!
+//! - Time: O(n * n!) for n items, since each of the n! outputs is copied
+//! - Space: O(n) working state, plus the O(n * n!) output
+//!
+//! Output size grows quickly; for `n` above about 10, collect lazily instead.
 
 /// Fills `out` with every arrangement of the items not yet marked in `used`.
 fn extend<T: Clone>(items: &[T], used: &mut [bool], current: &mut Vec<T>, out: &mut Vec<Vec<T>>) {
@@ -23,6 +34,17 @@ fn extend<T: Clone>(items: &[T], used: &mut [bool], current: &mut Vec<T>, out: &
 /// Results come out in lexicographic order of input positions: for `[1, 2, 3]`
 /// the first result is `[1, 2, 3]` and the last is `[3, 2, 1]`. Duplicate
 /// values are treated as distinct positions, so they repeat in the output.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::math::permutations::permutations;
+///
+/// let perms = permutations(&['a', 'b', 'c']);
+/// assert_eq!(perms.len(), 6);
+/// assert_eq!(perms[0], ['a', 'b', 'c']);
+/// assert_eq!(perms[5], ['c', 'b', 'a']);
+/// ```
 pub fn permutations<T: Clone>(items: &[T]) -> Vec<Vec<T>> {
     let mut out = Vec::new();
     let mut used = vec![false; items.len()];
