@@ -8,25 +8,35 @@ pub fn intro_sort<T: Ord>(data: &mut [T]) {
 }
 
 /// Sorts a slice with a custom comparator using introsort.
+///
+/// Recursion depth is limited to about `2 * log2(n)`. When the limit runs out on a
+/// partition, that partition is sorted with heap sort, so the worst case stays
+/// O(n log n) instead of quicksort's O(n^2).
 pub fn intro_sort_by<T, F>(data: &mut [T], mut compare: F)
 where
     F: FnMut(&T, &T) -> Ordering,
 {
-    sort_rec(data, &mut compare);
+    let depth = 2 * (usize::BITS - data.len().leading_zeros()) as usize;
+    sort_rec(data, depth, &mut compare);
 }
 
 /// Slices at or below this length are finished with insertion sort.
 const INSERTION_CUTOFF: usize = 16;
 
-/// Quicksort with an insertion sort cutoff.
-fn sort_rec<T, F>(mut data: &mut [T], compare: &mut F)
+/// Quicksort with an insertion sort cutoff and a heap sort fallback on depth exhaustion.
+fn sort_rec<T, F>(mut data: &mut [T], mut depth: usize, compare: &mut F)
 where
     F: FnMut(&T, &T) -> Ordering,
 {
     while data.len() > INSERTION_CUTOFF {
+        if depth == 0 {
+            heap_sort(data, compare);
+            return;
+        }
+        depth -= 1;
         let p = partition(data, compare);
         let (left, right) = data.split_at_mut(p);
-        sort_rec(left, compare);
+        sort_rec(left, depth, compare);
         data = &mut right[1..];
     }
     insertion_sort(data, compare);
@@ -71,6 +81,42 @@ where
             data.swap(j - 1, j);
             j -= 1;
         }
+    }
+}
+
+/// Heap sort used as the fallback when quicksort recurses too deeply.
+fn heap_sort<T, F>(data: &mut [T], compare: &mut F)
+where
+    F: FnMut(&T, &T) -> Ordering,
+{
+    let n = data.len();
+    for start in (0..n / 2).rev() {
+        sift_down(data, start, n, compare);
+    }
+    for end in (1..n).rev() {
+        data.swap(0, end);
+        sift_down(data, 0, end, compare);
+    }
+}
+
+/// Restores the max-heap property for the subtree rooted at `root` within the first `end` elements.
+fn sift_down<T, F>(data: &mut [T], mut root: usize, end: usize, compare: &mut F)
+where
+    F: FnMut(&T, &T) -> Ordering,
+{
+    loop {
+        let mut child = 2 * root + 1;
+        if child >= end {
+            break;
+        }
+        if child + 1 < end && compare(&data[child], &data[child + 1]) == Ordering::Less {
+            child += 1;
+        }
+        if compare(&data[root], &data[child]) != Ordering::Less {
+            break;
+        }
+        data.swap(root, child);
+        root = child;
     }
 }
 
@@ -124,5 +170,14 @@ mod tests {
         expected.sort();
         intro_sort(&mut v);
         assert_eq!(v, expected);
+    }
+
+    #[test]
+    fn heap_fallback_handles_adversarial_depth() {
+        // Many equal keys make naive quicksort degrade; the depth limit must still terminate quickly.
+        let mut v: Vec<u32> = (0..3000).map(|i| (i % 2) as u32).collect();
+        intro_sort(&mut v);
+        assert!(v.windows(2).all(|w| w[0] <= w[1]));
+        assert_eq!(v.iter().filter(|&&x| x == 1).count(), 1500);
     }
 }
