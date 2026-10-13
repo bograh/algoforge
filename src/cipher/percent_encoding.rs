@@ -1,4 +1,13 @@
-//! Percent-encoding.
+//! Percent-encoding (URL encoding) as described in RFC 3986.
+//!
+//! Each byte that is not an unreserved character (ASCII letters, digits, `-`, `.`,
+//! `_`, `~`) is written as `%` followed by two uppercase hex digits. Decoding reverses
+//! this and accepts lowercase hex. `decode_form` also reads `+` as a space, which is
+//! the form-encoding convention used for query strings.
+//!
+//! - Time: O(n) for both directions
+//! - Space: O(n) for the output
+//! - Errors: a `%` that is not followed by two hex digits makes `decode` return `None`
 
 const HEX: &[u8; 16] = b"0123456789ABCDEF";
 
@@ -18,6 +27,14 @@ fn hex_value(b: u8) -> Option<u8> {
 }
 
 /// Percent-encodes `data`, leaving unreserved ASCII bytes as they are.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::cipher::percent_encoding::encode;
+///
+/// assert_eq!(encode(b"a b/c"), "a%20b%2Fc");
+/// ```
 pub fn encode(data: &[u8]) -> String {
     let mut out = String::with_capacity(data.len());
     for &b in data {
@@ -33,11 +50,27 @@ pub fn encode(data: &[u8]) -> String {
 }
 
 /// Decodes percent-encoded text into bytes. Returns `None` on a malformed escape.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::cipher::percent_encoding::decode;
+///
+/// assert_eq!(decode("a%20b"), Some(b"a b".to_vec()));
+/// ```
 pub fn decode(text: &str) -> Option<Vec<u8>> {
     decode_with(text, false)
 }
 
 /// Decodes `application/x-www-form-urlencoded` text, where `+` also stands for a space.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::cipher::percent_encoding::decode_form;
+///
+/// assert_eq!(decode_form("a+b%21"), Some(b"a b!".to_vec()));
+/// ```
 pub fn decode_form(text: &str) -> Option<Vec<u8>> {
     decode_with(text, true)
 }
