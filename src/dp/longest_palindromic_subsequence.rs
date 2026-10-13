@@ -3,6 +3,10 @@
 /// Returns the length of the longest subsequence of `items` that reads the same
 /// forwards and backwards.
 pub fn longest_palindromic_subsequence<T: PartialEq>(items: &[T]) -> usize {
+    // A palindrome is its own longest palindromic subsequence, so skip the table.
+    if items.iter().eq(items.iter().rev()) {
+        return items.len();
+    }
     let n = items.len();
     // `next` holds the table row for start index i + 1, where entry j is the answer
     // for items[i + 1..=j]. `current` is the row being built for start index i.
@@ -54,5 +58,13 @@ mod tests {
     #[test]
     fn palindrome_input_is_fully_kept() {
         assert_eq!(longest_palindromic_subsequence(b"racecar"), 7);
+        assert_eq!(longest_palindromic_subsequence(&[1, 2, 3, 2, 1]), 5);
+        assert_eq!(longest_palindromic_subsequence(&[7]), 1);
+    }
+
+    #[test]
+    fn non_palindrome_still_uses_the_table() {
+        // "abcba" with a trailing "x" is not a palindrome but keeps "abcba".
+        assert_eq!(longest_palindromic_subsequence(b"abcbax"), 5);
     }
 }
