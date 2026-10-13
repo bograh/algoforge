@@ -1,4 +1,21 @@
 //! Bucket sort.
+//!
+//! Distributes values into buckets according to their magnitude, sorts each bucket
+//! on its own, and concatenates the buckets. The slice is split into `n` buckets
+//! spanning the observed `[min, max]` range, so values spread roughly evenly give
+//! buckets of about one element each.
+//!
+//! Each bucket is sorted with insertion sort, which keeps the sort stable. Since
+//! values are gathered back in bucket order and buckets preserve input order, equal
+//! values keep their relative positions.
+//!
+//! Only finite floating-point values are accepted, because NaN has no position in
+//! the ordering and infinities cannot be scaled. For `f64`, the scaling is an
+//! approximation, so the sort uses only comparisons inside each bucket.
+//!
+//! - Time: O(n + k) expected for uniform input, O(n^2) worst case when most values share one bucket
+//! - Space: O(n) for the buckets
+//! - Stable: yes
 
 use std::cmp::Ordering;
 
@@ -7,6 +24,16 @@ use std::cmp::Ordering;
 /// Values are scaled from the observed `[min, max]` range onto the buckets, so
 /// any finite inputs are accepted. Returns `None`, leaving `data` unchanged,
 /// if any value is NaN or infinite.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::sorting::bucket_sort::bucket_sort;
+///
+/// let mut v = vec![0.78, 0.17, 0.39, 0.26];
+/// assert_eq!(bucket_sort(&mut v), Some(()));
+/// assert_eq!(v, [0.17, 0.26, 0.39, 0.78]);
+/// ```
 pub fn bucket_sort(data: &mut [f64]) -> Option<()> {
     if data.iter().any(|x| !x.is_finite()) {
         return None;
