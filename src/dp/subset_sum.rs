@@ -2,14 +2,24 @@
 
 /// Returns `true` if some subset of `values` sums exactly to `target`.
 pub fn subset_sum(values: &[usize], target: usize) -> bool {
+    if target == 0 {
+        return true;
+    }
     let mut reachable = vec![false; target + 1];
     reachable[0] = true;
     for &value in values {
+        // Items larger than the target can never be part of a solution.
+        if value > target {
+            continue;
+        }
         // Walk sums downwards so each value is counted at most once.
         for sum in (value..=target).rev() {
             if reachable[sum - value] {
                 reachable[sum] = true;
             }
+        }
+        if reachable[target] {
+            return true;
         }
     }
     reachable[target]
@@ -72,6 +82,12 @@ mod tests {
         assert!(subset_sum(&values, 26));
         assert!(!subset_sum(&values, 1));
         assert!(!subset_sum(&values, 100));
+    }
+
+    #[test]
+    fn skips_oversized_items_without_overflow() {
+        assert!(subset_sum(&[usize::MAX, 5], 5));
+        assert!(!subset_sum(&[100], 5));
     }
 
     #[test]
