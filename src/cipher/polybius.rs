@@ -69,6 +69,16 @@ fn square(key: &str) -> Vec<char> {
     square
 }
 
+/// Like [`encode`], but the grid starts with the letters of `key`.
+pub fn encode_keyed(text: &str, key: &str) -> String {
+    encode_with(text, &square(key))
+}
+
+/// Reverses [`encode_keyed`] for the same key.
+pub fn decode_keyed(digits: &str, key: &str) -> Option<String> {
+    decode_with(digits, &square(key))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -106,5 +116,17 @@ mod tests {
         let text = "THEQUICKBROWNFOXJUMPSOVERTHELAZYDOG";
         let digits = encode(text);
         assert_eq!(decode(&digits), Some(text.replace('J', "I")));
+    }
+
+    #[test]
+    fn keyed_grid_changes_the_digits() {
+        assert_eq!(encode_keyed("HELLO", "KEY"), "2512323235");
+        assert_eq!(decode_keyed("2512323235", "KEY").as_deref(), Some("HELLO"));
+        assert_eq!(encode_keyed("Jump", "KEY"), "31513341");
+    }
+
+    #[test]
+    fn empty_key_matches_plain_grid() {
+        assert_eq!(encode_keyed("HELLO", ""), encode("HELLO"));
     }
 }
