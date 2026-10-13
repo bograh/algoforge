@@ -28,6 +28,21 @@ pub fn kth_smallest_two_sorted<'a, T: Ord>(a: &'a [T], b: &'a [T], k: usize) -> 
     from_a.max(from_b)
 }
 
+/// Returns the median of the union of two sorted `i64` slices, or `None` if both
+/// are empty. For an even total, the two middle values are averaged.
+pub fn median_two_sorted(a: &[i64], b: &[i64]) -> Option<f64> {
+    let total = a.len() + b.len();
+    if total == 0 {
+        return None;
+    }
+    let upper = *kth_smallest_two_sorted(a, b, total / 2)? as f64;
+    if total % 2 == 1 {
+        return Some(upper);
+    }
+    let lower = *kth_smallest_two_sorted(a, b, total / 2 - 1)? as f64;
+    Some((lower + upper) / 2.0)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -87,5 +102,12 @@ mod tests {
         for k in 0..5 {
             assert_eq!(kth_smallest_two_sorted(&a, &b, k), Some(&2));
         }
+    }
+    #[test]
+    fn median_of_odd_and_even_totals() {
+        assert_eq!(median_two_sorted(&[1, 3], &[2]), Some(2.0));
+        let m = median_two_sorted(&[1, 2], &[3, 4]).expect("non-empty");
+        assert!((m - 2.5).abs() < 1e-12);
+        assert_eq!(median_two_sorted(&[], &[]), None);
     }
 }
