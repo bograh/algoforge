@@ -300,3 +300,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `math::factorial_trailing_zeros`: Trailing zeros of factorials
 - `numeric::histogram`: Histogram
 - `dp::weighted_job_scheduling`: Weighted job scheduling
+- `collections::min_stack`: Min stack
