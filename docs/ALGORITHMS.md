@@ -80,6 +80,7 @@
 - [`tarjan_scc`](../src/graph/tarjan_scc.rs): Strongly connected components of a directed graph with one iterative DFS and low-link values in O(V + E).
 - [`topological_sort_dfs`](../src/graph/topological_sort_dfs.rs): Topological ordering by reverse DFS finishing times in O(V + E), with back-edge cycle reporting.
 - [`topological_sort_kahn`](../src/graph/topological_sort_kahn.rs): Orders a directed graph so every edge goes forward, using in-degree removal in O(V + E); reports cycles.
+- [`undirected_cycle_detection`](../src/graph/undirected_cycle_detection.rs): Detects cycles in undirected graphs with union-find in near-linear time, and extracts a spanning forest.
 
 ## geometry
 
