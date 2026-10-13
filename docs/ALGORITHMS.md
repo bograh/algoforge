@@ -31,6 +31,7 @@
 
 - [`bit_set`](../src/bits/bit_set.rs): Fixed-capacity set of indices packed into u64 words; O(1) insert, remove and lookup, O(capacity / 64) to count.
 - [`gray_code`](../src/bits/gray_code.rs): Reflected binary Gray code encode and decode; consecutive codes differ in exactly one bit. O(1) per value for 64-bit words.
+- [`hamming_distance`](../src/bits/hamming_distance.rs): Number of differing bit positions between two values via XOR and bit clearing, O(d) for d differing bits.
 - [`is_power_of_two`](../src/bits/is_power_of_two.rs): Tests whether a u64 is a power of two with one AND and one subtraction; O(1). The refinement adds a power-of-four test.
 - [`next_power_of_two`](../src/bits/next_power_of_two.rs): Smallest power of two that is at least a value, found from the leading-zero count; O(1), returns None on overflow.
 - [`popcount`](../src/bits/popcount.rs): Counts set bits in a u64; Kernighan's loop runs once per set bit, and the SWAR form runs in constant time.
