@@ -208,6 +208,7 @@
 - [`gcd_lcm`](../src/math/gcd_lcm.rs): Euclidean algorithm for gcd, with lcm derived from it; O(log min(a, b)) time, O(1) space.
 - [`integer_partitions`](../src/math/integer_partitions.rs): Counts and lists the ways to write n as an unordered sum of positive integers; O(n^2) count.
 - [`integer_sqrt`](../src/math/integer_sqrt.rs): Floor square root of a u64 by Newton iteration in integers, starting from a power of two; O(log log n) steps after a good start, O(1) space.
+- [`karatsuba`](../src/math/karatsuba.rs): Divide-and-conquer multiplication of big integers using three half-size products; O(n^1.585) time.
 - [`matrix_fibonacci`](../src/math/matrix_fibonacci.rs): Fibonacci numbers via 2x2 matrix power by squaring; O(log n) time, O(1) space, with overflow reported as None.
 - [`miller_rabin`](../src/math/miller_rabin.rs): Deterministic Miller-Rabin primality test for all u64 using twelve fixed bases; O(log n) squarings per base, O(1) space.
 - [`mod_inverse`](../src/math/mod_inverse.rs): Modular inverse via the extended Euclidean algorithm; O(log m) time, O(1) space.
