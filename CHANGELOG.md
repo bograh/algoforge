@@ -173,3 +173,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `strings::run_length_encoding`: Run-length encoding
 - `cipher::bacon`: Bacon cipher
 - `math::combinations`: Combinations
+- `numeric::runge_kutta`: Runge-Kutta 4
