@@ -132,3 +132,49 @@ fn minor(m: &[Vec<i64>], row: usize, col: usize) -> Vec<Vec<i64>> {
         })
         .collect()
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn classic_3x3_example() {
+        let cipher = Hill::new(3, &[6, 24, 1, 13, 16, 10, 20, 17, 15]).unwrap();
+        assert_eq!(cipher.encrypt("ACT"), "POH");
+        assert_eq!(cipher.decrypt("POH").as_deref(), Some("ACT"));
+    }
+
+    #[test]
+    fn two_by_two_example() {
+        let cipher = Hill::new(2, &[3, 3, 2, 5]).unwrap();
+        assert_eq!(cipher.encrypt("HELP"), "HIAT");
+        assert_eq!(cipher.decrypt("HIAT").as_deref(), Some("HELP"));
+    }
+
+    #[test]
+    fn encrypt_ignores_non_letters_and_case() {
+        let cipher = Hill::new(2, &[3, 3, 2, 5]).unwrap();
+        assert_eq!(cipher.encrypt("he lp!"), "HIAT");
+    }
+
+    #[test]
+    fn short_text_is_padded_to_a_full_block() {
+        let cipher = Hill::new(3, &[6, 24, 1, 13, 16, 10, 20, 17, 15]).unwrap();
+        let encrypted = cipher.encrypt("HELLO");
+        assert_eq!(cipher.decrypt(&encrypted).as_deref(), Some("HELLOX"));
+    }
+
+    #[test]
+    fn non_invertible_keys_are_rejected() {
+        assert!(Hill::new(2, &[2, 4, 1, 2]).is_none());
+        assert!(Hill::new(2, &[2, 0, 0, 1]).is_none());
+        assert!(Hill::new(2, &[1, 2, 3]).is_none());
+    }
+
+    #[test]
+    fn decrypt_rejects_bad_input() {
+        let cipher = Hill::new(2, &[3, 3, 2, 5]).unwrap();
+        assert_eq!(cipher.decrypt("HIA"), None);
+        assert_eq!(cipher.decrypt("HI1A"), None);
+    }
+}
