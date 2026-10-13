@@ -1,4 +1,19 @@
 //! Convex hull with Jarvis march (gift wrapping).
+//!
+//! Starting from the leftmost point, which is always on the hull, the march
+//! repeatedly chooses the next hull vertex. From the current vertex it looks for
+//! the candidate such that every other point lies to its left, which is the most
+//! counter-clockwise turn. Points collinear with the current edge are resolved
+//! in favour of the farthest one, so intermediate edge points are skipped. The
+//! walk ends when it returns to the start.
+//!
+//! The running time depends on the output size `h` (the number of hull
+//! vertices), which is why this is called output-sensitive. Each step scans all
+//! `n` points, giving O(nh) overall. That beats O(n log n) when the hull is
+//! small, and loses to it when most points end up on the hull.
+//!
+//! - Time: O(nh), where `h` is the number of hull vertices
+//! - Space: O(n) for the sorted copy, plus O(h) for the output
 
 /// Cross product of `a - o` and `b - o`. Positive when `b` is counter-clockwise
 /// from `a` as seen from `o`.
@@ -17,6 +32,17 @@ fn dist_sq(a: (f64, f64), b: (f64, f64)) -> f64 {
 ///
 /// Collinear points on the hull boundary are dropped. Duplicate points are
 /// removed first, so all-identical input yields a single point.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::geometry::jarvis_march::convex_hull;
+///
+/// let points = [(0.0, 0.0), (4.0, 0.0), (4.0, 4.0), (0.0, 4.0), (2.0, 2.0)];
+/// let hull = convex_hull(&points);
+/// assert_eq!(hull.len(), 4);
+/// assert!(!hull.contains(&(2.0, 2.0)));
+/// ```
 pub fn convex_hull(points: &[(f64, f64)]) -> Vec<(f64, f64)> {
     let mut pts = points.to_vec();
     // Duplicates would make the walk stall on zero-length edges.
