@@ -19,7 +19,16 @@ impl Point {
 
     /// Euclidean distance to `other`.
     pub fn distance(&self, other: &Point) -> f64 {
-        (self.x - other.x).hypot(self.y - other.y)
+        self.distance_squared(other).sqrt()
+    }
+
+    /// Squared Euclidean distance to `other`.
+    ///
+    /// Avoids the square root, so it is cheaper when only comparing distances.
+    pub fn distance_squared(&self, other: &Point) -> f64 {
+        let dx = self.x - other.x;
+        let dy = self.y - other.y;
+        dx * dx + dy * dy
     }
 
     /// Dot product with `other`.
@@ -30,6 +39,17 @@ impl Point {
     /// Z component of the cross product with `other`.
     pub fn cross(&self, other: &Point) -> f64 {
         self.x * other.y - self.y * other.x
+    }
+
+    /// Returns `true` if both coordinates differ by at most `eps`.
+    pub fn approx_eq(&self, other: &Point, eps: f64) -> bool {
+        (self.x - other.x).abs() <= eps && (self.y - other.y).abs() <= eps
+    }
+}
+
+impl From<(f64, f64)> for Point {
+    fn from((x, y): (f64, f64)) -> Self {
+        Point::new(x, y)
     }
 }
 
@@ -90,5 +110,25 @@ mod tests {
         assert_eq!(a + b, Point::new(4.0, 1.0));
         assert_eq!(a - b, Point::new(-2.0, 3.0));
         assert_eq!(a * 2.0, Point::new(2.0, 4.0));
+    }
+
+    #[test]
+    fn distance_squared_avoids_root() {
+        let d2 = Point::new(1.0, 1.0).distance_squared(&Point::new(4.0, 5.0));
+        assert!((d2 - 25.0).abs() < 1e-9);
+    }
+
+    #[test]
+    fn approx_eq_respects_tolerance() {
+        let a = Point::new(1.0, 1.0);
+        let b = Point::new(1.0 + 1e-12, 1.0 - 1e-12);
+        assert!(a.approx_eq(&b, 1e-9));
+        assert!(!a.approx_eq(&Point::new(1.1, 1.0), 1e-9));
+    }
+
+    #[test]
+    fn from_tuple_matches_new() {
+        let p: Point = (2.0, -3.0).into();
+        assert_eq!(p, Point::new(2.0, -3.0));
     }
 }
