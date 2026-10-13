@@ -4,6 +4,7 @@ pub mod burst_balloons;
 pub mod climbing_stairs;
 pub mod coin_change_min;
 pub mod coin_change_ways;
+pub mod decode_ways;
 pub mod egg_drop;
 pub mod fibonacci_memo;
 pub mod house_robber;
