@@ -1,8 +1,32 @@
 //! Trapezoidal rule for numerical integration.
+//!
+//! The integrand is sampled at `n + 1` equally spaced points. Each neighbouring
+//! pair is joined by a straight segment, and the area under the chord is added
+//! up: `h * (f(a)/2 + f(x_1) + ... + f(x_{n-1}) + f(b)/2)` with `h = (b - a) / n`.
+//! For a twice-differentiable integrand the error is
+//! `-(b - a) h^2 f''(xi) / 12`, so doubling `n` cuts the error by about four.
+//!
+//! [`trapezoidal_to_tolerance`] uses that property to double `n` until the
+//! estimate stops moving.
+//!
+//! - Time: O(n) evaluations of `f`
+//! - Space: O(1)
 
 /// Approximates the integral of `f` over `[a, b]` with `n` equal trapezoids.
 ///
-/// Returns `None` when `n` is zero or a bound is not finite.
+/// Returns `None` when `n` is zero or a bound is not finite. Reversed bounds
+/// give the negated integral.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::numeric::trapezoidal::trapezoidal;
+///
+/// // Exact for linear integrands: the integral of 2x + 1 over [0, 3] is 12.
+/// let area = trapezoidal(|x| 2.0 * x + 1.0, 0.0, 3.0, 1).unwrap();
+/// assert!((area - 12.0).abs() < 1e-12);
+/// assert_eq!(trapezoidal(|x| x, 0.0, 1.0, 0), None);
+/// ```
 pub fn trapezoidal<F>(mut f: F, a: f64, b: f64, n: usize) -> Option<f64>
 where
     F: FnMut(f64) -> f64,
@@ -20,6 +44,15 @@ where
 ///
 /// Returns `None` if the bounds are not finite or the estimate has not settled
 /// after `max_doublings` doublings (starting from one trapezoid).
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::numeric::trapezoidal::trapezoidal_to_tolerance;
+///
+/// let area = trapezoidal_to_tolerance(|x| x * x, 0.0, 1.0, 1e-9, 30).unwrap();
+/// assert!((area - 1.0 / 3.0).abs() < 1e-8);
+/// ```
 pub fn trapezoidal_to_tolerance<F>(
     mut f: F,
     a: f64,
