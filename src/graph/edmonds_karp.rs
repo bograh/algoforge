@@ -112,6 +112,32 @@ pub(crate) fn run(
     Some((flow, net))
 }
 
+/// Returns the maximum flow together with a minimum cut.
+///
+/// The cut is a `Vec<bool>` where `true` marks vertices on the source side
+/// after the flow saturates. Arcs from `true` to `false` vertices sum to the
+/// flow value.
+pub fn min_cut(
+    n: usize,
+    edges: &[(usize, usize, u64)],
+    source: usize,
+    sink: usize,
+) -> Option<(u64, Vec<bool>)> {
+    let (flow, net) = run(n, edges, source, sink)?;
+    let mut reachable = vec![false; n];
+    reachable[source] = true;
+    let mut stack = vec![source];
+    while let Some(u) = stack.pop() {
+        for arc in &net.adj[u] {
+            if arc.cap > 0 && !reachable[arc.to] {
+                reachable[arc.to] = true;
+                stack.push(arc.to);
+            }
+        }
+    }
+    Some((flow, reachable))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -155,5 +181,24 @@ mod tests {
     fn source_equal_sink_and_invalid_vertices() {
         assert_eq!(max_flow(2, &[(0, 1, 5)], 1, 1), Some(0));
         assert_eq!(max_flow(2, &[(0, 1, 5)], 0, 9), None);
+    }
+
+    #[test]
+    fn min_cut_value_equals_max_flow() {
+        let edges = [(0, 1, 3), (0, 2, 2), (1, 3, 2), (2, 3, 3)];
+        let (flow, side) = min_cut(4, &edges, 0, 3).unwrap();
+        assert_eq!(flow, 4);
+        assert!(side[0] && !side[3]);
+        let cut: u64 = edges
+            .iter()
+            .filter(|&&(u, v, _)| side[u] && !side[v])
+            .map(|&(_, _, c)| c)
+            .sum();
+        assert_eq!(cut, flow);
+    }
+
+    #[test]
+    fn min_cut_rejects_invalid_sink() {
+        assert_eq!(min_cut(2, &[(0, 1, 1)], 0, 5), None);
     }
 }
