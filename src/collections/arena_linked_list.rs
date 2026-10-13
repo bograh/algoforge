@@ -162,3 +162,82 @@ impl<'a, T> Iterator for Iter<'a, T> {
         nodes[index].elem.as_ref()
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn new_list_is_empty() {
+        let mut list: ArenaList<u8> = ArenaList::default();
+        assert!(list.is_empty());
+        assert_eq!(list.len(), 0);
+        assert_eq!(list.front(), None);
+        assert_eq!(list.back(), None);
+        assert_eq!(list.pop_front(), None);
+        assert_eq!(list.pop_back(), None);
+    }
+
+    #[test]
+    fn push_back_and_pop_front_is_fifo() {
+        let mut list = ArenaList::new();
+        list.push_back('a');
+        list.push_back('b');
+        list.push_back('c');
+        assert_eq!(list.front(), Some(&'a'));
+        assert_eq!(list.back(), Some(&'c'));
+        assert_eq!(list.pop_front(), Some('a'));
+        assert_eq!(list.pop_front(), Some('b'));
+        assert_eq!(list.pop_front(), Some('c'));
+        assert!(list.is_empty());
+    }
+
+    #[test]
+    fn push_front_and_pop_back_is_fifo_from_the_other_end() {
+        let mut list = ArenaList::new();
+        list.push_front(1);
+        list.push_front(2);
+        list.push_front(3);
+        assert_eq!(list.iter().copied().collect::<Vec<_>>(), [3, 2, 1]);
+        assert_eq!(list.pop_back(), Some(1));
+        assert_eq!(list.pop_back(), Some(2));
+        assert_eq!(list.pop_back(), Some(3));
+        assert_eq!(list.pop_back(), None);
+    }
+
+    #[test]
+    fn iter_follows_list_order_across_both_ends() {
+        let mut list = ArenaList::new();
+        list.push_back(2);
+        list.push_back(3);
+        list.push_front(1);
+        list.push_back(4);
+        assert_eq!(list.iter().copied().collect::<Vec<_>>(), [1, 2, 3, 4]);
+        assert_eq!(list.len(), 4);
+    }
+
+    #[test]
+    fn popped_slots_are_reused() {
+        let mut list = ArenaList::new();
+        list.push_back(1);
+        list.push_back(2);
+        list.push_back(3);
+        assert_eq!(list.pop_front(), Some(1));
+        list.push_back(4);
+        assert_eq!(list.nodes.len(), 3);
+        assert_eq!(list.iter().copied().collect::<Vec<_>>(), [2, 3, 4]);
+    }
+
+    #[test]
+    fn emptying_and_refilling_resets_both_ends() {
+        let mut list = ArenaList::new();
+        list.push_back(10);
+        assert_eq!(list.pop_back(), Some(10));
+        assert!(list.is_empty());
+        assert_eq!(list.front(), None);
+        list.push_front(20);
+        assert_eq!(list.back(), Some(&20));
+        assert_eq!(list.pop_front(), Some(20));
+        assert!(list.is_empty());
+    }
+}
