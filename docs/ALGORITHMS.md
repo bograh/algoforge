@@ -224,6 +224,7 @@
 - [`newton_raphson`](../src/numeric/newton_raphson.rs): Finds a root of a differentiable function by following tangent lines; quadratic convergence near simple roots, O(k) evaluations.
 - [`pearson_correlation`](../src/numeric/pearson_correlation.rs): Linear correlation coefficient of two series in [-1, 1], plus Spearman rank correlation; O(n) time.
 - [`percentile`](../src/numeric/percentile.rs): Percentiles and quartiles with linear interpolation between ranked samples; O(n log n) time.
+- [`power_iteration`](../src/numeric/power_iteration.rs): Finds the eigenvalue of largest magnitude and its eigenvector by repeated multiplication; O(n^2) per step.
 - [`runge_kutta`](../src/numeric/runge_kutta.rs): Classical fourth-order Runge-Kutta solver for scalar ODEs with fixed step; O(h^4) global error, four slope evaluations per step.
 - [`secant`](../src/numeric/secant.rs): Derivative-free root finder that replaces Newton's slope with a secant through the last two iterates; superlinear convergence, O(k) evaluations.
 - [`simpson`](../src/numeric/simpson.rs): Numerical integration with parabolic panels; exact for cubics, O(h^4) error, O(n) evaluations plus an adaptive variant.

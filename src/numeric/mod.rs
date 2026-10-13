@@ -18,6 +18,7 @@ pub mod moving_average;
 pub mod newton_raphson;
 pub mod pearson_correlation;
 pub mod percentile;
+pub mod power_iteration;
 pub mod runge_kutta;
 pub mod secant;
 pub mod simpson;

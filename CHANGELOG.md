@@ -258,3 +258,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `strings::polynomial_hash`: Polynomial rolling hash
 - `cipher::one_time_pad`: One-time pad
 - `math::stirling`: Stirling numbers of the second kind
+- `numeric::power_iteration`: Power iteration
