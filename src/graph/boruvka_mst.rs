@@ -93,6 +93,13 @@ impl DisjointSet {
     }
 }
 
+/// Returns a minimum spanning forest: a spanning tree for every component.
+///
+/// Accepts disconnected inputs. Returns `None` only for an out-of-range endpoint.
+pub fn boruvka_forest(n: usize, edges: &[(usize, usize, u64)]) -> Option<Mst> {
+    boruvka(n, edges)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -127,5 +134,19 @@ mod tests {
     #[test]
     fn invalid_endpoint_is_rejected() {
         assert_eq!(boruvka_mst(2, &[(1, 9, 1)]), None);
+    }
+
+    #[test]
+    fn forest_handles_multiple_components() {
+        let edges = [(0, 1, 2), (3, 4, 7), (4, 5, 1)];
+        let (total, forest) = boruvka_forest(6, &edges).unwrap();
+        assert_eq!(total, 10);
+        assert_eq!(forest.len(), 3);
+    }
+
+    #[test]
+    fn forest_matches_tree_when_connected() {
+        let edges = [(0, 1, 4), (1, 2, 1), (0, 2, 2)];
+        assert_eq!(boruvka_forest(3, &edges), boruvka_mst(3, &edges));
     }
 }
