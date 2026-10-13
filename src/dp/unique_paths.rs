@@ -16,3 +16,40 @@ pub fn unique_paths(rows: usize, cols: usize) -> Option<u64> {
     }
     Some(ways[cols - 1])
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn degenerate_grids() {
+        assert_eq!(unique_paths(0, 5), Some(0));
+        assert_eq!(unique_paths(4, 0), Some(0));
+        assert_eq!(unique_paths(1, 1), Some(1));
+        assert_eq!(unique_paths(1, 9), Some(1));
+        assert_eq!(unique_paths(9, 1), Some(1));
+    }
+
+    #[test]
+    fn classic_three_by_seven() {
+        assert_eq!(unique_paths(3, 7), Some(28));
+        assert_eq!(unique_paths(7, 3), Some(28));
+    }
+
+    #[test]
+    fn two_by_two_has_two_routes() {
+        assert_eq!(unique_paths(2, 2), Some(2));
+    }
+
+    #[test]
+    fn square_grids_match_central_binomials() {
+        // Paths across an n x n grid are C(2(n - 1), n - 1).
+        assert_eq!(unique_paths(5, 5), Some(70));
+        assert_eq!(unique_paths(10, 10), Some(48620));
+    }
+
+    #[test]
+    fn overflow_returns_none() {
+        assert_eq!(unique_paths(100, 100), None);
+    }
+}
