@@ -8,10 +8,26 @@ pub fn pancake_sort<T: Ord>(data: &mut [T]) {
 }
 
 /// Sorts a slice with a custom comparator using pancake sort.
-pub fn pancake_sort_by<T, F>(data: &mut [T], mut compare: F)
+pub fn pancake_sort_by<T, F>(data: &mut [T], compare: F)
 where
     F: FnMut(&T, &T) -> Ordering,
 {
+    pancake_sort_core(data, compare);
+}
+
+/// Sorts a slice in ascending order and returns the number of flips performed.
+///
+/// Each pass uses at most two flips, so the result is at most `2 * (len - 1)`.
+pub fn pancake_sort_count_flips<T: Ord>(data: &mut [T]) -> usize {
+    pancake_sort_core(data, |a, b| a.cmp(b))
+}
+
+/// Shared implementation. Returns the number of flips performed.
+fn pancake_sort_core<T, F>(data: &mut [T], mut compare: F) -> usize
+where
+    F: FnMut(&T, &T) -> Ordering,
+{
+    let mut flips = 0;
     let mut size = data.len();
     while size > 1 {
         let max_index = (1..size).fold(0, |best, i| {
@@ -25,11 +41,14 @@ where
             // Flip the maximum to the front, then flip it down to the end of the unsorted part.
             if max_index != 0 {
                 data[..=max_index].reverse();
+                flips += 1;
             }
             data[..size].reverse();
+            flips += 1;
         }
         size -= 1;
     }
+    flips
 }
 
 #[cfg(test)]
@@ -82,5 +101,16 @@ mod tests {
         expected.sort();
         pancake_sort(&mut v);
         assert_eq!(v, expected);
+    }
+
+    #[test]
+    fn flip_count_is_bounded_by_two_per_element() {
+        let mut v: Vec<u32> = (0..64).rev().collect();
+        let flips = pancake_sort_count_flips(&mut v);
+        assert_eq!(v, (0..64).collect::<Vec<_>>());
+        assert!(flips <= 2 * 63, "used {flips} flips");
+
+        let mut sorted: Vec<u32> = (0..10).collect();
+        assert_eq!(pancake_sort_count_flips(&mut sorted), 0);
     }
 }
