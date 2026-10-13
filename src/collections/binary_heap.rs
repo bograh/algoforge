@@ -1,4 +1,18 @@
 //! Binary heap.
+//!
+//! The heap is a complete binary tree stored level by level in a `Vec`. For the
+//! element at index `i`, its children sit at `2i + 1` and `2i + 2` and its parent
+//! at `(i - 1) / 2`. The max-heap invariant says no child is larger than its
+//! parent, so the largest element is always at index 0.
+//!
+//! `push` appends and sifts the new element up. `pop` moves the last element to
+//! the root and sifts it down, always swapping with the larger child. Building
+//! from a vector heapifies bottom-up, which costs O(n) overall.
+//!
+//! - `push`, `pop`: O(log n)
+//! - `peek`, `len`: O(1)
+//! - `From<Vec<T>>`: O(n)
+//! - `into_sorted_vec`: O(n log n)
 
 /// A max-heap stored in a `Vec`, where each parent is at least as large as its
 /// children.
@@ -31,6 +45,17 @@ impl<T> BinaryHeap<T> {
 
 impl<T: Ord> BinaryHeap<T> {
     /// Adds `value` to the heap.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use algoforge::collections::binary_heap::BinaryHeap;
+    ///
+    /// let mut heap = BinaryHeap::new();
+    /// heap.push(3);
+    /// heap.push(7);
+    /// assert_eq!(heap.pop(), Some(7));
+    /// ```
     pub fn push(&mut self, value: T) {
         self.data.push(value);
         let last = self.data.len() - 1;
@@ -51,6 +76,15 @@ impl<T: Ord> BinaryHeap<T> {
     }
 
     /// Consumes the heap and returns its elements in ascending order.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use algoforge::collections::binary_heap::BinaryHeap;
+    ///
+    /// let heap = BinaryHeap::from(vec![4, 1, 3, 2]);
+    /// assert_eq!(heap.into_sorted_vec(), [1, 2, 3, 4]);
+    /// ```
     pub fn into_sorted_vec(mut self) -> Vec<T> {
         let mut sorted = Vec::with_capacity(self.len());
         while let Some(top) = self.pop() {
