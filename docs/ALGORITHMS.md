@@ -24,6 +24,7 @@
 - [`jump_search`](../src/searching/jump_search.rs): Jumps through a sorted slice in blocks of about sqrt(n), then scans one block linearly; O(sqrt n) time, O(1) space.
 - [`linear_search`](../src/searching/linear_search.rs): Scans a slice front to back until an element matches; O(n) time, O(1) space, works on unsorted data.
 - [`lower_bound`](../src/searching/lower_bound.rs): Returns the first position whose element is not less than a target in a sorted slice; O(log n) time, O(1) space.
+- [`median_of_medians`](../src/searching/median_of_medians.rs): Deterministic linear-time selection: a median-of-medians pivot guarantees a constant fraction is discarded; O(n) worst case.
 - [`quickselect`](../src/searching/quickselect.rs): Finds the k-th smallest element by partitioning around pivots and recursing into one side; O(n) expected, O(n^2) worst.
 - [`sentinel_linear_search`](../src/searching/sentinel_linear_search.rs): Linear search that appends the target as a sentinel so the scan needs no bounds check; O(n) time, O(1) extra space.
 - [`ternary_search`](../src/searching/ternary_search.rs): Splits a sorted slice into thirds and discards two of them per step; O(log n) time, O(1) space.

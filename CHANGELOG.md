@@ -127,3 +127,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `dp::egg_drop`: Egg drop
 - `collections::treap`: Treap
 - `sorting::counting_sort`: Counting sort
+- `searching::median_of_medians`: Median of medians

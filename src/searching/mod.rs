@@ -7,6 +7,7 @@ pub mod interpolation_search;
 pub mod jump_search;
 pub mod linear_search;
 pub mod lower_bound;
+pub mod median_of_medians;
 pub mod quickselect;
 pub mod sentinel_linear_search;
 pub mod ternary_search;
