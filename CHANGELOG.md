@@ -273,3 +273,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `graph::held_karp_tsp`: Held-Karp TSP
 - `strings::jaro_winkler`: Jaro-Winkler similarity
 - `cipher::bifid`: Bifid cipher
+- `math::derangements`: Derangements
