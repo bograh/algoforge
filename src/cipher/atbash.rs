@@ -1,12 +1,15 @@
 //! Atbash reversed-alphabet cipher.
 
+const LOWER: &[u8; 26] = b"zyxwvutsrqponmlkjihgfedcba";
+const UPPER: &[u8; 26] = b"ZYXWVUTSRQPONMLKJIHGFEDCBA";
+
 /// Maps each ASCII letter to its mirror in the alphabet (`a` to `z`, `B` to `Y`).
 /// Applying it twice gives the input back.
 pub fn atbash(text: &str) -> String {
     text.chars()
         .map(|c| match c {
-            'a'..='z' => char::from(b'z' - (c as u8 - b'a')),
-            'A'..='Z' => char::from(b'Z' - (c as u8 - b'A')),
+            'a'..='z' => char::from(LOWER[usize::from(c as u8 - b'a')]),
+            'A'..='Z' => char::from(UPPER[usize::from(c as u8 - b'A')]),
             _ => c,
         })
         .collect()
@@ -46,5 +49,13 @@ mod tests {
     #[test]
     fn empty_string_stays_empty() {
         assert_eq!(atbash(""), "");
+    }
+
+    #[test]
+    fn tables_match_the_arithmetic_mapping() {
+        for (i, (&lower, &upper)) in LOWER.iter().zip(UPPER.iter()).enumerate() {
+            assert_eq!(lower, b'z' - i as u8);
+            assert_eq!(upper, b'Z' - i as u8);
+        }
     }
 }
