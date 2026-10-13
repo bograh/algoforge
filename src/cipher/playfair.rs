@@ -16,10 +16,32 @@ pub fn encrypt(text: &str, key: &str) -> String {
             Some(&b) if b != a => (b, 2),
             _ => ('X', 1),
         };
-        let (x, y) = encrypt_pair(&square, a, b);
+        let (x, y) = map_pair(&square, a, b, 1);
         out.push(x);
         out.push(y);
         i += step;
+    }
+    out
+}
+
+/// Reverses [`encrypt`] for the same key.
+///
+/// Padding `X`s are not removed, so the output can end with an extra `X` or
+/// contain one where a doubled letter was split.
+pub fn decrypt(cipher: &str, key: &str) -> String {
+    let square = key_square(key);
+    let letters: Vec<char> = cipher.chars().filter_map(normalize).collect();
+    let mut out = String::with_capacity(letters.len());
+    for pair in letters.chunks(2) {
+        match *pair {
+            [a, b] => {
+                let (x, y) = map_pair(&square, a, b, SIZE - 1);
+                out.push(x);
+                out.push(y);
+            }
+            [a] => out.push(a),
+            _ => {}
+        }
     }
     out
 }
@@ -52,18 +74,20 @@ fn position(square: &[char], c: char) -> (usize, usize) {
     (idx / SIZE, idx % SIZE)
 }
 
-fn encrypt_pair(square: &[char], a: char, b: char) -> (char, char) {
+/// Maps a digraph. `step` is 1 to encrypt (move right or down) and `SIZE - 1`
+/// to decrypt (move left or up), which is the same as moving by -1 mod `SIZE`.
+fn map_pair(square: &[char], a: char, b: char, step: usize) -> (char, char) {
     let (ra, ca) = position(square, a);
     let (rb, cb) = position(square, b);
     if ra == rb {
         (
-            square[ra * SIZE + (ca + 1) % SIZE],
-            square[rb * SIZE + (cb + 1) % SIZE],
+            square[ra * SIZE + (ca + step) % SIZE],
+            square[rb * SIZE + (cb + step) % SIZE],
         )
     } else if ca == cb {
         (
-            square[((ra + 1) % SIZE) * SIZE + ca],
-            square[((rb + 1) % SIZE) * SIZE + cb],
+            square[((ra + step) % SIZE) * SIZE + ca],
+            square[((rb + step) % SIZE) * SIZE + cb],
         )
     } else {
         (square[ra * SIZE + cb], square[rb * SIZE + ca])
@@ -107,5 +131,27 @@ mod tests {
     #[test]
     fn repeated_key_letters_do_not_change_the_square() {
         assert_eq!(encrypt("ABCD", "AAAA"), encrypt("ABCD", "A"));
+    }
+
+    #[test]
+    fn decrypts_wikipedia_example() {
+        assert_eq!(
+            decrypt("BMODZBXDNABEKUDMUIXMMOUVIF", "PLAYFAIR EXAMPLE"),
+            "HIDETHEGOLDINTHETREXESTUMP"
+        );
+    }
+
+    #[test]
+    fn decrypt_recovers_padded_plaintext() {
+        assert_eq!(decrypt("GATLMZCLRQXA", "MONARCHY"), "INSTRUMENTSX");
+        assert_eq!(
+            decrypt(&encrypt("balloon", "KEYWORD"), "KEYWORD"),
+            "BALXLOON"
+        );
+    }
+
+    #[test]
+    fn decrypt_keeps_odd_trailing_letter() {
+        assert_eq!(decrypt("ABC", ""), decrypt("AB", "") + "C");
     }
 }
