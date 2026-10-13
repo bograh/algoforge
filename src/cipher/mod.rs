@@ -18,6 +18,7 @@ pub mod hill;
 pub mod isbn;
 pub mod luhn;
 pub mod morse;
+pub mod one_time_pad;
 pub mod playfair;
 pub mod polybius;
 pub mod rail_fence;
