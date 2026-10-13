@@ -224,3 +224,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `math::digital_root`: Digital root
 - `numeric::moving_average`: Simple moving average
 - `dp::palindrome_partitioning`: Palindrome partitioning
+- `collections::chained_hash_map`: Chained hash map
