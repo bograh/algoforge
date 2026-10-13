@@ -98,6 +98,23 @@ impl<T: Ord> Default for MonotonicQueue<T> {
 ///
 /// Returns an empty vector when `k` is zero or larger than the slice.
 pub fn sliding_max<T: Ord + Clone>(values: &[T], k: usize) -> Vec<T> {
+    sliding_extreme(values, k, MonotonicQueue::max)
+}
+
+/// Returns the minimum of every window of `k` consecutive values.
+///
+/// Returns an empty vector when `k` is zero or larger than the slice.
+pub fn sliding_min<T: Ord + Clone>(values: &[T], k: usize) -> Vec<T> {
+    sliding_extreme(values, k, MonotonicQueue::min)
+}
+
+/// Slides a window of `k` values across `values`, reading each window's extreme
+/// with `pick`.
+fn sliding_extreme<T: Ord + Clone>(
+    values: &[T],
+    k: usize,
+    pick: fn(&MonotonicQueue<T>) -> Option<&T>,
+) -> Vec<T> {
     if k == 0 || k > values.len() {
         return Vec::new();
     }
@@ -109,7 +126,7 @@ pub fn sliding_max<T: Ord + Clone>(values: &[T], k: usize) -> Vec<T> {
             queue.pop_front();
         }
         if queue.len() == k {
-            out.extend(queue.max().cloned());
+            out.extend(pick(&queue).cloned());
         }
     }
     out
@@ -182,6 +199,24 @@ mod tests {
                 .map(|window| *window.iter().max().unwrap())
                 .collect();
             assert_eq!(sliding_max(&values, k), expected, "k = {k}");
+        }
+    }
+
+    #[test]
+    fn sliding_min_known_example() {
+        let values = [1, 3, -1, -3, 5, 3, 6, 7];
+        assert_eq!(sliding_min(&values, 3), [-1, -3, -3, -3, 3, 3]);
+    }
+
+    #[test]
+    fn sliding_min_matches_naive_windows() {
+        let values = pseudo_random(7, 300);
+        for k in 1..=10 {
+            let expected: Vec<i64> = values
+                .windows(k)
+                .map(|window| *window.iter().min().unwrap())
+                .collect();
+            assert_eq!(sliding_min(&values, k), expected, "k = {k}");
         }
     }
 }
