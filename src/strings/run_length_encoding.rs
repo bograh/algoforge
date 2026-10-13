@@ -1,5 +1,17 @@
 //! Run-length encoding of text.
 
+/// Splits `input` into maximal runs of equal characters, as `(character, count)`.
+pub fn runs(input: &str) -> Vec<(char, usize)> {
+    let mut out: Vec<(char, usize)> = Vec::new();
+    for c in input.chars() {
+        match out.last_mut() {
+            Some((last, count)) if *last == c => *count += 1,
+            _ => out.push((c, 1)),
+        }
+    }
+    out
+}
+
 /// Encodes `input` as count-then-character runs, e.g. `"AAAB"` becomes `"3A1B"`.
 /// Returns `None` if `input` contains an ASCII digit, which would make the
 /// encoding ambiguous.
@@ -7,17 +19,12 @@ pub fn encode(input: &str) -> Option<String> {
     if input.chars().any(|c| c.is_ascii_digit()) {
         return None;
     }
-    let mut out = String::new();
-    let mut chars = input.chars().peekable();
-    while let Some(c) = chars.next() {
-        let mut count = 1usize;
-        while chars.next_if_eq(&c).is_some() {
-            count += 1;
-        }
-        out.push_str(&count.to_string());
-        out.push(c);
-    }
-    Some(out)
+    Some(
+        runs(input)
+            .iter()
+            .map(|(c, count)| format!("{count}{c}"))
+            .collect(),
+    )
 }
 
 /// Decodes text produced by [`encode`]. Returns `None` when the input is malformed:
@@ -82,5 +89,11 @@ mod tests {
         assert_eq!(decode("0A"), None);
         assert_eq!(decode("3A2"), None);
         assert_eq!(decode("99999999999999999999999A"), None);
+    }
+
+    #[test]
+    fn runs_group_consecutive_characters() {
+        assert_eq!(runs("aab"), [('a', 2), ('b', 1)]);
+        assert_eq!(runs(""), []);
     }
 }
