@@ -196,3 +196,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `numeric::monte_carlo_pi`: Monte Carlo pi estimation
 - `dp::climbing_stairs`: Climbing stairs
 - `collections::lru_cache`: LRU cache
+- `sorting::odd_even_sort`: Odd-even sort
