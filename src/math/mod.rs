@@ -19,5 +19,6 @@ pub mod perfect_number;
 pub mod permutations;
 pub mod pollard_rho;
 pub mod prime_factorization;
+pub mod roman_numerals;
 pub mod segmented_sieve;
 pub mod sieve_of_eratosthenes;
