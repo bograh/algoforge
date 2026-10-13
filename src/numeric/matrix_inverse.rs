@@ -1,4 +1,20 @@
 //! Inverse of a square matrix by Gauss-Jordan elimination.
+//!
+//! Gauss-Jordan elimination runs on the augmented matrix `[A | I]`. Each column is
+//! scaled so its pivot becomes one, then cleared in every other row, not just the
+//! rows below it as in plain elimination. When the left half reaches the identity,
+//! the right half holds `A^-1`. Partial pivoting keeps the pivots large.
+//!
+//! A pivot negligible compared with the matrix scale means `A` is singular and the
+//! function returns `None`. [`max_residual`] measures how far `A * inv` is from the
+//! identity, which is a cheap check on an inverse computed in floating point.
+//!
+//! Explicit inverses are rarely needed for solving systems. When the right-hand
+//! side is known in advance, [`crate::numeric::gaussian_elimination`] is cheaper
+//! and more accurate.
+//!
+//! - Time: O(n^3) for the inverse, O(n^3) for each residual check
+//! - Space: O(n^2)
 
 /// Relative pivot threshold: a pivot below this fraction of the largest matrix
 /// entry is treated as zero.
@@ -6,6 +22,19 @@ const RELATIVE_SINGULAR_EPS: f64 = 1e-12;
 
 /// Returns the inverse of the square matrix `a`, or `None` if `a` is not square
 /// or is singular. Singularity is judged relative to the largest entry of `a`.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::numeric::matrix_inverse::inverse;
+///
+/// let a = vec![vec![4.0, 7.0], vec![2.0, 6.0]];
+/// let inv = inverse(&a).unwrap();
+/// assert!((inv[0][0] - 0.6).abs() < 1e-12);
+/// assert!((inv[1][1] - 0.4).abs() < 1e-12);
+///
+/// assert!(inverse(&[vec![1.0, 2.0], vec![2.0, 4.0]]).is_none());
+/// ```
 pub fn inverse(a: &[Vec<f64>]) -> Option<Vec<Vec<f64>>> {
     let n = a.len();
     if a.iter().any(|row| row.len() != n) {
@@ -50,6 +79,16 @@ pub fn inverse(a: &[Vec<f64>]) -> Option<Vec<Vec<f64>>> {
 
 /// Largest absolute entry of `a * inv - I`, a measure of how well `inv` inverts
 /// `a`. Returns `None` if the shapes are not square and equal.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::numeric::matrix_inverse::{inverse, max_residual};
+///
+/// let a = vec![vec![4.0, 7.0], vec![2.0, 6.0]];
+/// let inv = inverse(&a).unwrap();
+/// assert!(max_residual(&a, &inv).unwrap() < 1e-9);
+/// ```
 pub fn max_residual(a: &[Vec<f64>], inv: &[Vec<f64>]) -> Option<f64> {
     let n = a.len();
     if inv.len() != n || a.iter().chain(inv).any(|row| row.len() != n) {
