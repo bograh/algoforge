@@ -269,3 +269,120 @@ fn split_min<K, V>(mut node: Box<Node<K, V>>) -> (Box<Node<K, V>>, Link<K, V>) {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn keys(tree: &AvlTree<i32, i32>) -> Vec<i32> {
+        tree.iter().map(|(key, _)| *key).collect()
+    }
+
+    #[test]
+    fn empty_tree() {
+        let mut tree: AvlTree<i32, i32> = AvlTree::default();
+        assert!(tree.is_empty());
+        assert_eq!(tree.height(), 0);
+        assert_eq!(tree.get(&1), None);
+        assert_eq!(tree.remove(&1), None);
+        assert!(keys(&tree).is_empty());
+    }
+
+    #[test]
+    fn insert_replaces_and_returns_old_value() {
+        let mut tree = AvlTree::new();
+        assert_eq!(tree.insert(1, "one"), None);
+        assert_eq!(tree.insert(1, "uno"), Some("one"));
+        assert_eq!(tree.len(), 1);
+        assert_eq!(tree.get(&1), Some(&"uno"));
+        assert!(tree.contains_key(&1));
+    }
+
+    #[test]
+    fn left_left_case_rotates_right() {
+        let mut tree = AvlTree::new();
+        for key in [3, 2, 1] {
+            tree.insert(key, key);
+        }
+        assert_eq!(tree.height(), 2);
+        assert_eq!(keys(&tree), [1, 2, 3]);
+    }
+
+    #[test]
+    fn right_right_case_rotates_left() {
+        let mut tree = AvlTree::new();
+        for key in [1, 2, 3] {
+            tree.insert(key, key);
+        }
+        assert_eq!(tree.height(), 2);
+        assert_eq!(keys(&tree), [1, 2, 3]);
+    }
+
+    #[test]
+    fn left_right_and_right_left_cases_use_double_rotations() {
+        let mut tree = AvlTree::new();
+        for key in [3, 1, 2] {
+            tree.insert(key, key);
+        }
+        assert_eq!(tree.height(), 2);
+        assert_eq!(keys(&tree), [1, 2, 3]);
+
+        let mut tree = AvlTree::new();
+        for key in [1, 3, 2] {
+            tree.insert(key, key);
+        }
+        assert_eq!(tree.height(), 2);
+        assert_eq!(keys(&tree), [1, 2, 3]);
+    }
+
+    #[test]
+    fn sorted_input_stays_logarithmic() {
+        let mut tree = AvlTree::new();
+        for key in 0..1000 {
+            tree.insert(key, key);
+        }
+        assert_eq!(tree.len(), 1000);
+        // An AVL tree of 1000 nodes has height at most about 1.44 * log2(1002) = 14.4.
+        assert!(tree.height() <= 15, "height was {}", tree.height());
+        assert_eq!(tree.get(&777), Some(&777));
+    }
+
+    #[test]
+    fn removals_rebalance_and_keep_order() {
+        let mut tree = AvlTree::new();
+        for key in 0..100 {
+            tree.insert(key, key);
+        }
+        for key in (0..100).step_by(2) {
+            assert_eq!(tree.remove(&key), Some(key));
+        }
+        assert_eq!(tree.len(), 50);
+        assert_eq!(keys(&tree), (1..100).step_by(2).collect::<Vec<_>>());
+        assert!(tree.height() <= 9, "height was {}", tree.height());
+        assert_eq!(tree.remove(&0), None);
+    }
+
+    #[test]
+    fn matches_btreemap_under_random_operations() {
+        let mut state: u64 = 5;
+        let mut tree = AvlTree::new();
+        let mut model = std::collections::BTreeMap::new();
+        for _ in 0..2000 {
+            state = state
+                .wrapping_mul(6364136223846793005)
+                .wrapping_add(1442695040888963407);
+            let key = (state >> 33) % 300;
+            let value = (state >> 20) as u32;
+            if (state >> 60) % 3 == 0 {
+                assert_eq!(tree.remove(&key), model.remove(&key));
+            } else {
+                assert_eq!(tree.insert(key, value), model.insert(key, value));
+            }
+            assert_eq!(tree.len(), model.len());
+            assert_eq!(tree.get(&key), model.get(&key));
+        }
+        let ours: Vec<(u64, u32)> = tree.iter().map(|(k, v)| (*k, *v)).collect();
+        let theirs: Vec<(u64, u32)> = model.into_iter().collect();
+        assert_eq!(ours, theirs);
+    }
+}
