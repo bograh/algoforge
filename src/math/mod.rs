@@ -1,5 +1,6 @@
 //! Number theory and combinatorics.
 
+pub mod base_conversion;
 pub mod binomial;
 pub mod catalan;
 pub mod chinese_remainder;
