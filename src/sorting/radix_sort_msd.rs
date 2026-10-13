@@ -37,3 +37,56 @@ fn msd_rec(data: &mut [u32], buf: &mut [u32], shift: u32) {
         msd_rec(&mut data[lo..hi], &mut buf[lo..hi], shift - 8);
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn sorts_empty_and_single() {
+        let mut empty: Vec<u32> = vec![];
+        radix_sort_msd(&mut empty);
+        assert!(empty.is_empty());
+        let mut one = vec![7];
+        radix_sort_msd(&mut one);
+        assert_eq!(one, [7]);
+    }
+
+    #[test]
+    fn sorts_values_with_duplicates() {
+        let mut v = vec![5, 3, 8, 3, 1, 9, 0];
+        radix_sort_msd(&mut v);
+        assert_eq!(v, [0, 1, 3, 3, 5, 8, 9]);
+    }
+
+    #[test]
+    fn sorts_reversed() {
+        let mut v: Vec<u32> = (0..50).rev().collect();
+        radix_sort_msd(&mut v);
+        assert_eq!(v, (0..50).collect::<Vec<_>>());
+    }
+
+    #[test]
+    fn handles_extreme_values() {
+        let mut v = vec![u32::MAX, 0, 1 << 31, 255, 256, u32::MAX - 1];
+        radix_sort_msd(&mut v);
+        assert_eq!(v, [0, 255, 256, 1 << 31, u32::MAX - 1, u32::MAX]);
+    }
+
+    #[test]
+    fn matches_std_sort_on_pseudo_random_data() {
+        let mut state: u64 = 0x2F5E_8A13_C4B7_9D61;
+        let mut v: Vec<u32> = (0..500)
+            .map(|_| {
+                state = state
+                    .wrapping_mul(6364136223846793005)
+                    .wrapping_add(1442695040888963407);
+                (state >> 32) as u32
+            })
+            .collect();
+        let mut expected = v.clone();
+        expected.sort();
+        radix_sort_msd(&mut v);
+        assert_eq!(v, expected);
+    }
+}
