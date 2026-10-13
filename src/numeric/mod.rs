@@ -8,6 +8,7 @@ pub mod euler_method;
 pub mod exponential_smoothing;
 pub mod fft;
 pub mod gaussian_elimination;
+pub mod histogram;
 pub mod horner;
 pub mod kahan_summation;
 pub mod lagrange_interpolation;
