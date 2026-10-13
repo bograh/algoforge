@@ -100,6 +100,7 @@
 - [`minimum_enclosing_circle`](../src/geometry/minimum_enclosing_circle.rs): Smallest circle containing all points via Welzl's randomized incremental algorithm with a fixed-seed shuffle, expected O(n).
 - [`monotone_chain_hull`](../src/geometry/monotone_chain_hull.rs): Andrew's monotone chain: sort by x then y, build lower and upper chains, in O(n log n) time.
 - [`orientation`](../src/geometry/orientation.rs): Classifies the turn of three points as clockwise, counter-clockwise or collinear in O(1).
+- [`pick_theorem`](../src/geometry/pick_theorem.rs): Counts boundary and interior lattice points of a simple lattice polygon, in O(n log C) time.
 - [`point_in_polygon`](../src/geometry/point_in_polygon.rs): Ray casting test for whether a point lies inside a simple polygon, in O(n) time and O(1) space.
 - [`point_segment_distance`](../src/geometry/point_segment_distance.rs): Shortest distance from a point to a line segment via projection clamped to the segment, O(1).
 - [`point`](../src/geometry/point.rs): 2D point and vector type with arithmetic, dot and cross products, and distances in O(1).

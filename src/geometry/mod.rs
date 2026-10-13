@@ -12,6 +12,7 @@ pub mod line_intersection;
 pub mod minimum_enclosing_circle;
 pub mod monotone_chain_hull;
 pub mod orientation;
+pub mod pick_theorem;
 pub mod point;
 pub mod point_in_polygon;
 pub mod point_segment_distance;
