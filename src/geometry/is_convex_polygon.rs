@@ -1,5 +1,7 @@
 //! Convexity test for simple polygons.
 
+use std::f64::consts::TAU;
+
 /// A point as `(x, y)`.
 type Point = (f64, f64);
 
@@ -8,34 +10,51 @@ const EPS: f64 = 1e-12;
 
 /// Returns `true` if the polygon given by `points` (in order) is convex.
 ///
-/// Collinear vertices are allowed. Polygons with fewer than three points, or
-/// whose vertices are all collinear, are not convex.
+/// Collinear vertices are allowed. Polygons with fewer than three points, with
+/// repeated consecutive vertices, or whose vertices are all collinear are not
+/// convex. Star polygons turn the same way at every vertex but wind around more
+/// than once, so the total turning angle must be exactly one full turn.
 pub fn is_convex_polygon(points: &[Point]) -> bool {
     let n = points.len();
     if n < 3 {
         return false;
     }
     let mut positive_turn: Option<bool> = None;
+    let mut total_turn = 0.0;
     for (i, &a) in points.iter().enumerate() {
         let b = points[(i + 1) % n];
         let c = points[(i + 2) % n];
+        if distance(a, b) <= EPS {
+            return false;
+        }
         let cross = turn(a, b, c);
-        if cross.abs() <= EPS {
-            continue;
+        if cross.abs() > EPS {
+            let is_left = cross > 0.0;
+            match positive_turn {
+                None => positive_turn = Some(is_left),
+                Some(seen) if seen != is_left => return false,
+                Some(_) => {}
+            }
         }
-        let is_left = cross > 0.0;
-        match positive_turn {
-            None => positive_turn = Some(is_left),
-            Some(seen) if seen != is_left => return false,
-            Some(_) => {}
-        }
+        total_turn += turn_angle(a, b, c);
     }
-    positive_turn.is_some()
+    positive_turn.is_some() && (total_turn.abs() - TAU).abs() < 1e-6
 }
 
 /// Cross product of the edges `a -> b` and `b -> c`. Its sign is the turn direction.
 fn turn(a: Point, b: Point, c: Point) -> f64 {
     (b.0 - a.0) * (c.1 - b.1) - (b.1 - a.1) * (c.0 - b.0)
+}
+
+/// Signed exterior angle at `b`, in radians, in `(-PI, PI]`.
+fn turn_angle(a: Point, b: Point, c: Point) -> f64 {
+    let (ux, uy) = (b.0 - a.0, b.1 - a.1);
+    let (vx, vy) = (c.0 - b.0, c.1 - b.1);
+    (ux * vy - uy * vx).atan2(ux * vx + uy * vy)
+}
+
+fn distance(a: Point, b: Point) -> f64 {
+    (b.0 - a.0).hypot(b.1 - a.1)
 }
 
 #[cfg(test)]
@@ -79,5 +98,23 @@ mod tests {
         assert!(!is_convex_polygon(&[]));
         assert!(!is_convex_polygon(&[(0.0, 0.0), (1.0, 1.0)]));
         assert!(!is_convex_polygon(&[(0.0, 0.0), (1.0, 1.0), (2.0, 2.0)]));
+    }
+
+    #[test]
+    fn pentagram_winds_twice_and_is_rejected() {
+        let star: Vec<Point> = [0, 2, 4, 1, 3]
+            .iter()
+            .map(|&k| {
+                let angle = TAU * k as f64 / 5.0;
+                (angle.cos(), angle.sin())
+            })
+            .collect();
+        assert!(!is_convex_polygon(&star));
+    }
+
+    #[test]
+    fn repeated_vertex_is_rejected() {
+        let doubled = [(0.0, 0.0), (1.0, 0.0), (1.0, 0.0), (1.0, 1.0), (0.0, 1.0)];
+        assert!(!is_convex_polygon(&doubled));
     }
 }
