@@ -1,9 +1,30 @@
 //! Optimal binary search tree.
-
+//!
+//! Given the access frequency of each key in sorted order, find the binary search
+//! tree whose expected search cost is smallest. For a key sitting at depth `d`
+//! (root = 1), each access costs `d` comparisons, so the tree minimises the sum of
+//! `depth * frequency`.
+//!
+//! The recurrence tries every key as the root of each range of keys. The optimal
+//! root of a range is monotone in the range endpoints (Knuth's bound), so the scan
+//! only covers the roots of the two neighbouring ranges.
+//!
+//! - Time: O(n^2) with Knuth's bound (O(n^3) without it)
+//! - Space: O(n^2) for the cost and root tables
 /// Returns the minimum expected search cost of a binary search tree over sorted keys.
 ///
 /// `freq[i]` is the access frequency of the `i`-th key in sorted order. A key at depth
 /// `d` (the root has depth 1) costs `d * freq`.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::dp::optimal_bst::min_search_cost;
+///
+/// // Putting the frequent key 50 at the root gives the cheapest tree.
+/// assert_eq!(min_search_cost(&[34, 8, 50]), 142);
+/// assert_eq!(min_search_cost(&[1, 1, 1]), 1 + 2 * 2);
+/// ```
 pub fn min_search_cost(freq: &[u64]) -> u64 {
     let n = freq.len();
     let mut prefix = vec![0u64; n + 1];
