@@ -234,3 +234,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `numeric::exponential_smoothing`: Exponential smoothing
 - `dp::burst_balloons`: Burst balloons
 - `collections::bloom_filter`: Bloom filter
+- `sorting::bitonic_sort`: Bitonic sort
