@@ -29,3 +29,64 @@ pub fn determinant(a: &[Vec<f64>]) -> Option<f64> {
     }
     Some(det)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn close(a: f64, b: f64) -> bool {
+        (a - b).abs() < 1e-9
+    }
+
+    #[test]
+    fn empty_matrix_has_unit_determinant() {
+        assert_eq!(determinant(&[]), Some(1.0));
+    }
+
+    #[test]
+    fn one_by_one_is_the_entry() {
+        assert_eq!(determinant(&[vec![-7.5]]), Some(-7.5));
+    }
+
+    #[test]
+    fn two_by_two() {
+        let d = determinant(&[vec![1.0, 2.0], vec![3.0, 4.0]]).unwrap();
+        assert!(close(d, -2.0));
+    }
+
+    #[test]
+    fn three_by_three_with_known_value() {
+        let a = vec![
+            vec![6.0, 1.0, 1.0],
+            vec![4.0, -2.0, 5.0],
+            vec![2.0, 8.0, 7.0],
+        ];
+        assert!(close(determinant(&a).unwrap(), -306.0));
+    }
+
+    #[test]
+    fn identity_has_determinant_one() {
+        let a: Vec<Vec<f64>> = (0..4)
+            .map(|i| (0..4).map(|j| if i == j { 1.0 } else { 0.0 }).collect())
+            .collect();
+        assert!(close(determinant(&a).unwrap(), 1.0));
+    }
+
+    #[test]
+    fn row_swap_flips_sign() {
+        // A permutation matrix with one transposition has determinant -1.
+        let a = vec![vec![0.0, 1.0], vec![1.0, 0.0]];
+        assert!(close(determinant(&a).unwrap(), -1.0));
+    }
+
+    #[test]
+    fn singular_matrix_has_zero_determinant() {
+        let a = vec![vec![1.0, 2.0], vec![2.0, 4.0]];
+        assert_eq!(determinant(&a), Some(0.0));
+    }
+
+    #[test]
+    fn non_square_gives_none() {
+        assert_eq!(determinant(&[vec![1.0, 2.0, 3.0]]), None);
+    }
+}
