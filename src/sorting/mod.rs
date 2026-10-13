@@ -10,6 +10,7 @@ pub mod comb_sort;
 pub mod counting_sort;
 pub mod cycle_sort;
 pub mod dual_pivot_quick_sort;
+pub mod flash_sort;
 pub mod gnome_sort;
 pub mod heap_sort;
 pub mod insertion_sort;
