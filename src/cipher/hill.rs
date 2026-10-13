@@ -1,4 +1,16 @@
 //! Hill cipher over the 26 uppercase letters.
+//!
+//! Plaintext letters become numbers 0 to 25. The text is split into blocks of
+//! `size` letters, and each block `v` is encrypted as `K v mod 26` for a key
+//! matrix `K`. Decryption multiplies by the inverse of `K` modulo 26, which
+//! exists exactly when `det(K)` is coprime to 26. The inverse is computed from
+//! the adjugate (cofactor transpose) scaled by `det(K)^-1`. Keys are reduced
+//! modulo 26 when the cipher is built, so large or negative entries cannot
+//! overflow the intermediate sums.
+//!
+//! - Key setup: O(size!) for the cofactor expansion, fine for small blocks
+//! - Encrypt or decrypt: O(n * size) for a text of n letters
+//! - Space: O(size^2) for the key and its inverse
 
 /// Modulus for the alphabet A-Z.
 const MODULUS: i64 = 26;
@@ -20,6 +32,16 @@ impl Hill {
     /// Entries are reduced modulo 26 first, so negative or very large values
     /// behave like their residues. Returns `None` if the key has the wrong length
     /// or is not invertible mod 26.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use algoforge::cipher::hill::Hill;
+    ///
+    /// let cipher = Hill::new(2, &[3, 3, 2, 5]).unwrap();
+    /// assert_eq!(cipher.encrypt("HELP"), "HIAT");
+    /// assert_eq!(cipher.decrypt("HIAT").as_deref(), Some("HELP"));
+    /// ```
     pub fn new(size: usize, key: &[i64]) -> Option<Self> {
         if size == 0 || key.len() != size * size {
             return None;
