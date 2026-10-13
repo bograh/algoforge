@@ -55,6 +55,7 @@
 
 ## geometry
 
+- [`closest_pair`](../src/geometry/closest_pair.rs): Minimum distance between any two points via divide and conquer on x-sorted input, O(n log n).
 - [`graham_scan`](../src/geometry/graham_scan.rs): Convex hull by sorting around the lowest point and a stack walk, in O(n log n) time.
 - [`jarvis_march`](../src/geometry/jarvis_march.rs): Gift wrapping convex hull that walks hull vertices one at a time, O(nh) time where h is the hull size.
 - [`monotone_chain_hull`](../src/geometry/monotone_chain_hull.rs): Andrew's monotone chain: sort by x then y, build lower and upper chains, in O(n log n) time.
