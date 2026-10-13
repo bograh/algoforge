@@ -1,4 +1,13 @@
 //! Shell-style wildcard matching with `?` and `*`.
+//!
+//! The matcher walks the pattern and the text together. When a `*` is seen, its
+//! position is remembered. On a later mismatch, the matcher returns to that star
+//! and lets it absorb one more character. Only the most recent star needs to be
+//! revisited, because an earlier star already covers every shorter alternative.
+//!
+//! - Time: O(n * m) worst case for text length n and pattern length m; O(n + m)
+//!   when the pattern has at most one star
+//! - Space: O(n + m) for the token and character buffers
 
 /// One element of a compiled pattern.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -30,6 +39,16 @@ fn tokenize(pattern: &str) -> Vec<Token> {
 /// Returns `true` when `text` matches `pattern`, where `?` matches exactly one
 /// character and `*` matches any run of characters, including an empty one.
 /// Use `\?`, `\*` or `\\` to match those characters literally.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::strings::wildcard_match::is_match;
+///
+/// assert!(is_match("h?llo", "hello"));
+/// assert!(is_match("*.rs", "lib.rs"));
+/// assert!(!is_match(r"a\*c", "abc"));
+/// ```
 pub fn is_match(pattern: &str, text: &str) -> bool {
     let p = tokenize(pattern);
     let t: Vec<char> = text.chars().collect();
