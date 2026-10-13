@@ -1,8 +1,28 @@
 //! Rotated binary search.
-
+//!
+//! A sorted slice rotated at an unknown point, such as `[4, 5, 6, 0, 1, 2]`, is
+//! still split into two sorted halves by any midpoint. Compare the target with the
+//! bounds of the sorted half to decide which half can contain it, then discard the
+//! other.
+//!
+//! With duplicate values, `data[lo] == data[mid]` cannot tell which half is sorted,
+//! so the left end is dropped. This is what makes the worst case linear.
+//!
+//! - Time: O(log n) for distinct values, O(n) worst case with duplicates
+//! - Space: O(1)
 /// Searches a rotated sorted slice for `target`. Duplicate values are allowed; in
 /// the worst case, when duplicates hide which half is sorted, this shrinks the
 /// range one element at a time.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::searching::rotated_binary_search::search_rotated;
+///
+/// let v = [4, 5, 6, 0, 1, 2];
+/// assert_eq!(search_rotated(&v, &0), Some(3));
+/// assert_eq!(search_rotated(&v, &3), None);
+/// ```
 pub fn search_rotated<T: Ord>(data: &[T], target: &T) -> Option<usize> {
     let mut lo = 0;
     let mut hi = data.len();
