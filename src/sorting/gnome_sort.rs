@@ -1,13 +1,48 @@
 //! Gnome sort.
+//!
+//! A simple exchange sort, sometimes described as a "garden gnome" sorting
+//! flowerpots. The gnome walks forward while neighbours are in order. When it
+//! finds a pair out of order, it swaps them and steps back one place to check the
+//! element it moved, repeating until the pair is in order again. It finishes when
+//! it walks off the end of the slice.
+//!
+//! The code is very short, and it is a useful teaching example of how the loop
+//! invariant "the prefix before the cursor is sorted" is kept up. Its performance
+//! matches insertion sort in the worst case because every swap is a single
+//! adjacent exchange.
+//!
+//! - Time: O(n^2) worst and average, O(n) best (already sorted input)
+//! - Space: O(1)
+//! - Stable: yes, a swap only happens between strictly out-of-order neighbours
 
 use std::cmp::Ordering;
 
 /// Sorts a slice in ascending order by stepping forward and swapping backward when out of order.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::sorting::gnome_sort::gnome_sort;
+///
+/// let mut v = vec![3, 7, 1, 9, 2];
+/// gnome_sort(&mut v);
+/// assert_eq!(v, [1, 2, 3, 7, 9]);
+/// ```
 pub fn gnome_sort<T: Ord>(data: &mut [T]) {
     gnome_sort_by(data, |a, b| a.cmp(b));
 }
 
 /// Sorts a slice with a custom comparator using gnome sort.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::sorting::gnome_sort::gnome_sort_by;
+///
+/// let mut v = vec![1, 4, 2];
+/// gnome_sort_by(&mut v, |a, b| b.cmp(a));
+/// assert_eq!(v, [4, 2, 1]);
+/// ```
 pub fn gnome_sort_by<T, F>(data: &mut [T], mut compare: F)
 where
     F: FnMut(&T, &T) -> Ordering,
@@ -26,6 +61,16 @@ where
 }
 
 /// Sorts a slice by a key extracted from each element using gnome sort.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::sorting::gnome_sort::gnome_sort_by_key;
+///
+/// let mut v = vec!["hello", "a", "abc"];
+/// gnome_sort_by_key(&mut v, |s| s.len());
+/// assert_eq!(v, ["a", "abc", "hello"]);
+/// ```
 pub fn gnome_sort_by_key<T, K, F>(data: &mut [T], mut key: F)
 where
     K: Ord,
