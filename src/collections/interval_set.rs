@@ -127,3 +127,76 @@ impl Default for IntervalSet {
         Self::new()
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn insert_merges_overlapping_and_adjacent_ranges() {
+        let mut set = IntervalSet::new();
+        set.insert(1..3);
+        set.insert(5..7);
+        set.insert(3..5);
+        assert!(set.intervals().eq(std::iter::once(1..7)));
+        assert_eq!(set.len(), 1);
+    }
+
+    #[test]
+    fn insert_keeps_disjoint_ranges_sorted() {
+        let mut set = IntervalSet::default();
+        set.insert(10..12);
+        set.insert(1..3);
+        assert_eq!(set.intervals().collect::<Vec<_>>(), [1..3, 10..12]);
+    }
+
+    #[test]
+    fn remove_splits_an_interval() {
+        let mut set = IntervalSet::new();
+        set.insert(0..10);
+        set.remove(3..5);
+        assert_eq!(set.intervals().collect::<Vec<_>>(), [0..3, 5..10]);
+        assert!(!set.contains(4));
+        assert!(set.contains(5));
+    }
+
+    #[test]
+    fn ranges_are_half_open_and_empty_ranges_are_ignored() {
+        let mut set = IntervalSet::new();
+        set.insert(0..5);
+        set.insert(7..7);
+        assert!(set.contains(0));
+        assert!(set.contains(4));
+        assert!(!set.contains(5));
+        assert!(!set.contains(-1));
+        assert_eq!(set.len(), 1);
+    }
+
+    #[test]
+    fn covers_range_needs_one_interval_to_hold_the_whole_range() {
+        let mut set = IntervalSet::new();
+        set.insert(0..5);
+        set.insert(10..20);
+        assert!(set.covers_range(2..4));
+        assert!(set.covers_range(10..20));
+        assert!(!set.covers_range(4..6));
+        assert!(!set.covers_range(5..10));
+        assert!(set.covers_range(3..3));
+    }
+
+    #[test]
+    fn total_len_sums_widths() {
+        let mut set = IntervalSet::new();
+        set.insert(0..10);
+        set.insert(20..25);
+        assert_eq!(set.total_len(), Some(15));
+        assert_eq!(IntervalSet::new().total_len(), Some(0));
+    }
+
+    #[test]
+    fn total_len_handles_the_full_i64_span() {
+        let mut set = IntervalSet::new();
+        set.insert(i64::MIN..i64::MAX);
+        assert_eq!(set.total_len(), Some(u64::MAX));
+    }
+}
