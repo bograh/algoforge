@@ -46,6 +46,14 @@ impl PolynomialHash {
         let hash = (u128::from(self.prefix[end]) + m - scaled) % m;
         u64::try_from(hash).ok()
     }
+
+    /// Returns `Some(true)` if the two ranges have equal hashes, or `None` if
+    /// either range is invalid.
+    ///
+    /// Hashes can collide, so `true` is strong evidence of equality, not proof.
+    pub fn substrings_equal(&self, a: (usize, usize), b: (usize, usize)) -> Option<bool> {
+        Some(self.substring_hash(a.0, a.1)? == self.substring_hash(b.0, b.1)?)
+    }
 }
 
 /// Returns `hash * base + value` modulo `modulus`.
@@ -107,5 +115,21 @@ mod tests {
     fn invalid_parameters_return_none() {
         assert!(PolynomialHash::new(b"x", 31, 1).is_none());
         assert!(PolynomialHash::new(b"x", 31, 10).is_none());
+    }
+
+    #[test]
+    fn substrings_equal_compares_ranges() {
+        let h = PolynomialHash::new(b"abcabc", 131, MOD).unwrap();
+        assert_eq!(h.substrings_equal((0, 3), (3, 6)), Some(true));
+        assert_eq!(h.substrings_equal((0, 2), (1, 3)), Some(false));
+        assert_eq!(h.substrings_equal((0, 2), (5, 9)), None);
+    }
+
+    #[test]
+    fn large_prime_modulus_does_not_overflow() {
+        let m = (1u64 << 61) - 1;
+        let h = PolynomialHash::new(b"abcabc", 911_382_323, m).unwrap();
+        assert_eq!(h.substrings_equal((0, 3), (3, 6)), Some(true));
+        assert_eq!(h.substrings_equal((0, 2), (1, 3)), Some(false));
     }
 }
