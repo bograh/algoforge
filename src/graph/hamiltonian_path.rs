@@ -1,7 +1,27 @@
 //! Hamiltonian path.
-
+//!
+//! A Hamiltonian path visits each vertex exactly once. Deciding whether one exists
+//! is NP-complete, so no polynomial algorithm is known. This module uses depth-first
+//! backtracking: extend the current path to an unvisited neighbour, recurse, and undo
+//! the step when the branch fails. Every start vertex is tried.
+//!
+//! The running time is exponential in the number of vertices in the worst case.
+//! It is suitable for small graphs, such as puzzle boards or test fixtures, up to a
+//! few dozen vertices depending on density.
+//!
+//! - Time: O(n!) worst case, much less when many branches die early
+//! - Space: O(n) for the path and visited set (plus recursion depth n)
 /// Returns a directed path that visits every vertex of `adj` exactly once, or `None`
 /// if there is none or a neighbour index is out of range.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::graph::hamiltonian_path::hamiltonian_path;
+///
+/// let adj = vec![vec![1], vec![2], vec![3], vec![]];
+/// assert_eq!(hamiltonian_path(&adj), Some(vec![0, 1, 2, 3]));
+/// ```
 pub fn hamiltonian_path(adj: &[Vec<usize>]) -> Option<Vec<usize>> {
     let n = adj.len();
     if n == 0 || adj.iter().flatten().any(|&v| v >= n) {
@@ -36,6 +56,15 @@ fn extend(adj: &[Vec<usize>], visited: &mut [bool], path: &mut Vec<usize>, u: us
 /// Returns a directed Hamiltonian cycle as a vertex list starting at vertex `0`
 /// (the closing edge back to `0` is implied), or `None` if none exists. A single
 /// vertex needs a self-loop to close.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::graph::hamiltonian_path::hamiltonian_cycle;
+///
+/// let adj = vec![vec![1], vec![2], vec![0]];
+/// assert_eq!(hamiltonian_cycle(&adj), Some(vec![0, 1, 2]));
+/// ```
 pub fn hamiltonian_cycle(adj: &[Vec<usize>]) -> Option<Vec<usize>> {
     let n = adj.len();
     if n == 0 || adj.iter().flatten().any(|&v| v >= n) {
