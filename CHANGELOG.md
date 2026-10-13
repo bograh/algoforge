@@ -204,3 +204,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `cipher::crc32`: CRC-32 checksum
 - `math::perfect_number`: Perfect numbers
 - `numeric::lcg`: Linear congruential generator
+- `dp::unique_paths`: Unique paths
