@@ -15,7 +15,8 @@ where
 /// Solves `y' = f(t, y)` from `y(t0) = y0` to `t_end` in `steps` equal steps and
 /// returns the `(t, y)` pairs, including the initial point.
 ///
-/// Returns `None` if `steps` is zero.
+/// Returns `None` if `steps` is zero or the solution stops being finite, which
+/// happens when the integration runs into a singularity.
 pub fn rk4_solve<F>(mut f: F, t0: f64, y0: f64, t_end: f64, steps: usize) -> Option<Vec<(f64, f64)>>
 where
     F: FnMut(f64, f64) -> f64,
@@ -30,9 +31,41 @@ where
     for i in 0..steps {
         let t = t0 + h * i as f64;
         y = rk4_step(&mut f, t, y, h);
+        if !y.is_finite() {
+            return None;
+        }
         out.push((t0 + h * (i + 1) as f64, y));
     }
     Some(out)
+}
+
+/// Solves `y' = f(t, y)` like [`rk4_solve`] but returns only the final `(t, y)`,
+/// using constant memory regardless of the number of steps.
+///
+/// Returns `None` if `steps` is zero or the solution stops being finite.
+pub fn rk4_solve_final<F>(
+    mut f: F,
+    t0: f64,
+    y0: f64,
+    t_end: f64,
+    steps: usize,
+) -> Option<(f64, f64)>
+where
+    F: FnMut(f64, f64) -> f64,
+{
+    if steps == 0 {
+        return None;
+    }
+    let h = (t_end - t0) / steps as f64;
+    let mut y = y0;
+    for i in 0..steps {
+        let t = t0 + h * i as f64;
+        y = rk4_step(&mut f, t, y, h);
+        if !y.is_finite() {
+            return None;
+        }
+    }
+    Some((t_end, y))
 }
 
 #[cfg(test)]
@@ -42,6 +75,7 @@ mod tests {
     #[test]
     fn zero_steps_gives_none() {
         assert!(rk4_solve(|_, y| y, 0.0, 1.0, 1.0, 0).is_none());
+        assert!(rk4_solve_final(|_, y| y, 0.0, 1.0, 1.0, 0).is_none());
     }
 
     #[test]
@@ -85,5 +119,18 @@ mod tests {
         let coarse_err = (coarse.last().unwrap().1 - exact).abs();
         let fine_err = (fine.last().unwrap().1 - exact).abs();
         assert!(fine_err < coarse_err / 10.0);
+    }
+
+    #[test]
+    fn final_value_matches_full_path() {
+        let full = rk4_solve(|_, y| y, 0.0, 1.0, 1.0, 50).unwrap();
+        let (t, y) = rk4_solve_final(|_, y| y, 0.0, 1.0, 1.0, 50).unwrap();
+        assert_eq!((t, y), *full.last().unwrap());
+    }
+
+    #[test]
+    fn singularity_gives_none() {
+        // y' = 1 / (t - 1) blows up at t = 1, which is a node for h = 0.5.
+        assert!(rk4_solve(|t, _| 1.0 / (t - 1.0), 0.0, 0.0, 2.0, 4).is_none());
     }
 }
