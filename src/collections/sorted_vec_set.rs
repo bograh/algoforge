@@ -41,6 +41,19 @@ impl<T: Ord> SortedVecSet<T> {
         self.items.binary_search(value).is_ok()
     }
 
+    /// Removes and returns the smallest value.
+    pub fn pop_first(&mut self) -> Option<T> {
+        if self.items.is_empty() {
+            return None;
+        }
+        Some(self.items.remove(0))
+    }
+
+    /// Removes and returns the largest value.
+    pub fn pop_last(&mut self) -> Option<T> {
+        self.items.pop()
+    }
+
     /// Returns the smallest value.
     pub fn first(&self) -> Option<&T> {
         self.items.first()
@@ -134,13 +147,19 @@ impl<T: Ord> Default for SortedVecSet<T> {
     }
 }
 
-impl<T: Ord> FromIterator<T> for SortedVecSet<T> {
-    /// Collects values into a set, sorting them and dropping duplicates.
-    fn from_iter<I: IntoIterator<Item = T>>(iter: I) -> Self {
-        let mut items: Vec<T> = iter.into_iter().collect();
+impl<T: Ord> From<Vec<T>> for SortedVecSet<T> {
+    /// Builds a set from a vector, sorting it and dropping duplicates.
+    fn from(mut items: Vec<T>) -> Self {
         items.sort();
         items.dedup();
         Self { items }
+    }
+}
+
+impl<T: Ord> FromIterator<T> for SortedVecSet<T> {
+    /// Collects values into a set, sorting them and dropping duplicates.
+    fn from_iter<I: IntoIterator<Item = T>>(iter: I) -> Self {
+        Self::from(iter.into_iter().collect::<Vec<T>>())
     }
 }
 
@@ -207,5 +226,22 @@ mod tests {
         assert_eq!(a.union(&b), [&1, &2, &3, &4, &6, &7]);
         assert_eq!(a.intersection(&b), [&2, &6]);
         assert_eq!(a.difference(&b), [&1, &4]);
+    }
+
+    #[test]
+    fn pop_first_and_pop_last_drain_in_order() {
+        let mut set = SortedVecSet::from(vec![5, 2, 9]);
+        assert_eq!(set.pop_first(), Some(2));
+        assert_eq!(set.pop_last(), Some(9));
+        assert_eq!(set.pop_first(), Some(5));
+        assert_eq!(set.pop_first(), None);
+        assert_eq!(set.pop_last(), None);
+    }
+
+    #[test]
+    fn from_vec_removes_duplicates() {
+        let set = SortedVecSet::from(vec![3, 3, 1]);
+        assert_eq!(set.len(), 2);
+        assert_eq!(set.first(), Some(&1));
     }
 }
