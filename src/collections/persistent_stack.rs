@@ -109,3 +109,79 @@ impl<T> Drop for PersistentStack<T> {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn new_stack_is_empty() {
+        let stack: PersistentStack<i32> = PersistentStack::new();
+        assert!(stack.is_empty());
+        assert_eq!(stack.len(), 0);
+        assert_eq!(stack.peek(), None);
+        assert!(stack.pop().is_none());
+    }
+
+    #[test]
+    fn pop_returns_values_in_reverse_push_order() {
+        let stack = PersistentStack::new().push(1).push(2).push(3);
+        let (top, rest) = stack.pop().unwrap();
+        assert_eq!(*top, 3);
+        let (second, rest) = rest.pop().unwrap();
+        assert_eq!(*second, 2);
+        assert_eq!(rest.len(), 1);
+        assert_eq!(rest.peek(), Some(&1));
+    }
+
+    #[test]
+    fn push_leaves_earlier_versions_unchanged() {
+        let base = PersistentStack::new().push("a");
+        let left = base.push("b");
+        let right = base.push("c");
+        assert_eq!(base.len(), 1);
+        assert_eq!(base.peek(), Some(&"a"));
+        assert_eq!(left.peek(), Some(&"b"));
+        assert_eq!(right.peek(), Some(&"c"));
+        let (_, below) = left.pop().unwrap();
+        assert_eq!(below.peek(), Some(&"a"));
+    }
+
+    #[test]
+    fn clone_shares_the_same_nodes() {
+        let stack = PersistentStack::new().push(10).push(20);
+        let copy = stack.clone();
+        assert_eq!(copy.len(), 2);
+        assert_eq!(copy.peek(), Some(&20));
+        let original_top = stack.head.as_ref().unwrap();
+        let copied_top = copy.head.as_ref().unwrap();
+        assert!(Rc::ptr_eq(original_top, copied_top));
+    }
+
+    #[test]
+    fn iter_goes_from_top_to_bottom() {
+        let stack = PersistentStack::new().push('a').push('b').push('c');
+        let order: String = stack.iter().copied().collect();
+        assert_eq!(order, "cba");
+        assert_eq!(stack.len(), 3);
+    }
+
+    #[test]
+    fn pop_of_single_value_leaves_empty_stack() {
+        let one = PersistentStack::new().push(1);
+        let (value, rest) = one.pop().unwrap();
+        assert_eq!(*value, 1);
+        assert!(rest.is_empty());
+        assert!(rest.pop().is_none());
+    }
+
+    #[test]
+    fn dropping_a_long_chain_does_not_overflow_the_stack() {
+        let mut stack = PersistentStack::new();
+        for i in 0..100_000 {
+            stack = stack.push(i);
+        }
+        assert_eq!(stack.len(), 100_000);
+        drop(stack);
+    }
+}
