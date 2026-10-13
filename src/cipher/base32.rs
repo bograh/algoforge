@@ -1,11 +1,65 @@
 //! Base32 encoding as specified by RFC 4648.
 
+const ALPHABET: &[u8; 32] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+
 /// Encodes bytes with the RFC 4648 alphabet (`A-Z`, `2-7`) and `=` padding.
-pub fn encode(_data: &[u8]) -> String {
-    todo!()
+pub fn encode(data: &[u8]) -> String {
+    // Number of output characters for a group of 1 to 5 bytes.
+    const CHARS_FOR_BYTES: [usize; 6] = [0, 2, 4, 5, 7, 8];
+    let mut out = String::with_capacity(data.len().div_ceil(5) * 8);
+    for chunk in data.chunks(5) {
+        let mut buf = [0u8; 5];
+        buf[..chunk.len()].copy_from_slice(chunk);
+        let n = buf.iter().fold(0u64, |acc, &b| (acc << 8) | u64::from(b));
+        let emitted = CHARS_FOR_BYTES[chunk.len()];
+        for i in 0..8 {
+            if i < emitted {
+                out.push(char::from(ALPHABET[((n >> (35 - 5 * i)) & 0x1f) as usize]));
+            } else {
+                out.push('=');
+            }
+        }
+    }
+    out
 }
 
 /// Decodes padded Base32. Returns `None` for invalid input.
-pub fn decode(_text: &str) -> Option<Vec<u8>> {
-    todo!()
+pub fn decode(text: &str) -> Option<Vec<u8>> {
+    let bytes = text.as_bytes();
+    if bytes.len() % 8 != 0 {
+        return None;
+    }
+    let groups = bytes.len() / 8;
+    let mut out = Vec::with_capacity(groups * 5);
+    for (i, block) in bytes.chunks(8).enumerate() {
+        let data_len = block.iter().take_while(|&&c| c != b'=').count();
+        // Only these counts of data characters can come from whole bytes.
+        if !matches!(data_len, 2 | 4 | 5 | 7 | 8) {
+            return None;
+        }
+        // Padding may only close the final group.
+        if data_len != 8 && i + 1 != groups {
+            return None;
+        }
+        if block[data_len..].iter().any(|&c| c != b'=') {
+            return None;
+        }
+        let mut n: u64 = 0;
+        for &c in &block[..data_len] {
+            n = (n << 5) | u64::from(sextet(c)?);
+        }
+        n <<= 5 * (8 - data_len);
+        let raw = n.to_be_bytes();
+        out.extend_from_slice(&raw[3..3 + data_len * 5 / 8]);
+    }
+    Some(out)
+}
+
+/// Value (0 to 31) of one Base32 character.
+fn sextet(c: u8) -> Option<u8> {
+    match c {
+        b'A'..=b'Z' => Some(c - b'A'),
+        b'2'..=b'7' => Some(c - b'2' + 26),
+        _ => None,
+    }
 }
