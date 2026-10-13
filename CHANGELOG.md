@@ -98,3 +98,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `collections::arena_linked_list`: Arena linked list
 - `searching::jump_search`: Jump search
 - `bits::subset_enumeration`: Subset enumeration
+- `geometry::monotone_chain_hull`: Monotone chain convex hull
