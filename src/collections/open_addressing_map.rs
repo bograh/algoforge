@@ -1,4 +1,17 @@
 //! Hash map with open addressing and linear probing.
+//!
+//! Entries live directly in one `Vec` of slots. A key hashes to a home slot, and
+//! lookups walk forward one slot at a time until they find the key or an empty
+//! slot. Removing an entry leaves a tombstone, so probe runs that pass through it
+//! still reach the entries after it. Tombstones count towards the load factor,
+//! which is kept at or below 3/4, so an empty slot always exists and probes end.
+//!
+//! - get, insert, remove, get_mut and contains_key: O(1) expected time with a
+//!   well-distributed hash
+//! - Worst case: O(n) when many keys land in the same probe run
+//! - Space: O(n), with at least four slots for every three entries
+//! - Hashing uses the standard library's `DefaultHasher` with fixed keys, so it
+//!   offers no protection against adversarial keys that all collide
 
 use std::collections::hash_map::DefaultHasher;
 use std::hash::{Hash, Hasher};
@@ -22,6 +35,19 @@ enum Slot<K, V> {
 /// `used` counts live entries plus tombstones. Keeping it at or below three
 /// quarters of the slot count guarantees that an empty slot always exists, so
 /// every probe sequence terminates.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::collections::open_addressing_map::OpenAddressingMap;
+///
+/// let mut map = OpenAddressingMap::new();
+/// assert_eq!(map.insert("apples", 3), None);
+/// assert_eq!(map.insert("apples", 5), Some(3));
+/// assert_eq!(map.get(&"apples"), Some(&5));
+/// assert_eq!(map.remove(&"apples"), Some(5));
+/// assert!(map.is_empty());
+/// ```
 #[derive(Debug)]
 pub struct OpenAddressingMap<K, V> {
     slots: Vec<Slot<K, V>>,
@@ -46,6 +72,17 @@ impl<K: Hash + Eq, V> OpenAddressingMap<K, V> {
     }
 
     /// Inserts `key` with `value`, returning the value it replaced, if any.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use algoforge::collections::open_addressing_map::OpenAddressingMap;
+    ///
+    /// let mut map = OpenAddressingMap::new();
+    /// assert_eq!(map.insert(1, "one"), None);
+    /// assert_eq!(map.insert(1, "uno"), Some("one"));
+    /// assert_eq!(map.len(), 1);
+    /// ```
     pub fn insert(&mut self, key: K, value: V) -> Option<V> {
         if let Some(idx) = self.find(&key) {
             if let Slot::Full { value: current, .. } = &mut self.slots[idx] {
@@ -65,6 +102,17 @@ impl<K: Hash + Eq, V> OpenAddressingMap<K, V> {
     }
 
     /// Returns a reference to the value stored under `key`.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use algoforge::collections::open_addressing_map::OpenAddressingMap;
+    ///
+    /// let mut map = OpenAddressingMap::new();
+    /// map.insert("x", 10);
+    /// assert_eq!(map.get(&"x"), Some(&10));
+    /// assert_eq!(map.get(&"y"), None);
+    /// ```
     pub fn get(&self, key: &K) -> Option<&V> {
         let idx = self.find(key)?;
         match &self.slots[idx] {
@@ -108,6 +156,20 @@ impl<K: Hash + Eq, V> OpenAddressingMap<K, V> {
     }
 
     /// Iterates over the entries in no particular order.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use algoforge::collections::open_addressing_map::OpenAddressingMap;
+    ///
+    /// let mut map = OpenAddressingMap::new();
+    /// for n in 1..=4 {
+    ///     map.insert(n, n * n);
+    /// }
+    /// map.remove(&2);
+    /// let total: i32 = map.iter().map(|(_, v)| *v).sum();
+    /// assert_eq!(total, 1 + 9 + 16);
+    /// ```
     pub fn iter(&self) -> impl Iterator<Item = (&K, &V)> {
         self.slots.iter().filter_map(|slot| match slot {
             Slot::Full { key, value } => Some((key, value)),
