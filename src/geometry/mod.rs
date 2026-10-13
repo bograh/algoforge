@@ -9,6 +9,7 @@ pub mod heron_triangle_area;
 pub mod is_convex_polygon;
 pub mod jarvis_march;
 pub mod line_intersection;
+pub mod manhattan_chebyshev;
 pub mod minimum_enclosing_circle;
 pub mod monotone_chain_hull;
 pub mod orientation;
