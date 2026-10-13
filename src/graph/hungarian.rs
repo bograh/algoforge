@@ -80,6 +80,17 @@ pub fn hungarian(cost: &[Vec<i64>]) -> Option<(i64, Vec<usize>)> {
     Some((total, assignment))
 }
 
+/// Returns the maximum total weight of an assignment of rows to distinct columns,
+/// and the column chosen for each row. Same shape rules as [`hungarian`].
+pub fn max_weight_assignment(weights: &[Vec<i64>]) -> Option<(i64, Vec<usize>)> {
+    let negated: Vec<Vec<i64>> = weights
+        .iter()
+        .map(|row| row.iter().map(|w| -w).collect())
+        .collect();
+    let (total, assign) = hungarian(&negated)?;
+    Some((-total, assign))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -149,5 +160,11 @@ mod tests {
         assert_eq!(hungarian(&[vec![1], vec![2], vec![3]]), None);
         assert_eq!(hungarian(&[vec![1, 2], vec![3]]), None);
         assert_eq!(hungarian(&[]), Some((0, vec![])));
+    }
+    #[test]
+    fn max_weight_prefers_large_entries() {
+        let w = vec![vec![1, 9], vec![8, 2]];
+        assert_eq!(max_weight_assignment(&w), Some((17, vec![1, 0])));
+        assert_eq!(max_weight_assignment(&[vec![1], vec![2]]), None);
     }
 }
