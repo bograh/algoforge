@@ -43,3 +43,58 @@ impl<T> Default for Stack<T> {
         Self::new()
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn new_stack_is_empty() {
+        let stack: Stack<i32> = Stack::new();
+        assert!(stack.is_empty());
+        assert_eq!(stack.len(), 0);
+        assert_eq!(stack.peek(), None);
+    }
+
+    #[test]
+    fn pop_returns_values_in_reverse_push_order() {
+        let mut stack = Stack::new();
+        for value in [1, 2, 3] {
+            stack.push(value);
+        }
+        assert_eq!(stack.pop(), Some(3));
+        assert_eq!(stack.pop(), Some(2));
+        assert_eq!(stack.pop(), Some(1));
+        assert_eq!(stack.pop(), None);
+    }
+
+    #[test]
+    fn peek_does_not_remove() {
+        let mut stack = Stack::new();
+        stack.push("a");
+        stack.push("b");
+        assert_eq!(stack.peek(), Some(&"b"));
+        assert_eq!(stack.len(), 2);
+    }
+
+    #[test]
+    fn len_tracks_pushes_and_pops() {
+        let mut stack = Stack::default();
+        for i in 0..10 {
+            stack.push(i);
+        }
+        for _ in 0..4 {
+            stack.pop();
+        }
+        assert_eq!(stack.len(), 6);
+        assert!(!stack.is_empty());
+    }
+
+    #[test]
+    fn works_with_owned_values() {
+        let mut stack = Stack::new();
+        stack.push(String::from("first"));
+        stack.push(String::from("second"));
+        assert_eq!(stack.pop().as_deref(), Some("second"));
+    }
+}
