@@ -69,6 +69,14 @@ impl DisjointSet {
     }
 }
 
+/// Returns a minimum spanning forest: a spanning tree for every component.
+///
+/// Unlike [`kruskal_mst`], disconnected inputs are accepted. Returns `None`
+/// only for an out-of-range endpoint.
+pub fn kruskal_forest(n: usize, edges: &[(usize, usize, u64)]) -> Option<Mst> {
+    kruskal(n, edges)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -104,5 +112,24 @@ mod tests {
     #[test]
     fn invalid_endpoint_is_rejected() {
         assert_eq!(kruskal_mst(2, &[(0, 2, 1)]), None);
+    }
+
+    #[test]
+    fn forest_keeps_one_tree_per_component() {
+        let edges = [(0, 1, 2), (1, 2, 3), (3, 4, 1), (0, 2, 9)];
+        let (total, forest) = kruskal_forest(6, &edges).unwrap();
+        assert_eq!(total, 6);
+        assert_eq!(forest.len(), 3);
+    }
+
+    #[test]
+    fn forest_agrees_with_tree_when_connected() {
+        let edges = [(0, 1, 1), (1, 2, 2), (0, 2, 3)];
+        assert_eq!(kruskal_forest(3, &edges), kruskal_mst(3, &edges));
+    }
+
+    #[test]
+    fn forest_still_rejects_bad_endpoints() {
+        assert_eq!(kruskal_forest(2, &[(5, 0, 1)]), None);
     }
 }
