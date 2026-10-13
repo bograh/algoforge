@@ -1,9 +1,26 @@
 //! Cycle detection in undirected graphs with union-find.
+//!
+//! Adds edges one at a time to a disjoint-set structure. An edge whose
+//! endpoints are already in the same set closes a cycle. Edges that join two
+//! sets form a spanning forest, which is acyclic by construction. Path halving
+//! and union by size keep each step close to constant time.
+//!
+//! - Time: O(E * alpha(V)), effectively linear
+//! - Space: O(V)
 
 /// Returns `Some(true)` if the undirected graph has a cycle, `Some(false)` if
 /// it is a forest, and `None` if an endpoint is out of range.
 ///
 /// `edges` lists undirected `(u, v)` pairs; parallel edges form a cycle.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::graph::undirected_cycle_detection::has_undirected_cycle;
+///
+/// assert_eq!(has_undirected_cycle(3, &[(0, 1), (1, 2), (2, 0)]), Some(true));
+/// assert_eq!(has_undirected_cycle(3, &[(0, 1), (1, 2)]), Some(false));
+/// ```
 pub fn has_undirected_cycle(n: usize, edges: &[(usize, usize)]) -> Option<bool> {
     scan(n, edges).map(|(cyclic, _)| cyclic)
 }
@@ -47,6 +64,15 @@ fn find(parent: &mut [usize], mut x: usize) -> usize {
 ///
 /// Every component of the result is a tree. Returns `None` for an
 /// out-of-range endpoint.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::graph::undirected_cycle_detection::spanning_forest_edges;
+///
+/// let edges = [(0, 1), (1, 2), (2, 0)];
+/// assert_eq!(spanning_forest_edges(3, &edges), Some(vec![0, 1]));
+/// ```
 pub fn spanning_forest_edges(n: usize, edges: &[(usize, usize)]) -> Option<Vec<usize>> {
     scan(n, edges).map(|(_, kept)| kept)
 }
