@@ -168,6 +168,7 @@
 - [`isbn`](../src/cipher/isbn.rs): ISBN-10 and ISBN-13 check-digit validation and ISBN-10 to ISBN-13 conversion, in O(n) time.
 - [`luhn`](../src/cipher/luhn.rs): Luhn mod-10 validation and check-digit generation for card and identifier numbers, in O(n) time.
 - [`morse`](../src/cipher/morse.rs): International Morse encoding and decoding for letters and digits, with words separated by slashes, linear time in the text length.
+- [`one_time_pad`](../src/cipher/one_time_pad.rs): XOR one-time pad with a stateful pad that never reuses key bytes, in O(n) time.
 - [`playfair`](../src/cipher/playfair.rs): Digraph substitution over a 5x5 key square with J folded into I, encrypt and decrypt in O(n) time for a 25-letter square.
 - [`polybius`](../src/cipher/polybius.rs): Encodes letters as row and column digit pairs on a 5x5 grid with J folded into I, linear time in the text length.
 - [`rail_fence`](../src/cipher/rail_fence.rs): Zig-zag transposition across a number of rails, encrypted by reading rails in turn, in O(n) time and space.
