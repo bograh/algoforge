@@ -240,3 +240,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `strings::minimum_window_substring`: Minimum window substring
 - `cipher::isbn`: ISBN validation
 - `math::base_conversion`: Base conversion
+- `numeric::percentile`: Percentile
