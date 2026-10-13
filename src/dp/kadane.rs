@@ -1,6 +1,8 @@
 //! Kadane's maximum subarray sum.
 
 /// Returns the largest sum of a non-empty contiguous run of `values`.
+///
+/// Returns `None` for empty input, or if an intermediate running sum overflows `i64`.
 pub fn max_subarray_sum(values: &[i64]) -> Option<i64> {
     let (&first, rest) = values.split_first()?;
     // `current` is the best sum of a subarray ending at the current position.
@@ -8,7 +10,7 @@ pub fn max_subarray_sum(values: &[i64]) -> Option<i64> {
     let mut best = first;
     for &value in rest {
         // Either extend the running subarray or restart it at `value`.
-        current = (current + value).max(value);
+        current = current.checked_add(value)?.max(value);
         best = best.max(current);
     }
     Some(best)
@@ -43,5 +45,12 @@ mod tests {
     #[test]
     fn all_positive_takes_everything() {
         assert_eq!(max_subarray_sum(&[1, 2, 3, 4]), Some(10));
+    }
+
+    #[test]
+    fn overflow_is_reported() {
+        assert_eq!(max_subarray_sum(&[i64::MAX, 1]), None);
+        assert_eq!(max_subarray_sum(&[i64::MAX]), Some(i64::MAX));
+        assert_eq!(max_subarray_sum(&[i64::MAX, -1]), Some(i64::MAX));
     }
 }
