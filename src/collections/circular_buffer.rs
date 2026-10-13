@@ -87,3 +87,90 @@ impl<T> CircularBuffer<T> {
             .filter_map(move |offset| self.slots[(self.head + offset) % self.capacity()].as_ref())
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn new_buffer_is_empty() {
+        let mut buffer: CircularBuffer<i32> = CircularBuffer::new(3);
+        assert!(buffer.is_empty());
+        assert!(!buffer.is_full());
+        assert_eq!(buffer.len(), 0);
+        assert_eq!(buffer.capacity(), 3);
+        assert_eq!(buffer.front(), None);
+        assert_eq!(buffer.pop_front(), None);
+    }
+
+    #[test]
+    fn keeps_insertion_order() {
+        let mut buffer = CircularBuffer::new(4);
+        buffer.push(1);
+        buffer.push(2);
+        buffer.push(3);
+        assert_eq!(buffer.iter().copied().collect::<Vec<_>>(), [1, 2, 3]);
+        assert_eq!(buffer.front(), Some(&1));
+    }
+
+    #[test]
+    fn full_buffer_overwrites_oldest() {
+        let mut buffer = CircularBuffer::new(2);
+        assert_eq!(buffer.push('a'), None);
+        assert_eq!(buffer.push('b'), None);
+        assert!(buffer.is_full());
+        assert_eq!(buffer.push('c'), Some('a'));
+        assert_eq!(buffer.iter().copied().collect::<Vec<_>>(), ['b', 'c']);
+    }
+
+    #[test]
+    fn wraps_around_after_pops() {
+        let mut buffer = CircularBuffer::new(3);
+        for value in 0..3 {
+            buffer.push(value);
+        }
+        assert_eq!(buffer.pop_front(), Some(0));
+        assert_eq!(buffer.pop_front(), Some(1));
+        buffer.push(3);
+        buffer.push(4);
+        assert_eq!(buffer.iter().copied().collect::<Vec<_>>(), [2, 3, 4]);
+        assert_eq!(buffer.pop_front(), Some(2));
+        assert_eq!(buffer.pop_front(), Some(3));
+        assert_eq!(buffer.pop_front(), Some(4));
+        assert_eq!(buffer.pop_front(), None);
+    }
+
+    #[test]
+    fn zero_capacity_hands_back_every_value() {
+        let mut buffer = CircularBuffer::new(0);
+        assert_eq!(buffer.push(9), Some(9));
+        assert!(buffer.is_empty());
+        assert!(buffer.is_full());
+    }
+
+    #[test]
+    fn matches_a_simple_model_under_mixed_operations() {
+        let capacity = 5;
+        let mut buffer = CircularBuffer::new(capacity);
+        let mut model: Vec<u32> = Vec::new();
+        for step in 0..200u32 {
+            if step % 3 == 0 {
+                let expected = if model.is_empty() {
+                    None
+                } else {
+                    Some(model.remove(0))
+                };
+                assert_eq!(buffer.pop_front(), expected);
+            } else {
+                let evicted = if model.len() == capacity {
+                    Some(model.remove(0))
+                } else {
+                    None
+                };
+                model.push(step);
+                assert_eq!(buffer.push(step), evicted);
+            }
+            assert_eq!(buffer.iter().copied().collect::<Vec<_>>(), model);
+        }
+    }
+}
