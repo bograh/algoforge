@@ -64,6 +64,7 @@
 - [`closest_pair`](../src/geometry/closest_pair.rs): Minimum distance between any two points via divide and conquer on x-sorted input, O(n log n).
 - [`graham_scan`](../src/geometry/graham_scan.rs): Convex hull by sorting around the lowest point and a stack walk, in O(n log n) time.
 - [`jarvis_march`](../src/geometry/jarvis_march.rs): Gift wrapping convex hull that walks hull vertices one at a time, O(nh) time where h is the hull size.
+- [`line_intersection`](../src/geometry/line_intersection.rs): Intersection of two infinite lines or closed segments using parametric form with a relative parallel tolerance, O(1).
 - [`monotone_chain_hull`](../src/geometry/monotone_chain_hull.rs): Andrew's monotone chain: sort by x then y, build lower and upper chains, in O(n log n) time.
 - [`orientation`](../src/geometry/orientation.rs): Classifies the turn of three points as clockwise, counter-clockwise or collinear in O(1).
 - [`point_in_polygon`](../src/geometry/point_in_polygon.rs): Ray casting test for whether a point lies inside a simple polygon, in O(n) time and O(1) space.
