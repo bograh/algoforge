@@ -69,6 +69,20 @@ fn transpose(adj: &[Vec<usize>]) -> Vec<Vec<usize>> {
     rev
 }
 
+/// Returns the component id of every vertex, numbered in topological order.
+///
+/// Vertices with the same id share a strongly connected component, and an
+/// edge `u -> v` between different components always has `id[u] < id[v]`.
+pub fn component_ids(adj: &[Vec<usize>]) -> Vec<usize> {
+    let mut id = vec![0; adj.len()];
+    for (c, members) in kosaraju_scc(adj).iter().enumerate() {
+        for &v in members {
+            id[v] = c;
+        }
+    }
+    id
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -114,5 +128,24 @@ mod tests {
     #[test]
     fn empty_graph() {
         assert!(kosaraju_scc(&[]).is_empty());
+    }
+
+    #[test]
+    fn component_ids_respect_edge_direction() {
+        let adj = vec![vec![1], vec![0, 2], vec![3], vec![2], vec![0]];
+        let id = component_ids(&adj);
+        assert_eq!(id[0], id[1]);
+        assert_eq!(id[2], id[3]);
+        for (u, targets) in adj.iter().enumerate() {
+            for &v in targets {
+                assert!(id[u] <= id[v]);
+            }
+        }
+        assert!(id[4] < id[0]);
+    }
+
+    #[test]
+    fn component_ids_of_empty_graph() {
+        assert!(component_ids(&[]).is_empty());
     }
 }
