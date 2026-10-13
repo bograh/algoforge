@@ -3,6 +3,7 @@
 pub mod binomial;
 pub mod catalan;
 pub mod chinese_remainder;
+pub mod combinations;
 pub mod euler_totient;
 pub mod extended_gcd;
 pub mod gcd_lcm;
