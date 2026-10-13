@@ -26,3 +26,60 @@ pub fn pigeonhole_sort<T: Copy + Into<i64>>(data: &mut [T]) {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn lcg(seed: &mut u64) -> u64 {
+        *seed = seed
+            .wrapping_mul(6_364_136_223_846_793_005)
+            .wrapping_add(1_442_695_040_888_963_407);
+        *seed >> 33
+    }
+
+    #[test]
+    fn sorts_empty_and_single() {
+        let mut empty: Vec<u8> = vec![];
+        pigeonhole_sort(&mut empty);
+        assert!(empty.is_empty());
+        let mut one = vec![5i32];
+        pigeonhole_sort(&mut one);
+        assert_eq!(one, [5]);
+    }
+
+    #[test]
+    fn sorts_negative_and_duplicate_values() {
+        let mut v = vec![3, -2, 0, -2, 7, 3];
+        pigeonhole_sort(&mut v);
+        assert_eq!(v, [-2, -2, 0, 3, 3, 7]);
+    }
+
+    #[test]
+    fn sorts_all_byte_values_reversed() {
+        let mut v: Vec<u8> = (0..=255).rev().collect();
+        pigeonhole_sort(&mut v);
+        assert_eq!(v, (0..=255).collect::<Vec<u8>>());
+    }
+
+    #[test]
+    fn sorts_small_range_with_many_duplicates() {
+        let mut v: Vec<i16> = (0..200).map(|i| (i * 7 % 5) as i16 - 2).collect();
+        let mut expected = v.clone();
+        expected.sort();
+        pigeonhole_sort(&mut v);
+        assert_eq!(v, expected);
+    }
+
+    #[test]
+    fn matches_std_sort_on_pseudo_random_data() {
+        let mut seed = 99;
+        let mut v: Vec<i32> = (0..300)
+            .map(|_| (lcg(&mut seed) % 500) as i32 - 250)
+            .collect();
+        let mut expected = v.clone();
+        expected.sort();
+        pigeonhole_sort(&mut v);
+        assert_eq!(v, expected);
+    }
+}
