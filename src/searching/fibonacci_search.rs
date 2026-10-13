@@ -2,13 +2,16 @@
 
 use std::cmp::Ordering;
 
-/// Returns the index of an element equal to `target` in a slice sorted ascending.
-pub fn fibonacci_search<T: Ord>(data: &[T], target: &T) -> Option<usize> {
+/// Like [`fibonacci_search`], but `cmp(x)` gives the ordering of element `x`
+/// relative to the target.
+pub fn fibonacci_search_by<T, F>(data: &[T], mut cmp: F) -> Option<usize>
+where
+    F: FnMut(&T) -> Ordering,
+{
     let n = data.len() as isize;
     if n == 0 {
         return None;
     }
-    // Find the smallest Fibonacci number fib >= n, with its two predecessors.
     let mut fib_m2: isize = 0;
     let mut fib_m1: isize = 1;
     let mut fib: isize = 1;
@@ -18,20 +21,17 @@ pub fn fibonacci_search<T: Ord>(data: &[T], target: &T) -> Option<usize> {
         fib = fib_m1 + fib_m2;
     }
 
-    // Everything at or before `offset` has been ruled out.
     let mut offset: isize = -1;
     while fib > 1 {
         let i = (offset + fib_m2).min(n - 1);
-        match data[i as usize].cmp(target) {
+        match cmp(&data[i as usize]) {
             Ordering::Less => {
-                // Drop the left part and keep the right window.
                 fib = fib_m1;
                 fib_m1 = fib_m2;
                 fib_m2 = fib - fib_m1;
                 offset = i;
             }
             Ordering::Greater => {
-                // Drop the right part and keep the left window.
                 fib = fib_m2;
                 fib_m1 -= fib_m2;
                 fib_m2 = fib - fib_m1;
@@ -39,12 +39,16 @@ pub fn fibonacci_search<T: Ord>(data: &[T], target: &T) -> Option<usize> {
             Ordering::Equal => return Some(i as usize),
         }
     }
-    // One candidate may be left in the window.
     let last = offset + 1;
-    if fib_m1 == 1 && last < n && data[last as usize] == *target {
+    if fib_m1 == 1 && last < n && cmp(&data[last as usize]) == Ordering::Equal {
         return Some(last as usize);
     }
     None
+}
+
+/// Returns the index of an element equal to `target` in a slice sorted ascending.
+pub fn fibonacci_search<T: Ord>(data: &[T], target: &T) -> Option<usize> {
+    fibonacci_search_by(data, |x| x.cmp(target))
 }
 
 #[cfg(test)]
@@ -82,5 +86,11 @@ mod tests {
         let v = ["ant", "bee", "cat", "dog", "eel"];
         assert_eq!(fibonacci_search(&v, &"dog"), Some(3));
         assert_eq!(fibonacci_search(&v, &"cow"), None);
+    }
+    #[test]
+    fn by_comparator_searches_descending_data() {
+        let desc = [90, 70, 50, 30, 10, 5];
+        assert_eq!(fibonacci_search_by(&desc, |x| 30.cmp(x)), Some(3));
+        assert_eq!(fibonacci_search_by(&desc, |x| 40.cmp(x)), None);
     }
 }
