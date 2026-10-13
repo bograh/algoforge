@@ -1,5 +1,6 @@
 //! Numerical methods, linear algebra and statistics.
 
+pub mod bisection;
 pub mod central_tendency;
 pub mod gaussian_elimination;
 pub mod lu_decomposition;
