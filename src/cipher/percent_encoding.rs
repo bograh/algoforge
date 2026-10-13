@@ -34,18 +34,34 @@ pub fn encode(data: &[u8]) -> String {
 
 /// Decodes percent-encoded text into bytes. Returns `None` on a malformed escape.
 pub fn decode(text: &str) -> Option<Vec<u8>> {
+    decode_with(text, false)
+}
+
+/// Decodes `application/x-www-form-urlencoded` text, where `+` also stands for a space.
+pub fn decode_form(text: &str) -> Option<Vec<u8>> {
+    decode_with(text, true)
+}
+
+fn decode_with(text: &str, plus_is_space: bool) -> Option<Vec<u8>> {
     let bytes = text.as_bytes();
     let mut out = Vec::with_capacity(bytes.len());
     let mut i = 0;
     while i < bytes.len() {
-        if bytes[i] == b'%' {
-            let hi = hex_value(*bytes.get(i + 1)?)?;
-            let lo = hex_value(*bytes.get(i + 2)?)?;
-            out.push((hi << 4) | lo);
-            i += 3;
-        } else {
-            out.push(bytes[i]);
-            i += 1;
+        match bytes[i] {
+            b'%' => {
+                let hi = hex_value(*bytes.get(i + 1)?)?;
+                let lo = hex_value(*bytes.get(i + 2)?)?;
+                out.push((hi << 4) | lo);
+                i += 3;
+            }
+            b'+' if plus_is_space => {
+                out.push(b' ');
+                i += 1;
+            }
+            other => {
+                out.push(other);
+                i += 1;
+            }
         }
     }
     Some(out)
@@ -77,6 +93,12 @@ mod tests {
     #[test]
     fn decodes_lowercase_hex() {
         assert_eq!(decode("%2f"), Some(vec![b'/']));
+    }
+
+    #[test]
+    fn form_decoding_treats_plus_as_space() {
+        assert_eq!(decode_form("a+b%2Bc"), Some(b"a b+c".to_vec()));
+        assert_eq!(decode("a+b"), Some(b"a+b".to_vec()));
     }
 
     #[test]
