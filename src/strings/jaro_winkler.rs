@@ -1,5 +1,11 @@
 //! Jaro and Jaro-Winkler string similarity.
 
+/// Jaro-Winkler applies its prefix bonus only above this Jaro score.
+const BOOST_THRESHOLD: f64 = 0.7;
+
+/// Weight of each common prefix character in the Winkler bonus.
+const PREFIX_SCALE: f64 = 0.1;
+
 /// Returns the Jaro similarity of `a` and `b`, in `[0, 1]`.
 ///
 /// Two empty strings are identical (1.0). An empty string and a non-empty one
@@ -46,16 +52,20 @@ pub fn jaro_similarity(a: &str, b: &str) -> f64 {
 
 /// Returns the Jaro-Winkler similarity of `a` and `b`, in `[0, 1]`.
 ///
-/// Adds a bonus for up to four characters of common prefix, scaled by 0.1.
+/// Adds a bonus for up to four characters of common prefix, but only when the
+/// Jaro score is already above 0.7, so weakly similar strings are not inflated.
 pub fn jaro_winkler_similarity(a: &str, b: &str) -> f64 {
     let j = jaro_similarity(a, b);
+    if j <= BOOST_THRESHOLD {
+        return j;
+    }
     let prefix = a
         .chars()
         .zip(b.chars())
         .take_while(|(x, y)| x == y)
         .take(4)
         .count();
-    j + prefix as f64 * 0.1 * (1.0 - j)
+    j + prefix as f64 * PREFIX_SCALE * (1.0 - j)
 }
 
 #[cfg(test)]
@@ -105,5 +115,13 @@ mod tests {
         let ab = jaro_winkler_similarity("DWAYNE", "DUANE");
         let ba = jaro_winkler_similarity("DUANE", "DWAYNE");
         assert!((ab - ba).abs() < 1e-12);
+    }
+
+    #[test]
+    fn weak_matches_get_no_prefix_bonus() {
+        // Jaro is 2/3 here, below the 0.7 threshold, so the shared "ab" prefix
+        // must not raise the score.
+        let s = jaro_winkler_similarity("abcd", "abxx");
+        assert!((s - 2.0 / 3.0).abs() < 1e-12);
     }
 }
