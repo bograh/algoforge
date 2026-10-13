@@ -40,6 +40,16 @@ impl Trie {
         self.find(prefix).is_some()
     }
 
+    /// Returns every inserted word that starts with `prefix`, in sorted order.
+    pub fn words_with_prefix(&self, prefix: &str) -> Vec<String> {
+        let mut words = Vec::new();
+        if let Some(node) = self.find(prefix) {
+            let mut buffer = prefix.to_string();
+            collect_words(node, &mut buffer, &mut words);
+        }
+        words
+    }
+
     /// Walks down the tree along `s`, returning the node reached, if any.
     fn find(&self, s: &str) -> Option<&Node> {
         let mut node = &self.root;
@@ -47,6 +57,19 @@ impl Trie {
             node = node.children.get(&c)?;
         }
         Some(node)
+    }
+}
+
+/// Appends every word below `node` to `out`. `buffer` holds the path to `node`
+/// and is restored before returning.
+fn collect_words(node: &Node, buffer: &mut String, out: &mut Vec<String>) {
+    if node.is_word {
+        out.push(buffer.clone());
+    }
+    for (&c, child) in &node.children {
+        buffer.push(c);
+        collect_words(child, buffer, out);
+        buffer.pop();
     }
 }
 
@@ -109,5 +132,18 @@ mod tests {
         trie.insert("café");
         assert!(trie.contains("café"));
         assert!(trie.has_prefix("caf"));
+    }
+
+    #[test]
+    fn words_with_prefix_are_sorted() {
+        let mut trie = sample();
+        trie.insert("carbon");
+        assert_eq!(
+            trie.words_with_prefix("car"),
+            ["car", "carbon", "care", "cart"]
+        );
+        assert_eq!(trie.words_with_prefix("dog"), ["dog"]);
+        assert!(trie.words_with_prefix("z").is_empty());
+        assert_eq!(trie.words_with_prefix("").len(), 5);
     }
 }
