@@ -4,6 +4,9 @@
 ///
 /// Encryption and decryption are the same operation. Returns `None` if `pad`
 /// is shorter than `data`.
-pub fn apply_pad(_data: &[u8], _pad: &[u8]) -> Option<Vec<u8>> {
-    todo!()
+pub fn apply_pad(data: &[u8], pad: &[u8]) -> Option<Vec<u8>> {
+    if pad.len() < data.len() {
+        return None;
+    }
+    Some(data.iter().zip(pad).map(|(d, k)| d ^ k).collect())
 }
