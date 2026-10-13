@@ -1,9 +1,32 @@
 //! MSD radix sort.
+//!
+//! Sorts integers from the most significant digit downwards. Each pass distributes
+//! the elements into 256 buckets by their current byte (a stable counting pass),
+//! then recursively sorts every bucket by the next lower byte. Unlike LSD radix
+//! sort, the work depends on how many leading digits the data shares, so
+//! clustered inputs can finish after a single pass.
+//!
+//! Small buckets are handed to insertion sort, since recursion is wasteful when
+//! there are only a few elements to order.
+//!
+//! - Time: O(d * n) worst case for `d = 4` digits, plus the insertion-sort cost of small buckets
+//! - Space: O(n) scratch buffer, plus O(d) recursion depth with a 257-entry table per level
+//! - Stable: the distribution step is stable, but this sorts plain values so stability is not observable
 
 /// Sorts a slice of `u32` values with most-significant-digit radix sort.
 ///
 /// Buckets with at most `SMALL_CUTOFF` elements are finished with insertion sort,
 /// because recursing into tiny buckets costs more than it saves.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::sorting::radix_sort_msd::radix_sort_msd;
+///
+/// let mut v = vec![70_000, 3, 65_536, 255, 256];
+/// radix_sort_msd(&mut v);
+/// assert_eq!(v, [3, 255, 256, 65_536, 70_000]);
+/// ```
 pub fn radix_sort_msd(data: &mut [u32]) {
     let mut buf = vec![0u32; data.len()];
     msd_rec(data, &mut buf, 24);
