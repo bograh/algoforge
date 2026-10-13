@@ -1,6 +1,25 @@
 //! Climbing stairs.
+//!
+//! Standing on step `k` you arrived either from step `k - 1` or from step
+//! `k - 2`, so the number of ways satisfies the Fibonacci recurrence. Only the
+//! two most recent totals are needed, which keeps the space constant. The count
+//! for `n` stairs is the Fibonacci number F(n + 1), so it grows quickly:
+//! [`checked_climbing_stairs`] reports when the value no longer fits in `u64`.
+//!
+//! - Time: O(n)
+//! - Space: O(1)
+//! - Zero stairs has exactly one way: take no steps
 
 /// Returns the number of distinct ways to climb `n` stairs taking one or two steps.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::dp::climbing_stairs::climbing_stairs;
+///
+/// assert_eq!(climbing_stairs(2), 2);
+/// assert_eq!(climbing_stairs(10), 89);
+/// ```
 pub fn climbing_stairs(n: u32) -> u64 {
     // `previous` and `current` are the counts for the two most recent step totals.
     let mut previous = 1u64;
@@ -17,6 +36,15 @@ pub fn climbing_stairs(n: u32) -> u64 {
 ///
 /// The count for `n` is the Fibonacci number F(n + 1), which first overflows `u64`
 /// at `n = 93`.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::dp::climbing_stairs::checked_climbing_stairs;
+///
+/// assert_eq!(checked_climbing_stairs(5), Some(8));
+/// assert_eq!(checked_climbing_stairs(100), None);
+/// ```
 pub fn checked_climbing_stairs(n: u32) -> Option<u64> {
     let mut previous = 1u64;
     let mut current = 1u64;
