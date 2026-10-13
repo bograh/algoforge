@@ -174,3 +174,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `cipher::bacon`: Bacon cipher
 - `math::combinations`: Combinations
 - `numeric::runge_kutta`: Runge-Kutta 4
+- `dp::max_product_subarray`: Maximum product subarray
