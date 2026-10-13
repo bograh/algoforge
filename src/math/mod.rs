@@ -4,6 +4,7 @@ pub mod chinese_remainder;
 pub mod euler_totient;
 pub mod extended_gcd;
 pub mod gcd_lcm;
+pub mod matrix_fibonacci;
 pub mod miller_rabin;
 pub mod mod_inverse;
 pub mod mod_pow;
