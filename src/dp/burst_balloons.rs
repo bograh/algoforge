@@ -2,9 +2,11 @@
 
 /// Returns the maximum number of coins that can be collected by bursting every balloon.
 ///
+/// Returns `None` if the total would not fit in a `u64`.
+///
 /// Bursting balloon `i` earns `left * value[i] * right`, where `left` and `right` are
 /// the neighbours still present at that moment (missing neighbours count as 1).
-pub fn max_coins(balloons: &[u64]) -> u64 {
+pub fn max_coins(balloons: &[u64]) -> Option<u64> {
     // Pad both ends with a virtual balloon worth 1.
     let mut values = Vec::with_capacity(balloons.len() + 2);
     values.push(1);
@@ -19,12 +21,13 @@ pub fn max_coins(balloons: &[u64]) -> u64 {
         for l in 0..m - len {
             let r = l + len;
             for k in l + 1..r {
-                let coins = best[l][k] + best[k][r] + values[l] * values[k] * values[r];
+                let product = values[l].checked_mul(values[k])?.checked_mul(values[r])?;
+                let coins = best[l][k].checked_add(best[k][r])?.checked_add(product)?;
                 best[l][r] = best[l][r].max(coins);
             }
         }
     }
-    best[0][m - 1]
+    Some(best[0][m - 1])
 }
 
 #[cfg(test)]
@@ -49,23 +52,23 @@ mod tests {
 
     #[test]
     fn empty_and_single() {
-        assert_eq!(max_coins(&[]), 0);
-        assert_eq!(max_coins(&[7]), 7);
+        assert_eq!(max_coins(&[]), Some(0));
+        assert_eq!(max_coins(&[7]), Some(7));
     }
 
     #[test]
     fn two_balloons() {
-        assert_eq!(max_coins(&[1, 5]), 10);
+        assert_eq!(max_coins(&[1, 5]), Some(10));
     }
 
     #[test]
     fn classic_example() {
-        assert_eq!(max_coins(&[3, 1, 5, 8]), 167);
+        assert_eq!(max_coins(&[3, 1, 5, 8]), Some(167));
     }
 
     #[test]
     fn zeros_earn_nothing() {
-        assert_eq!(max_coins(&[0, 0, 0]), 0);
+        assert_eq!(max_coins(&[0, 0, 0]), Some(0));
     }
 
     #[test]
@@ -80,7 +83,12 @@ mod tests {
                     (state >> 33) % 10
                 })
                 .collect();
-            assert_eq!(max_coins(&balloons), brute(&balloons), "{balloons:?}");
+            assert_eq!(max_coins(&balloons), Some(brute(&balloons)), "{balloons:?}");
         }
+    }
+
+    #[test]
+    fn overflow_is_reported_as_none() {
+        assert_eq!(max_coins(&[u64::MAX, u64::MAX]), None);
     }
 }
