@@ -1,4 +1,18 @@
 //! Pollard's rho factorisation.
+//!
+//! Finds a nontrivial divisor of a composite number by iterating the map
+//! `x -> x^2 + c (mod n)`. Modulo any prime factor `p` of `n` the sequence
+//! eventually cycles, after about `sqrt(p)` steps, which is much sooner than
+//! the cycle modulo `n`. Floyd's method compares `x` with `y`, which runs twice
+//! as fast, and `gcd(|x - y|, n)` exposes the factor once the two agree modulo
+//! `p` but not modulo `n`.
+//!
+//! When the gcd comes out as `n` itself, the attempt is retried with another
+//! constant `c`. Even numbers are handled up front.
+//!
+//! - Time: O(n^(1/4)) expected steps for the smallest prime factor `p` (about
+//!   `sqrt(p)` iterations)
+//! - Space: O(1)
 
 /// Upper bound on the Floyd iterations for one polynomial constant.
 const MAX_STEPS: u64 = 1 << 18;
@@ -30,6 +44,16 @@ fn rho_attempt(n: u64, c: u64) -> Option<u64> {
 ///
 /// Returns `None` for `n < 4`. Prime inputs yield `None` after a bounded
 /// amount of work, so the function is safe to call on any `u64`.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::math::pollard_rho::pollard_rho;
+///
+/// let d = pollard_rho(8051).unwrap();
+/// assert!(d == 83 || d == 97);
+/// assert_eq!(pollard_rho(1_000_000_007), None);
+/// ```
 pub fn pollard_rho(n: u64) -> Option<u64> {
     if n < 4 {
         return None;
