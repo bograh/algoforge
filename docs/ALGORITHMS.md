@@ -120,6 +120,7 @@
 
 ## cipher
 
+- [`adler32`](../src/cipher/adler32.rs): RFC 1950 Adler-32 checksum from two running sums modulo 65521, linear time with constant state.
 - [`affine`](../src/cipher/affine.rs): Monoalphabetic cipher x -> a*x + b mod 26 over letters, with keys validated by gcd and decryption via modular inverse, O(n) time.
 - [`atbash`](../src/cipher/atbash.rs): Monoalphabetic cipher that maps A to Z and B to Y, self-inverse, in O(n) time.
 - [`autokey`](../src/cipher/autokey.rs): Polyalphabetic cipher whose key stream is the keyword followed by the plaintext itself, O(n) time.

@@ -191,3 +191,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `graph::bipartite_check`: Bipartite check
 - `geometry::heron_triangle_area`: Heron's triangle area
 - `strings::reverse_words`: Reverse words
+- `cipher::adler32`: Adler-32 checksum
