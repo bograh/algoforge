@@ -1,6 +1,8 @@
 //! Rotated binary search.
 
-/// Searches a rotated sorted slice for `target`, assuming distinct values.
+/// Searches a rotated sorted slice for `target`. Duplicate values are allowed; in
+/// the worst case, when duplicates hide which half is sorted, this shrinks the
+/// range one element at a time.
 pub fn search_rotated<T: Ord>(data: &[T], target: &T) -> Option<usize> {
     let mut lo = 0;
     let mut hi = data.len();
@@ -9,8 +11,12 @@ pub fn search_rotated<T: Ord>(data: &[T], target: &T) -> Option<usize> {
         if data[mid] == *target {
             return Some(mid);
         }
-        if data[lo] <= data[mid] {
-            // The left half [lo, mid] is sorted.
+        if data[lo] == data[mid] {
+            // Equal ends hide the sorted half. The element at lo is not the
+            // target (it equals data[mid]), so it can be dropped safely.
+            lo += 1;
+        } else if data[lo] < data[mid] {
+            // The left half [lo, mid] is strictly increasing.
             if data[lo] <= *target && *target < data[mid] {
                 hi = mid;
             } else {
@@ -70,5 +76,24 @@ mod tests {
     fn unrotated_input_still_works() {
         let v = [1, 2, 3, 4, 5];
         assert_eq!(search_rotated(&v, &4), Some(3));
+    }
+    #[test]
+    fn duplicates_that_hide_the_sorted_half() {
+        let v = [1, 1, 1, 1, 3, 1, 1];
+        assert_eq!(search_rotated(&v, &3), Some(4));
+        assert_eq!(search_rotated(&v, &2), None);
+    }
+
+    #[test]
+    fn every_rotation_of_a_list_with_duplicates() {
+        let sorted = [0, 0, 1, 1, 1, 2, 3, 3, 5, 5];
+        for r in 0..sorted.len() {
+            let rotated = rotate(&sorted, r);
+            for x in &sorted {
+                let i = search_rotated(&rotated, x).expect("present");
+                assert_eq!(rotated[i], *x, "rotation {r}");
+            }
+            assert_eq!(search_rotated(&rotated, &4), None);
+        }
     }
 }
