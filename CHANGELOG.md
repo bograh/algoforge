@@ -293,3 +293,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `numeric::min_max_normalize`: Min-max normalisation
 - `dp::box_stacking`: Box stacking
 - `collections::kd_tree`: K-d tree
+- `sorting::flash_sort`: Flash sort
