@@ -128,6 +128,17 @@ impl Default for IntervalSet {
     }
 }
 
+impl FromIterator<Range<i64>> for IntervalSet {
+    /// Builds a set that covers every integer in the given ranges.
+    fn from_iter<I: IntoIterator<Item = Range<i64>>>(iter: I) -> Self {
+        let mut set = Self::new();
+        for range in iter {
+            set.insert(range);
+        }
+        set
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -198,5 +209,11 @@ mod tests {
         let mut set = IntervalSet::new();
         set.insert(i64::MIN..i64::MAX);
         assert_eq!(set.total_len(), Some(u64::MAX));
+    }
+
+    #[test]
+    fn collect_merges_ranges_from_an_iterator() {
+        let set: IntervalSet = [0..2, 2..4, 10..11, 5..5].into_iter().collect();
+        assert_eq!(set.intervals().collect::<Vec<_>>(), [0..4, 10..11]);
     }
 }
