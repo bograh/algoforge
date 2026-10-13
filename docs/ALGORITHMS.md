@@ -129,6 +129,7 @@
 - [`levenshtein`](../src/strings/levenshtein.rs): Minimum insertions, deletions and substitutions between two sequences, O(n * m) time and O(min(n, m)) space.
 - [`longest_common_prefix`](../src/strings/longest_common_prefix.rs): Longest prefix shared by a list of strings, found by shrinking the first word, O(S) time and O(1) extra space.
 - [`longest_common_substring`](../src/strings/longest_common_substring.rs): Longest contiguous run shared by two sequences via rolling-row dynamic programming, O(n * m) time and O(m) space.
+- [`longest_unique_substring`](../src/strings/longest_unique_substring.rs): Sliding window over a string that returns its longest run of distinct characters, in O(n) expected time.
 - [`manacher`](../src/strings/manacher.rs): Linear-time longest palindromic substring using mirrored radii, O(n) time and O(n) space.
 - [`minimum_window_substring`](../src/strings/minimum_window_substring.rs): Shortest substring covering every character of a target, found with a sliding window and a missing-count, O(n + m) time.
 - [`palindrome`](../src/strings/palindrome.rs): Two-pointer palindrome tests for slices and phrases, O(n) time with early exit on the first mismatch.
