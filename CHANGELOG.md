@@ -170,3 +170,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `searching::saddleback_search`: Saddleback search
 - `graph::bridges`: Bridges
 - `geometry::polygon_perimeter`: Polygon perimeter
+- `strings::run_length_encoding`: Run-length encoding
