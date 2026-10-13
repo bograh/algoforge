@@ -59,3 +59,92 @@ pub fn spfa(adj: &[Vec<(usize, i64)>], source: usize) -> Result<Vec<Option<i64>>
     }
     Ok(dist)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Plain Bellman-Ford, used as the reference on graphs without cycles.
+    fn bellman_ford(adj: &[Vec<(usize, i64)>], source: usize) -> Vec<Option<i64>> {
+        let n = adj.len();
+        let mut dist = vec![None; n];
+        dist[source] = Some(0);
+        for _ in 1..n {
+            for (u, edges) in adj.iter().enumerate() {
+                let Some(du) = dist[u] else {
+                    continue;
+                };
+                for &(v, w) in edges {
+                    let better = match dist[v] {
+                        None => true,
+                        Some(old) => du + w < old,
+                    };
+                    if better {
+                        dist[v] = Some(du + w);
+                    }
+                }
+            }
+        }
+        dist
+    }
+
+    #[test]
+    fn negative_edges_without_cycles() {
+        let adj = vec![vec![(1, 4), (2, 5)], vec![(3, 2)], vec![(1, -3)], vec![]];
+        assert_eq!(spfa(&adj, 0), Ok(vec![Some(0), Some(2), Some(5), Some(4)]));
+    }
+
+    #[test]
+    fn unreachable_vertices_have_no_distance() {
+        let adj = vec![vec![(1, 7)], vec![], vec![(0, 1)]];
+        assert_eq!(spfa(&adj, 0), Ok(vec![Some(0), Some(7), None]));
+    }
+
+    #[test]
+    fn detects_reachable_negative_cycle() {
+        let adj = vec![vec![(1, 1)], vec![(2, -2)], vec![(1, -1)]];
+        assert_eq!(spfa(&adj, 0), Err(SpfaError::NegativeCycle));
+    }
+
+    #[test]
+    fn ignores_negative_cycles_that_are_unreachable() {
+        let adj = vec![vec![(1, 1)], vec![], vec![(3, -1)], vec![(2, -1)]];
+        assert_eq!(spfa(&adj, 0), Ok(vec![Some(0), Some(1), None, None]));
+    }
+
+    #[test]
+    fn rejects_source_out_of_range() {
+        assert_eq!(spfa(&[vec![]], 1), Err(SpfaError::SourceOutOfRange));
+        assert_eq!(spfa(&[], 0), Err(SpfaError::SourceOutOfRange));
+    }
+
+    #[test]
+    fn matches_bellman_ford_on_pseudo_random_dags() {
+        // Edges only go from lower to higher index, so there are no cycles and
+        // negative weights are safe. The LCG has a fixed seed.
+        let mut state: u64 = 0x5851_f42d_4c95_7f2d;
+        let mut next = move |bound: u64| {
+            state = state
+                .wrapping_mul(6_364_136_223_846_793_005)
+                .wrapping_add(1_442_695_040_888_963_407);
+            (state >> 33) % bound
+        };
+        for n in 2..=12 {
+            let mut adj = vec![Vec::new(); n];
+            for (u, row) in adj.iter_mut().enumerate() {
+                for v in (u + 1)..n {
+                    if next(3) == 0 {
+                        let w = next(16) as i64 - 5;
+                        row.push((v, w));
+                    }
+                }
+            }
+            let source = next(n as u64) as usize;
+            assert_eq!(
+                spfa(&adj, source),
+                Ok(bellman_ford(&adj, source)),
+                "n = {n}"
+            );
+        }
+    }
+}
