@@ -1,9 +1,29 @@
 //! Power iteration for the dominant eigenpair.
+//!
+//! Repeatedly multiplying a vector by the matrix and normalising it pulls the
+//! vector towards the eigenvector with the largest-magnitude eigenvalue, provided
+//! the starting vector has a component along it. The eigenvalue estimate is the
+//! Rayleigh quotient `v . A v` for the unit vector `v`. Iteration stops when this
+//! estimate changes by less than `tol`. Convergence is geometric with ratio
+//! `|lambda_2 / lambda_1|`, so close eigenvalues converge slowly.
+//!
+//! - Time: O(n^2) per iteration for a dense n x n matrix
+//! - Space: O(n)
 
 /// Estimates the eigenvalue of largest magnitude and its eigenvector for a square matrix.
 ///
 /// Returns `None` for an empty or non-square matrix, or if the estimate does not settle
 /// within `max_iter` iterations.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::numeric::power_iteration::dominant_eigen;
+///
+/// let m = vec![vec![2.0, 0.0], vec![0.0, 1.0]];
+/// let (lambda, _) = dominant_eigen(&m, 1000, 1e-12).unwrap();
+/// assert!((lambda - 2.0).abs() < 1e-9);
+/// ```
 pub fn dominant_eigen(matrix: &[Vec<f64>], max_iter: usize, tol: f64) -> Option<(f64, Vec<f64>)> {
     let n = matrix.len();
     if n == 0 || matrix.iter().any(|row| row.len() != n) {
