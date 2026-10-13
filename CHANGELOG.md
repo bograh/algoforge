@@ -159,3 +159,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `sorting::bucket_sort`: Bucket sort
 - `searching::search_sorted_matrix`: Search sorted matrix
 - `graph::kosaraju_scc`: Kosaraju's strongly connected components
+- `geometry::minimum_enclosing_circle`: Minimum enclosing circle
