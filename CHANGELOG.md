@@ -148,3 +148,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `collections::union_find`: Union find
 - `sorting::radix_sort_msd`: MSD radix sort
 - `searching::find_peak_element`: Find peak element
+- `graph::tarjan_scc`: Tarjan's strongly connected components
