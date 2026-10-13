@@ -100,3 +100,94 @@ fn find_centroid(
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Number of centroid-tree ancestors of `v`.
+    fn centroid_depth(parents: &[Option<usize>], v: usize) -> usize {
+        let mut depth = 0;
+        let mut u = v;
+        while let Some(p) = parents[u] {
+            depth += 1;
+            u = p;
+        }
+        depth
+    }
+
+    fn path(n: usize) -> Vec<Vec<usize>> {
+        (0..n)
+            .map(|u| {
+                let mut nbrs = Vec::new();
+                if u > 0 {
+                    nbrs.push(u - 1);
+                }
+                if u + 1 < n {
+                    nbrs.push(u + 1);
+                }
+                nbrs
+            })
+            .collect()
+    }
+
+    #[test]
+    fn single_vertex_is_its_own_root() {
+        assert_eq!(centroid_decomposition(&[vec![]]), Some(vec![None]));
+    }
+
+    #[test]
+    fn path_is_split_at_its_middle() {
+        let parents = centroid_decomposition(&path(7)).unwrap();
+        assert_eq!(parents[3], None);
+        assert_eq!(parents[1], Some(3));
+        assert_eq!(parents[5], Some(3));
+    }
+
+    #[test]
+    fn star_is_rooted_at_its_centre() {
+        let adj = vec![vec![1, 2, 3, 4], vec![0], vec![0], vec![0], vec![0]];
+        let parents = centroid_decomposition(&adj).unwrap();
+        assert_eq!(parents[0], None);
+        assert!(parents[1..].iter().all(|&p| p == Some(0)));
+    }
+
+    #[test]
+    fn rejects_forests_cycles_and_bad_indices() {
+        assert_eq!(centroid_decomposition(&[]), None);
+        // A triangle plus an isolated vertex has the right edge count but is
+        // not connected.
+        let forest = vec![vec![1, 2], vec![0, 2], vec![0, 1], vec![]];
+        assert_eq!(centroid_decomposition(&forest), None);
+        // A 4-cycle has too many edges for a tree.
+        let cycle = vec![vec![1, 3], vec![0, 2], vec![1, 3], vec![2, 0]];
+        assert_eq!(centroid_decomposition(&cycle), None);
+        assert_eq!(centroid_decomposition(&[vec![5], vec![0]]), None);
+    }
+
+    #[test]
+    fn centroid_tree_depth_is_logarithmic() {
+        // Fixed-seed LCG: vertex i attaches to a random earlier vertex.
+        let mut state: u64 = 0x0123_4567_89ab_cdef;
+        let mut next = move |bound: usize| {
+            state = state
+                .wrapping_mul(6_364_136_223_846_793_005)
+                .wrapping_add(1_442_695_040_888_963_407);
+            ((state >> 33) as usize) % bound
+        };
+        for n in [1, 2, 5, 17, 64, 200] {
+            let mut adj = vec![Vec::new(); n];
+            for v in 1..n {
+                let p = next(v);
+                adj[v].push(p);
+                adj[p].push(v);
+            }
+            let parents = centroid_decomposition(&adj).unwrap();
+            assert_eq!(parents.iter().filter(|p| p.is_none()).count(), 1);
+            let limit = (usize::BITS - n.leading_zeros()) as usize;
+            for v in 0..n {
+                assert!(centroid_depth(&parents, v) < limit, "n = {n}, v = {v}");
+            }
+        }
+    }
+}
