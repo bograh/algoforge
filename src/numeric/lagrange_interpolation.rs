@@ -1,10 +1,38 @@
 //! Lagrange polynomial interpolation.
+//!
+//! Given `n` points with distinct abscissae, there is exactly one polynomial of
+//! degree below `n` through all of them. The Lagrange form writes it as a sum of
+//! basis polynomials, each equal to one at its own node and zero at the others.
+//!
+//! Evaluating the basis form directly costs O(n^2) per point. The barycentric
+//! form rewrites the same polynomial using weights `w_i = 1 / prod_{j != i}(x_i -
+//! x_j)`, which depend only on the nodes. Once those weights are computed in
+//! O(n^2), every evaluation costs O(n) and avoids the extra cancellation of the
+//! naive product. [`Lagrange`] stores the weights so repeated evaluations are cheap.
+//!
+//! Interpolation at equally spaced nodes can oscillate badly near the ends of the
+//! interval (Runge's phenomenon), so prefer well-spaced nodes or fewer points.
+//!
+//! - Setup: O(n^2) time for the weights, O(n) space
+//! - Evaluation: O(n) per point with [`Lagrange::eval`]
 
 /// Evaluates at `x` the unique polynomial of degree below `xs.len()` that passes
 /// through the points `(xs[i], ys[i])`.
 ///
 /// Returns `None` if the slices are empty, differ in length, or contain a
-/// repeated node (the interpolant is then not unique).
+/// repeated node (the interpolant is then not unique). For many evaluations on
+/// the same nodes, build a [`Lagrange`] once and reuse it.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::numeric::lagrange_interpolation::lagrange_interpolate;
+///
+/// // Three samples of y = x^2 recover the parabola exactly.
+/// let v = lagrange_interpolate(&[0.0, 1.0, 2.0], &[0.0, 1.0, 4.0], 1.5).unwrap();
+/// assert!((v - 2.25).abs() < 1e-12);
+/// assert_eq!(lagrange_interpolate(&[1.0, 1.0], &[2.0, 3.0], 0.0), None);
+/// ```
 pub fn lagrange_interpolate(xs: &[f64], ys: &[f64], x: f64) -> Option<f64> {
     Lagrange::new(xs, ys).map(|poly| poly.eval(x))
 }
@@ -13,6 +41,16 @@ pub fn lagrange_interpolate(xs: &[f64], ys: &[f64], x: f64) -> Option<f64> {
 ///
 /// Uses the barycentric form: the weights `w_i = 1 / prod_{j != i} (x_i - x_j)`
 /// are computed once in O(n^2), and each evaluation then costs O(n).
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::numeric::lagrange_interpolation::Lagrange;
+///
+/// let line = Lagrange::new(&[0.0, 1.0], &[1.0, 3.0]).unwrap();
+/// assert!((line.eval(4.0) - 9.0).abs() < 1e-12);
+/// assert_eq!(line.eval(1.0), 3.0);
+/// ```
 #[derive(Debug, Clone, PartialEq)]
 pub struct Lagrange {
     xs: Vec<f64>,
