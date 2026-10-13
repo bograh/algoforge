@@ -16,6 +16,7 @@
 - [`insertion_sort`](../src/sorting/insertion_sort.rs): Stable in-place sort that grows a sorted prefix; O(n^2) worst case and O(n) on nearly sorted input.
 - [`merge_sort`](../src/sorting/merge_sort.rs): Stable divide-and-conquer sort with guaranteed O(n log n) time and O(n) auxiliary space.
 - [`odd_even_sort`](../src/sorting/odd_even_sort.rs): Brick sort: alternating disjoint compare-swap phases that parallelise well; O(n^2) worst case, O(n) on sorted input.
+- [`pancake_sort`](../src/sorting/pancake_sort.rs): Sort using only prefix reversals, placing the maximum at the end each pass; O(n^2) time, at most 2(n-1) flips.
 - [`quick_sort`](../src/sorting/quick_sort.rs): In-place partitioning sort with O(n log n) average time, O(log n) stack, and O(n^2) worst case.
 - [`radix_sort_lsd`](../src/sorting/radix_sort_lsd.rs): Stable least-significant-digit radix sort over u32 using byte digits; O(4(n + 256)) time, O(n) space.
 - [`radix_sort_msd`](../src/sorting/radix_sort_msd.rs): Recursive most-significant-digit radix sort over u32 bytes; O(d n) worst case with insertion sort for small buckets.
