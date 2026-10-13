@@ -1,9 +1,26 @@
 //! Decode ways.
-
+//!
+//! Counts the ways a string of digits maps back to letters, where `1` to `26` are
+//! `A` to `Z`. Each position either ends a single-digit letter (if it is not `0`)
+//! or closes a two-digit letter together with the digit before it (if the pair is
+//! `10` to `26`). That gives a Fibonacci-like recurrence over prefixes.
+//!
+//! - Time: O(n)
+//! - Space: O(1), keeping only the last two prefix counts
 /// Returns how many ways the digit string `text` can be decoded as letters `A` to `Z`.
 ///
 /// `1` to `9` decode as one letter, and any pair `10` to `26` decodes as one letter.
 /// The empty string has one (empty) decoding, and any non-digit makes the count zero.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::dp::decode_ways::count_decodings;
+///
+/// // "226" is BZ, VF or BBF.
+/// assert_eq!(count_decodings("226"), Some(3));
+/// assert_eq!(count_decodings("06"), Some(0));
+/// ```
 ///
 /// Returns `None` if the count would not fit in a `u64`.
 pub fn count_decodings(text: &str) -> Option<u64> {
