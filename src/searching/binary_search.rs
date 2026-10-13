@@ -1,9 +1,24 @@
 //! Binary search.
-
+//!
+//! Repeatedly compares the target with the middle element of the remaining range
+//! and discards the half that cannot contain it. The slice must already be sorted
+//! in the order the comparison assumes.
+//!
+//! - Time: O(log n) worst, average and best
+//! - Space: O(1)
 use std::cmp::Ordering;
 
 /// Binary searches a slice ordered by `cmp`. `cmp(x)` reports how the element
 /// `x` compares with the target, so the slice must be sorted to match it.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::searching::binary_search::binary_search_by;
+///
+/// let descending = [90, 70, 50, 30];
+/// assert_eq!(binary_search_by(&descending, |x| 70.cmp(x)), Some(1));
+/// ```
 pub fn binary_search_by<T, F>(data: &[T], mut cmp: F) -> Option<usize>
 where
     F: FnMut(&T) -> Ordering,
@@ -22,6 +37,16 @@ where
 }
 
 /// Returns the index of an element equal to `target` in a slice sorted ascending.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::searching::binary_search::binary_search;
+///
+/// let primes = [2, 3, 5, 7, 11, 13];
+/// assert_eq!(binary_search(&primes, &7), Some(3));
+/// assert_eq!(binary_search(&primes, &4), None);
+/// ```
 pub fn binary_search<T: Ord>(data: &[T], target: &T) -> Option<usize> {
     binary_search_by(data, |x| x.cmp(target))
 }
