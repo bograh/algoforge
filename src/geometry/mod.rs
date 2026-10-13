@@ -1,5 +1,6 @@
 //! Computational geometry primitives and algorithms.
 
+pub mod circumcircle;
 pub mod closest_pair;
 pub mod graham_scan;
 pub mod jarvis_march;
