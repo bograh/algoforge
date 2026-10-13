@@ -1,14 +1,49 @@
 //! Polybius square: letters as row and column digit pairs.
+//!
+//! Polybius, a Greek historian who lived around 200 BCE, described a grid for
+//! signalling with torches or knocks. Each letter is placed in a 5x5 square
+//! and sent as two numbers: its row, then its column. The square holds 25
+//! letters, so `J` shares a cell with `I`. The keyed variant fills the grid with
+//! a keyword first, which changes the digits without changing their structure.
+//!
+//! [`encode`] and [`decode`] use the plain alphabet order. [`encode_keyed`] and
+//! [`decode_keyed`] start the grid with the letters of a keyword, with repeats
+//! dropped, then append the remaining letters in order.
+//!
+//! The output is a bare digit string, so the reader must know where each
+//! letter starts. [`decode`] reads it in pairs, so an odd length or a digit
+//! outside `1` to `5` gives `None`. Non-letters are dropped by [`encode`], which
+//! means the output cannot be decoded back to the original punctuation or spaces.
+//!
+//! - Time: O(n * 25) with the linear search, O(n) with a lookup table
+//! - Space: O(n) for the output and a 25-entry grid
 
 const SIDE: usize = 5;
 
 /// Replaces each letter with its row and column (1 to 5) in the standard square.
 /// `J` is folded into `I`; other characters are dropped.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::cipher::polybius::encode;
+///
+/// assert_eq!(encode("HELLO"), "2315313134");
+/// ```
 pub fn encode(text: &str) -> String {
     encode_with(text, &square(""))
 }
 
 /// Reverses [`encode`]. Returns `None` for an odd number of digits or a digit outside 1 to 5.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::cipher::polybius::decode;
+///
+/// assert_eq!(decode("2315313134").as_deref(), Some("HELLO"));
+/// assert_eq!(decode("231"), None);
+/// ```
 pub fn decode(digits: &str) -> Option<String> {
     decode_with(digits, &square(""))
 }
@@ -70,11 +105,27 @@ fn square(key: &str) -> Vec<char> {
 }
 
 /// Like [`encode`], but the grid starts with the letters of `key`.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::cipher::polybius::encode_keyed;
+///
+/// assert_eq!(encode_keyed("HELLO", "KEY"), "2512323235");
+/// ```
 pub fn encode_keyed(text: &str, key: &str) -> String {
     encode_with(text, &square(key))
 }
 
 /// Reverses [`encode_keyed`] for the same key.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::cipher::polybius::decode_keyed;
+///
+/// assert_eq!(decode_keyed("2512323235", "KEY").as_deref(), Some("HELLO"));
+/// ```
 pub fn decode_keyed(digits: &str, key: &str) -> Option<String> {
     decode_with(digits, &square(key))
 }
