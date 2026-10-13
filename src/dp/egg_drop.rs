@@ -1,9 +1,28 @@
 //! Egg drop puzzle.
+//!
+//! Eggs break when dropped from a floor at or above a hidden critical floor, and
+//! survive below it. The question is the fewest drops that always find the critical
+//! floor in the worst case. The answer is the smallest `t` such that `t` drops can
+//! distinguish enough outcomes: with `e` eggs, a sequence of `t` drops covers
+//! `C(t,1) + ... + C(t,e)` floors. This replaces the dynamic programme over
+//! (eggs, floors), which takes O(eggs * floors^2) time.
+//!
+//! - Time: O(t * min(e, t)) where t is the answer, and each step is a few multiplications
+//! - Space: O(1)
+//! - Overflow: the covered count saturates instead of wrapping
 
 /// Returns the fewest drops that always find the critical floor among `floors` floors
 /// using `eggs` eggs in the worst case.
 ///
 /// Returns `Some(0)` when there are no floors, and `None` when there are floors but no eggs.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::dp::egg_drop::min_trials;
+///
+/// assert_eq!(min_trials(2, 100), Some(14));
+/// ```
 pub fn min_trials(eggs: usize, floors: usize) -> Option<usize> {
     if floors == 0 {
         return Some(0);
