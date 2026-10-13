@@ -100,6 +100,18 @@ impl<T> Default for BinaryHeap<T> {
     }
 }
 
+impl<T: Ord> From<Vec<T>> for BinaryHeap<T> {
+    /// Builds a heap in O(n) by sifting down every internal node, starting from the
+    /// last one and working back to the root.
+    fn from(data: Vec<T>) -> Self {
+        let mut heap = Self { data };
+        for index in (0..heap.data.len() / 2).rev() {
+            heap.sift_down(index);
+        }
+        heap
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -175,5 +187,25 @@ mod tests {
             assert_eq!(heap.len(), model.len());
             assert_eq!(heap.peek(), model.iter().max());
         }
+    }
+
+    #[test]
+    fn from_vec_heapifies_to_the_same_order_as_pushes() {
+        let values = vec![3, 14, 15, 9, 26, 5, 35];
+        let mut pushed = BinaryHeap::new();
+        for &value in &values {
+            pushed.push(value);
+        }
+        let heapified = BinaryHeap::from(values);
+        assert_eq!(heapified.peek(), Some(&35));
+        assert_eq!(heapified.into_sorted_vec(), pushed.into_sorted_vec());
+    }
+
+    #[test]
+    fn from_empty_and_single_vectors() {
+        let empty: BinaryHeap<u8> = BinaryHeap::from(Vec::new());
+        assert!(empty.is_empty());
+        let single = BinaryHeap::from(vec![4]);
+        assert_eq!(single.peek(), Some(&4));
     }
 }
