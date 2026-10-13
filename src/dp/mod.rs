@@ -9,6 +9,7 @@ pub mod longest_common_subsequence;
 pub mod longest_increasing_subsequence;
 pub mod matrix_chain;
 pub mod min_path_sum;
+pub mod partition_equal_subset;
 pub mod rod_cutting;
 pub mod subset_sum;
 pub mod unbounded_knapsack;
