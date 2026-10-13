@@ -8,6 +8,9 @@ pub fn strand_sort<T: Ord + Clone>(data: &mut [T]) {
 }
 
 /// Sorts a slice with a custom comparator using strand sort.
+///
+/// Each strand is built in one left-to-right scan, and an already sorted input
+/// becomes a single strand, so the merge step does no work at all.
 pub fn strand_sort_by<T, F>(data: &mut [T], mut compare: F)
 where
     T: Clone,
@@ -29,6 +32,16 @@ where
         remaining = rest;
     }
     data.clone_from_slice(&result);
+}
+
+/// Sorts a slice by a key extracted from each element using strand sort.
+pub fn strand_sort_by_key<T, K, F>(data: &mut [T], mut key: F)
+where
+    T: Clone,
+    K: Ord,
+    F: FnMut(&T) -> K,
+{
+    strand_sort_by(data, |a, b| key(a).cmp(&key(b)));
 }
 
 /// Merges two sorted vectors, preferring `left` on ties.
@@ -103,5 +116,25 @@ mod tests {
         expected.sort();
         strand_sort(&mut v);
         assert_eq!(v, expected);
+    }
+
+    #[test]
+    fn sorted_input_forms_one_strand() {
+        let mut calls = 0usize;
+        let mut v: Vec<u32> = (0..500).collect();
+        strand_sort_by(&mut v, |a, b| {
+            calls += 1;
+            a.cmp(b)
+        });
+        assert_eq!(v, (0..500).collect::<Vec<_>>());
+        // One scan to build the single strand, plus one comparison per merge.
+        assert!(calls < 1000, "made {calls} comparisons");
+    }
+
+    #[test]
+    fn by_key_orders_by_extracted_key() {
+        let mut v = vec!["ccc", "a", "bb"];
+        strand_sort_by_key(&mut v, |s| s.len());
+        assert_eq!(v, ["a", "bb", "ccc"]);
     }
 }
