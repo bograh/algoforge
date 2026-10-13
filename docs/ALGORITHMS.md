@@ -21,6 +21,8 @@
 
 ## bits
 
+- [`popcount`](../src/bits/popcount.rs): Counts set bits in a u64; Kernighan's loop runs once per set bit, and the SWAR form runs in constant time.
+
 ## graph
 
 - [`a_star_grid`](../src/graph/a_star_grid.rs): Heuristic shortest paths on a grid of walls using Manhattan distance, O(E log V) with far fewer expansions than Dijkstra.
