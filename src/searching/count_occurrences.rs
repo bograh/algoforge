@@ -1,9 +1,25 @@
 //! Count occurrences.
-
+//!
+//! In a sorted slice, all copies of a value form one contiguous run. Its start is
+//! the first position not less than the value, and its end is the first position
+//! greater than the value. Two lower-bound style searches locate both ends, and the
+//! count is their difference.
+//!
+//! - Time: O(log n)
+//! - Space: O(1)
 use std::cmp::Ordering;
 
 /// Like [`count_occurrences`], but `cmp(x)` gives the ordering of element `x`
 /// relative to the target. The slice must be sorted to match that ordering.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::searching::count_occurrences::count_occurrences_by;
+///
+/// let desc = [9, 7, 7, 4];
+/// assert_eq!(count_occurrences_by(&desc, |x| 7.cmp(x)), 2);
+/// ```
 pub fn count_occurrences_by<T, F>(data: &[T], mut cmp: F) -> usize
 where
     F: FnMut(&T) -> Ordering,
@@ -14,6 +30,16 @@ where
 }
 
 /// Returns how many elements of the sorted slice `data` equal `target`.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::searching::count_occurrences::count_occurrences;
+///
+/// let v = [1, 2, 2, 2, 3];
+/// assert_eq!(count_occurrences(&v, &2), 3);
+/// assert_eq!(count_occurrences(&v, &4), 0);
+/// ```
 pub fn count_occurrences<T: Ord>(data: &[T], target: &T) -> usize {
     count_occurrences_by(data, |x| x.cmp(target))
 }
