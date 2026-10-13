@@ -1,4 +1,17 @@
 //! Bidirectional breadth-first search for unweighted shortest paths.
+//!
+//! Two breadth-first searches run at once. One starts at `source` and follows
+//! edges forward. The other starts at `target` and follows edges backwards.
+//! Each step expands the side with the smaller frontier, one whole level at a
+//! time. When a vertex is reached by both searches, the route through it is a
+//! candidate. Expansion stops after the level that produced a candidate, and the
+//! shortest candidate is returned.
+//!
+//! Because each side only explores about half the distance, the number of
+//! vertices visited is often far smaller than a single BFS from `source`.
+//!
+//! - Time: O(n + m) worst case, usually much less than a full BFS
+//! - Space: O(n + m) for the reverse adjacency lists and both search trees
 
 use std::cmp::Ordering;
 
@@ -7,6 +20,17 @@ use std::cmp::Ordering;
 ///
 /// Returns the vertices of the path in order, starting with `source` and ending
 /// with `target`, or `None` if `target` is unreachable or an index is out of range.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::graph::bidirectional_bfs::bidirectional_bfs;
+///
+/// // 0 -> 1 -> 2 -> 3 and a shortcut 0 -> 3.
+/// let adj = vec![vec![1, 3], vec![2], vec![3], vec![]];
+/// assert_eq!(bidirectional_bfs(&adj, 0, 3), Some(vec![0, 3]));
+/// assert_eq!(bidirectional_bfs(&adj, 3, 0), None);
+/// ```
 pub fn bidirectional_bfs(adj: &[Vec<usize>], source: usize, target: usize) -> Option<Vec<usize>> {
     let n = adj.len();
     if source >= n || target >= n || adj.iter().flatten().any(|&v| v >= n) {
@@ -55,6 +79,15 @@ pub fn bidirectional_bfs(adj: &[Vec<usize>], source: usize, target: usize) -> Op
 
 /// Number of edges on a shortest path from `source` to `target`, or `None` if
 /// there is none.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::graph::bidirectional_bfs::bidirectional_distance;
+///
+/// let adj = vec![vec![1], vec![2], vec![]];
+/// assert_eq!(bidirectional_distance(&adj, 0, 2), Some(2));
+/// ```
 pub fn bidirectional_distance(adj: &[Vec<usize>], source: usize, target: usize) -> Option<usize> {
     bidirectional_bfs(adj, source, target).map(|path| path.len() - 1)
 }
