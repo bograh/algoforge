@@ -15,6 +15,7 @@
 - [`gnome_sort`](../src/sorting/gnome_sort.rs): Stable exchange sort that steps forward and swaps backward; O(n^2) worst case, O(n) on sorted input.
 - [`heap_sort`](../src/sorting/heap_sort.rs): In-place sort that builds a binary max-heap and drains it; O(n log n) worst case with O(1) extra space.
 - [`insertion_sort`](../src/sorting/insertion_sort.rs): Stable in-place sort that grows a sorted prefix; O(n^2) worst case and O(n) on nearly sorted input.
+- [`intro_sort`](../src/sorting/intro_sort.rs): Quicksort with a depth limit that switches to heap sort, plus insertion sort for small slices; O(n log n) worst case.
 - [`merge_sort`](../src/sorting/merge_sort.rs): Stable divide-and-conquer sort with guaranteed O(n log n) time and O(n) auxiliary space.
 - [`odd_even_sort`](../src/sorting/odd_even_sort.rs): Brick sort: alternating disjoint compare-swap phases that parallelise well; O(n^2) worst case, O(n) on sorted input.
 - [`pancake_sort`](../src/sorting/pancake_sort.rs): Sort using only prefix reversals, placing the maximum at the end each pass; O(n^2) time, at most 2(n-1) flips.

@@ -13,6 +13,7 @@ pub mod dual_pivot_quick_sort;
 pub mod gnome_sort;
 pub mod heap_sort;
 pub mod insertion_sort;
+pub mod intro_sort;
 pub mod merge_sort;
 pub mod odd_even_sort;
 pub mod pancake_sort;
