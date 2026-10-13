@@ -1,4 +1,13 @@
 //! Rotating calipers for convex polygon diameter.
+//!
+//! The diameter of a convex polygon is the farthest pair of vertices. Rather
+//! than testing every pair, two pointers walk around the polygon: for each edge
+//! `a -> b`, the opposite vertex `j` is the one farthest from that edge. As the
+//! edge turns, `j` only moves forward, so one lap of each pointer finds every
+//! candidate pair.
+//!
+//! - Time: O(n) on the cleaned ring; each pointer moves at most one lap
+//! - Space: O(n) for the copy with duplicate vertices removed
 
 /// Vertices closer than this are treated as the same point.
 const SAME_POINT_EPS: f64 = 1e-12;
@@ -8,6 +17,17 @@ const SAME_POINT_EPS: f64 = 1e-12;
 /// The polygon must be given in counter-clockwise order. Consecutive duplicate
 /// vertices, including a repeated closing vertex, are ignored. Returns `None`
 /// when fewer than two distinct vertices remain.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::geometry::rotating_calipers::convex_diameter;
+///
+/// let square = [(0.0, 0.0), (2.0, 0.0), (2.0, 2.0), (0.0, 2.0)];
+/// let (p, q) = convex_diameter(&square).unwrap();
+/// let length = (p.0 - q.0).hypot(p.1 - q.1);
+/// assert!((length - 8.0_f64.sqrt()).abs() < 1e-9);
+/// ```
 pub fn convex_diameter(polygon: &[(f64, f64)]) -> Option<((f64, f64), (f64, f64))> {
     let ring = dedup_ring(polygon);
     caliper_walk(&ring)
