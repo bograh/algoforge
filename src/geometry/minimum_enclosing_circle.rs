@@ -1,4 +1,14 @@
 //! Minimum enclosing circle (Welzl's algorithm).
+//!
+//! The circle is grown one point at a time. If a new point falls outside the
+//! current circle, that point must lie on the boundary of the new one, so the
+//! circle is rebuilt from it with nested loops over the earlier points. The
+//! input is shuffled with a fixed-seed linear congruential generator first, so
+//! the number of rebuilds is linear in expectation and the result is repeatable.
+//!
+//! - Time: expected O(n); the shuffle is O(n) and the nested rebuilds average
+//!   out over the random order
+//! - Space: O(n) for the shuffled copy of the input
 
 /// A circle described by its center and radius.
 #[derive(Debug, Clone, Copy)]
@@ -20,6 +30,17 @@ const SAME_POINT_EPS: f64 = 1e-12;
 /// points are collapsed before the search. A single point gives a circle of
 /// radius zero. The input is shuffled with a fixed-seed generator, so the
 /// result is deterministic. Returns `None` when no finite point is given.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::geometry::minimum_enclosing_circle::minimum_enclosing_circle;
+///
+/// let circle = minimum_enclosing_circle(&[(0.0, 0.0), (4.0, 0.0), (2.0, 1.0)]).unwrap();
+/// assert!((circle.center.0 - 2.0).abs() < 1e-9);
+/// assert!(circle.center.1.abs() < 1e-9);
+/// assert!((circle.radius - 2.0).abs() < 1e-9);
+/// ```
 pub fn minimum_enclosing_circle(points: &[(f64, f64)]) -> Option<Circle> {
     let mut pts: Vec<(f64, f64)> = points
         .iter()
