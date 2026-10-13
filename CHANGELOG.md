@@ -75,3 +75,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `searching::lower_bound`: Lower bound
 - `bits::reverse_bits`: Reverse bits
 - `geometry::segment_intersection`: Segment intersection
+- `cipher::vigenere`: Vigenere cipher
