@@ -1,4 +1,19 @@
 //! Fibonacci numbers by matrix exponentiation.
+//!
+//! The Fibonacci recurrence is linear, so it is a matrix power:
+//!
+//! ```text
+//! [F(n+1) F(n)  ]   [1 1]^n
+//! [F(n)   F(n-1)] = [1 0]
+//! ```
+//!
+//! Repeated squaring computes the power in O(log n) matrix products. The
+//! matrices are `2 x 2`, so each product costs a constant number of
+//! multiplications. Entries are kept in `u128` and checked, so the function
+//! reports overflow as `None` instead of panicking.
+//!
+//! - Time: O(log n) matrix multiplications
+//! - Space: O(1)
 
 type Matrix = [[u128; 2]; 2];
 
@@ -15,6 +30,16 @@ fn mat_mul(a: &Matrix, b: &Matrix) -> Option<Matrix> {
 /// Returns the `n`-th Fibonacci number, with `F(0) = 0` and `F(1) = 1`.
 ///
 /// Returns `None` when `F(n)` does not fit in a `u64`, i.e. for `n > 93`.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::math::matrix_fibonacci::fibonacci;
+///
+/// assert_eq!(fibonacci(10), Some(55));
+/// assert_eq!(fibonacci(93), Some(12_200_160_415_121_876_738));
+/// assert_eq!(fibonacci(94), None);
+/// ```
 pub fn fibonacci(n: u64) -> Option<u64> {
     let mut result: Matrix = [[1, 0], [0, 1]];
     let mut base: Matrix = [[1, 1], [1, 0]];
