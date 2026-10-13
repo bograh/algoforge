@@ -32,3 +32,48 @@ pub fn from_base(s: &str, base: u32) -> Option<u64> {
     }
     Some(n)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn known_conversions() {
+        assert_eq!(to_base(255, 16).as_deref(), Some("ff"));
+        assert_eq!(to_base(10, 2).as_deref(), Some("1010"));
+        assert_eq!(to_base(0, 7).as_deref(), Some("0"));
+        assert_eq!(to_base(35, 36).as_deref(), Some("z"));
+    }
+
+    #[test]
+    fn invalid_bases_are_rejected() {
+        assert_eq!(to_base(5, 1), None);
+        assert_eq!(to_base(5, 37), None);
+        assert_eq!(from_base("101", 1), None);
+        assert_eq!(from_base("101", 37), None);
+    }
+
+    #[test]
+    fn parses_known_strings() {
+        assert_eq!(from_base("ff", 16), Some(255));
+        assert_eq!(from_base("FF", 16), Some(255));
+        assert_eq!(from_base("1010", 2), Some(10));
+        assert_eq!(from_base("Z", 36), Some(35));
+    }
+
+    #[test]
+    fn rejects_bad_digits_and_empty_input() {
+        assert_eq!(from_base("2", 2), None);
+        assert_eq!(from_base("", 10), None);
+    }
+
+    #[test]
+    fn round_trip_in_every_base() {
+        for base in 2..=36 {
+            for n in 0..2000 {
+                let s = to_base(n, base).unwrap();
+                assert_eq!(from_base(&s, base), Some(n), "{n} in base {base}");
+            }
+        }
+    }
+}
