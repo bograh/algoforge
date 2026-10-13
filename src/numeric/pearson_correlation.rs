@@ -1,5 +1,15 @@
 //! Pearson correlation coefficient.
-
+//!
+//! The Pearson coefficient is the covariance of `x` and `y` divided by the product of
+//! their standard deviations, so it measures linear association and is unchanged by
+//! scaling or shifting either series. `spearman` applies the same formula to ranks, so
+//! it measures monotone association.
+//!
+//! - Time: O(n) for `correlation`, O(n log n) for `spearman` (ranking)
+//! - Space: O(1) for `correlation`, O(n) for `spearman`
+//! - Stability: means are computed first and deviations are summed, so the result is
+//!   stable for large offsets
+//!
 use std::cmp::Ordering;
 
 /// Below this sum of squared deviations a series is treated as constant.
@@ -9,6 +19,15 @@ const EPSILON: f64 = 1e-12;
 ///
 /// Tied values share the average of their ranks. Returns the same `None` cases as
 /// [`correlation`].
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::numeric::pearson_correlation::spearman;
+///
+/// let r = spearman(&[1.0, 2.0, 3.0], &[1.0, 4.0, 9.0]).unwrap();
+/// assert!((r - 1.0).abs() < 1e-12);
+/// ```
 pub fn spearman(x: &[f64], y: &[f64]) -> Option<f64> {
     if x.len() != y.len() {
         return None;
@@ -43,6 +62,15 @@ fn ranks(data: &[f64]) -> Vec<f64> {
 ///
 /// Returns `None` if the lengths differ, there are fewer than two pairs, or either series
 /// has (near-)zero variance.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::numeric::pearson_correlation::correlation;
+///
+/// let r = correlation(&[1.0, 2.0, 3.0], &[2.0, 4.0, 6.0]).unwrap();
+/// assert!((r - 1.0).abs() < 1e-12);
+/// ```
 pub fn correlation(x: &[f64], y: &[f64]) -> Option<f64> {
     if x.len() != y.len() || x.len() < 2 {
         return None;
