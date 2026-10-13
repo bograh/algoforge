@@ -1,4 +1,13 @@
 //! Longest bitonic subsequence.
+//!
+//! A bitonic subsequence strictly increases up to a peak and then strictly
+//! decreases. For every index the table stores the longest rising run ending
+//! there and the longest falling run starting there. The best subsequence peaks
+//! at the index maximising the sum of the two runs, minus one for the shared peak.
+//! Walking the tables back from the peak recovers one optimal subsequence.
+//!
+//! - Time: O(n^2) for the two quadratic run tables, plus O(n^2) to rebuild the sequence
+//! - Space: O(n)
 
 /// Builds the rising and falling run tables for `items`.
 ///
@@ -28,6 +37,15 @@ fn runs<T: Ord>(items: &[T]) -> (Vec<usize>, Vec<usize>) {
 /// Returns the length of the longest subsequence that strictly increases and then strictly decreases.
 ///
 /// A single element counts as bitonic, so any non-empty input returns at least 1.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::dp::longest_bitonic_subsequence::longest_bitonic_len;
+///
+/// assert_eq!(longest_bitonic_len(&[1, 2, 5, 4, 3]), 5);
+/// assert_eq!(longest_bitonic_len(&[1, 1, 1]), 1);
+/// ```
 pub fn longest_bitonic_len<T: Ord>(items: &[T]) -> usize {
     let (inc, dec) = runs(items);
     // Every index can be the peak; the two runs share it, so subtract one.
@@ -38,6 +56,15 @@ pub fn longest_bitonic_len<T: Ord>(items: &[T]) -> usize {
 }
 
 /// Returns one longest bitonic subsequence of `items`, in their original order.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::dp::longest_bitonic_subsequence::longest_bitonic;
+///
+/// let picked: Vec<i32> = longest_bitonic(&[1, 3, 2, 5, 4]).into_iter().copied().collect();
+/// assert_eq!(picked, [1, 2, 5, 4]);
+/// ```
 pub fn longest_bitonic<T: Ord>(items: &[T]) -> Vec<&T> {
     let (inc, dec) = runs(items);
     let Some(peak) = (0..items.len()).max_by_key(|&i| inc[i] + dec[i]) else {
