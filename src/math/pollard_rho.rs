@@ -1,5 +1,10 @@
 //! Pollard's rho factorisation.
 
+/// Upper bound on the Floyd iterations for one polynomial constant.
+const MAX_STEPS: u64 = 1 << 18;
+/// Number of polynomial constants tried before giving up.
+const ATTEMPTS: u64 = 8;
+
 fn gcd(mut a: u64, mut b: u64) -> u64 {
     while b != 0 {
         (a, b) = (b, a % b);
@@ -7,21 +12,24 @@ fn gcd(mut a: u64, mut b: u64) -> u64 {
     a
 }
 
-/// One run of Floyd's cycle detection on `x -> x^2 + c (mod n)`.
+/// One bounded run of Floyd's cycle detection on `x -> x^2 + c (mod n)`.
 fn rho_attempt(n: u64, c: u64) -> Option<u64> {
     let step = |x: u64| ((u128::from(x) * u128::from(x) + u128::from(c)) % u128::from(n)) as u64;
     let (mut x, mut y, mut d) = (2u64, 2u64, 1u64);
-    while d == 1 {
+    let mut steps = 0;
+    while d == 1 && steps < MAX_STEPS {
         x = step(x);
         y = step(step(y));
         d = gcd(x.abs_diff(y), n);
+        steps += 1;
     }
-    (d != n).then_some(d)
+    (d != 1 && d != n).then_some(d)
 }
 
 /// Returns a nontrivial factor of `n`, or `None` if none was found.
 ///
-/// `n` should be composite: for a prime the search never finds a factor.
+/// Returns `None` for `n < 4`. Prime inputs yield `None` after a bounded
+/// amount of work, so the function is safe to call on any `u64`.
 pub fn pollard_rho(n: u64) -> Option<u64> {
     if n < 4 {
         return None;
@@ -29,7 +37,8 @@ pub fn pollard_rho(n: u64) -> Option<u64> {
     if n % 2 == 0 {
         return Some(2);
     }
-    rho_attempt(n, 1)
+    // A cycle that lands on n (rather than a proper divisor) is retried with a new constant.
+    (1..=ATTEMPTS).find_map(|c| rho_attempt(n, c))
 }
 
 #[cfg(test)]
@@ -51,6 +60,12 @@ mod tests {
     #[test]
     fn even_numbers_return_two() {
         assert_eq!(pollard_rho(100), Some(2));
+    }
+
+    #[test]
+    fn prime_inputs_give_up() {
+        assert_eq!(pollard_rho(1_000_000_007), None);
+        assert_eq!(pollard_rho(2_147_483_647), None);
     }
 
     #[test]
