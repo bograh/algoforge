@@ -14,6 +14,7 @@ pub mod interval_set;
 pub mod lazy_segment_tree;
 pub mod lfu_cache;
 pub mod lru_cache;
+pub mod monotonic_queue;
 pub mod open_addressing_map;
 pub mod segment_tree;
 pub mod singly_linked_list;
