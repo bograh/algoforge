@@ -1,11 +1,11 @@
 //! Longest bitonic subsequence.
 
-/// Returns the length of the longest subsequence that strictly increases and then strictly decreases.
+/// Builds the rising and falling run tables for `items`.
 ///
-/// A single element counts as bitonic, so any non-empty input returns at least 1.
-pub fn longest_bitonic_len<T: Ord>(items: &[T]) -> usize {
+/// `inc[i]` is the length of the longest strictly increasing subsequence ending at `i`,
+/// and `dec[i]` the longest strictly decreasing subsequence starting at `i`.
+fn runs<T: Ord>(items: &[T]) -> (Vec<usize>, Vec<usize>) {
     let n = items.len();
-    // inc[i] is the length of the longest strictly increasing subsequence ending at i.
     let mut inc = vec![1usize; n];
     for i in 0..n {
         for j in 0..i {
@@ -14,7 +14,6 @@ pub fn longest_bitonic_len<T: Ord>(items: &[T]) -> usize {
             }
         }
     }
-    // dec[i] is the length of the longest strictly decreasing subsequence starting at i.
     let mut dec = vec![1usize; n];
     for i in (0..n).rev() {
         for j in i + 1..n {
@@ -23,8 +22,47 @@ pub fn longest_bitonic_len<T: Ord>(items: &[T]) -> usize {
             }
         }
     }
+    (inc, dec)
+}
+
+/// Returns the length of the longest subsequence that strictly increases and then strictly decreases.
+///
+/// A single element counts as bitonic, so any non-empty input returns at least 1.
+pub fn longest_bitonic_len<T: Ord>(items: &[T]) -> usize {
+    let (inc, dec) = runs(items);
     // Every index can be the peak; the two runs share it, so subtract one.
-    (0..n).map(|i| inc[i] + dec[i] - 1).max().unwrap_or(0)
+    (0..items.len())
+        .map(|i| inc[i] + dec[i] - 1)
+        .max()
+        .unwrap_or(0)
+}
+
+/// Returns one longest bitonic subsequence of `items`, in their original order.
+pub fn longest_bitonic<T: Ord>(items: &[T]) -> Vec<&T> {
+    let (inc, dec) = runs(items);
+    let Some(peak) = (0..items.len()).max_by_key(|&i| inc[i] + dec[i]) else {
+        return Vec::new();
+    };
+    // Walk left from the peak, each step picking an earlier smaller item one run shorter.
+    let mut indices = vec![peak];
+    let mut cur = peak;
+    while inc[cur] > 1 {
+        cur = (0..cur)
+            .rev()
+            .find(|&j| items[j] < items[cur] && inc[j] + 1 == inc[cur])
+            .unwrap_or(cur);
+        indices.push(cur);
+    }
+    indices.reverse();
+    // Walk right from the peak the same way, using the falling runs.
+    let mut cur = peak;
+    while dec[cur] > 1 {
+        cur = (cur + 1..items.len())
+            .find(|&j| items[j] < items[cur] && dec[j] + 1 == dec[cur])
+            .unwrap_or(cur);
+        indices.push(cur);
+    }
+    indices.into_iter().map(|i| &items[i]).collect()
 }
 
 #[cfg(test)]
@@ -48,6 +86,13 @@ mod tests {
             }
         }
         best
+    }
+
+    fn is_bitonic(seq: &[&i32]) -> bool {
+        let values: Vec<i32> = seq.iter().map(|v| **v).collect();
+        let peak = (0..values.len()).max_by_key(|&p| values[p]).unwrap_or(0);
+        values[..=peak].windows(2).all(|w| w[0] < w[1])
+            && values[peak..].windows(2).all(|w| w[0] > w[1])
     }
 
     #[test]
@@ -88,5 +133,14 @@ mod tests {
                 .collect();
             assert_eq!(longest_bitonic_len(&items), brute(&items), "{items:?}");
         }
+    }
+
+    #[test]
+    fn reconstruction_is_bitonic_and_maximal() {
+        let items = [1, 11, 2, 10, 4, 5, 2, 1];
+        let seq = longest_bitonic(&items);
+        assert_eq!(seq.len(), longest_bitonic_len(&items));
+        assert!(is_bitonic(&seq));
+        assert!(longest_bitonic::<i32>(&[]).is_empty());
     }
 }
