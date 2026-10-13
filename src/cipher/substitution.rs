@@ -50,6 +50,11 @@ pub fn encrypt(text: &str, key: &str) -> Option<String> {
     parse_key(key).map(|map| apply(text, &map))
 }
 
+/// Reports whether `key` is a usable 26-letter substitution key.
+pub fn is_valid_key(key: &str) -> bool {
+    parse_key(key).is_some()
+}
+
 /// Decrypts `text` that was produced by [`encrypt`] with the same `key`.
 ///
 /// Returns `None` if `key` is not a permutation of the alphabet.
@@ -68,6 +73,14 @@ mod tests {
         assert_eq!(encrypt("A", "SHORT"), None);
         assert_eq!(encrypt("A", "AAAAAAAAAAAAAAAAAAAAAAAAAA"), None);
         assert_eq!(encrypt("A", "1BCDEFGHIJKLMNOPQRSTUVWXYZ"), None);
+    }
+
+    #[test]
+    fn is_valid_key_agrees_with_encrypt() {
+        assert!(is_valid_key(ATBASH));
+        assert!(is_valid_key("qwertyuiopasdfghjklzxcvbnm"));
+        assert!(!is_valid_key("QWERTYUIOPASDFGHJKLZXCVBN"));
+        assert!(!is_valid_key(""));
     }
 
     #[test]
