@@ -1,4 +1,16 @@
 //! All k-element combinations of a slice.
+//!
+//! Chooses positions in increasing order. The search walks the input left to
+//! right and either takes an item or skips it: after taking the item at position
+//! `i`, the recursion continues from `i + 1`, so every subset is produced once,
+//! with its elements in input order. Because the choices are made in input
+//! order, the output is in lexicographic order of positions.
+//!
+//! Each branch is pruned as soon as too few items remain to fill the slots
+//! still needed, so no dead-end search is performed.
+//!
+//! - Time: O(k * C(n, k)) for `n` items, since each subset is copied
+//! - Space: O(k) working state, plus the output
 
 fn collect<T: Clone>(
     items: &[T],
@@ -27,6 +39,18 @@ fn collect<T: Clone>(
 ///
 /// Results are in lexicographic order of positions. `k == 0` yields one empty
 /// combination, and `k > items.len()` yields none.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::math::combinations::combinations;
+///
+/// assert_eq!(
+///     combinations(&['a', 'b', 'c'], 2),
+///     [vec!['a', 'b'], vec!['a', 'c'], vec!['b', 'c']]
+/// );
+/// assert!(combinations(&[1, 2], 3).is_empty());
+/// ```
 pub fn combinations<T: Clone>(items: &[T], k: usize) -> Vec<Vec<T>> {
     if k > items.len() {
         return Vec::new();
