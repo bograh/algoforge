@@ -146,3 +146,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `numeric::linear_regression`: Linear regression
 - `dp::partition_equal_subset`: Partition equal subset
 - `collections::union_find`: Union find
+- `sorting::radix_sort_msd`: MSD radix sort

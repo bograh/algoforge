@@ -12,6 +12,7 @@
 - [`merge_sort`](../src/sorting/merge_sort.rs): Stable divide-and-conquer sort with guaranteed O(n log n) time and O(n) auxiliary space.
 - [`quick_sort`](../src/sorting/quick_sort.rs): In-place partitioning sort with O(n log n) average time, O(log n) stack, and O(n^2) worst case.
 - [`radix_sort_lsd`](../src/sorting/radix_sort_lsd.rs): Stable least-significant-digit radix sort over u32 using byte digits; O(4(n + 256)) time, O(n) space.
+- [`radix_sort_msd`](../src/sorting/radix_sort_msd.rs): Recursive most-significant-digit radix sort over u32 bytes; O(d n) worst case with insertion sort for small buckets.
 - [`selection_sort`](../src/sorting/selection_sort.rs): In-place sort that repeatedly selects the minimum, O(n^2) time in every case and at most n-1 swaps.
 - [`shell_sort`](../src/sorting/shell_sort.rs): In-place gapped insertion sort; O(n^(3/2)) worst case with Knuth's gap sequence, O(1) extra space.
 - [`three_way_quick_sort`](../src/sorting/three_way_quick_sort.rs): Quicksort with a Dijkstra three-way partition that groups equal keys, so many duplicates are cheap to sort.
