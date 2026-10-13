@@ -52,3 +52,35 @@ pub fn trailing_zeros_in_base(n: u64, base: u64) -> Option<u64> {
         .map(|(p, e)| legendre(n, p) / e)
         .min()
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn small_factorials() {
+        assert_eq!(trailing_zeros(0), 0);
+        assert_eq!(trailing_zeros(4), 0);
+        assert_eq!(trailing_zeros(5), 1);
+        assert_eq!(trailing_zeros(25), 6);
+    }
+
+    #[test]
+    fn one_hundred_factorial_has_24_zeros() {
+        assert_eq!(trailing_zeros(100), 24);
+        assert_eq!(trailing_zeros_in_base(100, 10), Some(24));
+    }
+
+    #[test]
+    fn base_two_and_base_twelve() {
+        // 10! = 3628800 = 2^8 * 3^4 * 5^2 * 7
+        assert_eq!(trailing_zeros_in_base(10, 2), Some(8));
+        assert_eq!(trailing_zeros_in_base(10, 12), Some(4));
+    }
+
+    #[test]
+    fn invalid_bases_are_rejected() {
+        assert_eq!(trailing_zeros_in_base(10, 0), None);
+        assert_eq!(trailing_zeros_in_base(10, 1), None);
+    }
+}
