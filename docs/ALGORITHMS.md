@@ -152,6 +152,7 @@
 - [`djb2`](../src/cipher/djb2.rs): Daniel J. Bernstein's 32-bit string hash that computes hash * 33 + byte from seed 5381, O(n) time and O(1) state.
 - [`fnv1a`](../src/cipher/fnv1a.rs): 32-bit Fowler-Noll-Vo 1a hash: XOR each byte then multiply by the FNV prime, O(n) time and O(1) state.
 - [`hex`](../src/cipher/hex.rs): Byte to hexadecimal text conversion in both directions, linear time with a 2x size expansion.
+- [`luhn`](../src/cipher/luhn.rs): Luhn mod-10 validation and check-digit generation for card and identifier numbers, in O(n) time.
 - [`morse`](../src/cipher/morse.rs): International Morse encoding and decoding for letters and digits, with words separated by slashes, linear time in the text length.
 - [`playfair`](../src/cipher/playfair.rs): Digraph substitution over a 5x5 key square with J folded into I, encrypt and decrypt in O(n) time for a 25-letter square.
 - [`polybius`](../src/cipher/polybius.rs): Encodes letters as row and column digit pairs on a 5x5 grid with J folded into I, linear time in the text length.
