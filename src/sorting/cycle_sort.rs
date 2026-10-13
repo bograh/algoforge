@@ -1,13 +1,48 @@
 //! Cycle sort.
+//!
+//! An in-place sort that minimises writes. For each position it finds where the
+//! element currently there belongs by counting how many elements in the unsorted
+//! part are smaller. It then swaps the element into that slot, which pulls out the
+//! displaced element, and repeats. Each cycle ends when an element lands in its own
+//! position, so every element is moved at most once. That makes the algorithm
+//! useful when writes are costly, for example on flash or EEPROM storage.
+//!
+//! Duplicates are handled by skipping over equal elements at the target, so equal
+//! values keep their relative places in this implementation.
+//!
+//! - Time: O(n^2) in every case, because counting smaller elements is a linear scan
+//! - Space: O(1)
+//! - Writes: at most n - 1, the minimum possible for an in-place sort
+//! - Stable: no
 
 use std::cmp::Ordering;
 
 /// Sorts a slice in ascending order by rotating each element straight into its final place.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::sorting::cycle_sort::cycle_sort;
+///
+/// let mut v = vec![5, 2, 4, 1, 3];
+/// cycle_sort(&mut v);
+/// assert_eq!(v, [1, 2, 3, 4, 5]);
+/// ```
 pub fn cycle_sort<T: Ord>(data: &mut [T]) {
     cycle_sort_by(data, |a, b| a.cmp(b));
 }
 
 /// Sorts a slice with a custom comparator using cycle sort.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::sorting::cycle_sort::cycle_sort_by;
+///
+/// let mut v = vec![1, 3, 2];
+/// cycle_sort_by(&mut v, |a, b| b.cmp(a));
+/// assert_eq!(v, [3, 2, 1]);
+/// ```
 pub fn cycle_sort_by<T, F>(data: &mut [T], compare: F)
 where
     F: FnMut(&T, &T) -> Ordering,
@@ -20,6 +55,16 @@ where
 /// Every element that is not already in its final position is written exactly once,
 /// so the return value is at most `data.len() - 1`. This is cycle sort's main
 /// advantage when writes are expensive, such as flash memory.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::sorting::cycle_sort::cycle_sort_count_writes;
+///
+/// let mut v = vec![2, 1, 3];
+/// assert_eq!(cycle_sort_count_writes(&mut v), 1);
+/// assert_eq!(v, [1, 2, 3]);
+/// ```
 pub fn cycle_sort_count_writes<T: Ord>(data: &mut [T]) -> usize {
     cycle_sort_core(data, |a, b| a.cmp(b))
 }
