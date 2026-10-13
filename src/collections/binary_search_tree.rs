@@ -1,4 +1,17 @@
 //! Binary search tree.
+//!
+//! Each node holds one key and one value. Keys smaller than a node's key are in
+//! its left subtree and larger keys are in its right subtree, so an in-order walk
+//! visits the entries in ascending key order. Lookups, inserts and removals each
+//! follow a single path from the root and cost O(h), where h is the tree height.
+//!
+//! The tree is not rebalanced. Inserting keys in sorted order produces a chain of
+//! height n, so the complexity bounds above degrade to O(n) for such inputs.
+//!
+//! - `insert`, `get`, `contains_key`, `remove`: O(h)
+//! - `min`, `max`: O(h)
+//! - `iter`: O(n) total, with an explicit stack and no recursion
+//! - Removing a node with two children splits off its in-order successor
 
 use std::cmp::Ordering;
 
@@ -87,6 +100,17 @@ impl<K: Ord, V> BinarySearchTree<K, V> {
     }
 
     /// Removes `key`, returning its value if it was present.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use algoforge::collections::binary_search_tree::BinarySearchTree;
+    ///
+    /// let mut tree = BinarySearchTree::new();
+    /// tree.insert("k", 7);
+    /// assert_eq!(tree.remove(&"k"), Some(7));
+    /// assert!(tree.is_empty());
+    /// ```
     pub fn remove(&mut self, key: &K) -> Option<V> {
         let removed = remove_node(&mut self.root, key);
         if removed.is_some() {
@@ -96,6 +120,18 @@ impl<K: Ord, V> BinarySearchTree<K, V> {
     }
 
     /// Iterates over the entries in ascending key order.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use algoforge::collections::binary_search_tree::BinarySearchTree;
+    ///
+    /// let mut tree = BinarySearchTree::new();
+    /// tree.insert(2, "b");
+    /// tree.insert(1, "a");
+    /// let keys: Vec<i32> = tree.iter().map(|(k, _)| *k).collect();
+    /// assert_eq!(keys, [1, 2]);
+    /// ```
     pub fn iter(&self) -> Iter<'_, K, V> {
         let mut iter = Iter { stack: Vec::new() };
         iter.push_left_spine(self.root.as_deref());
