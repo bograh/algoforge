@@ -12,3 +12,4 @@ pub mod skip_list;
 pub mod stack;
 pub mod treap;
 pub mod two_stack_queue;
+pub mod union_find;
