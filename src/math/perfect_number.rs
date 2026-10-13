@@ -1,5 +1,7 @@
 //! Perfect numbers.
 
+use std::cmp::Ordering;
+
 /// Returns the sum of the proper divisors of `n` (all divisors except `n` itself).
 ///
 /// Divisors are found in pairs `(d, n / d)` for `d` up to `sqrt(n)`. The sum is
@@ -28,6 +30,29 @@ pub fn is_perfect(n: u64) -> bool {
     n > 1 && proper_divisor_sum(n) == u128::from(n)
 }
 
+/// How the proper-divisor sum of a number compares with the number itself.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Classification {
+    /// The proper divisors sum to less than `n`.
+    Deficient,
+    /// The proper divisors sum to exactly `n`.
+    Perfect,
+    /// The proper divisors sum to more than `n`.
+    Abundant,
+}
+
+/// Classifies `n`, or returns `None` for `0`, which has no divisors to speak of.
+pub fn classify(n: u64) -> Option<Classification> {
+    if n == 0 {
+        return None;
+    }
+    Some(match proper_divisor_sum(n).cmp(&u128::from(n)) {
+        Ordering::Less => Classification::Deficient,
+        Ordering::Equal => Classification::Perfect,
+        Ordering::Greater => Classification::Abundant,
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -44,6 +69,22 @@ mod tests {
     fn perfect_numbers_below_ten_thousand() {
         let found: Vec<u64> = (1..10_000).filter(|&n| is_perfect(n)).collect();
         assert_eq!(found, [6, 28, 496, 8128]);
+    }
+
+    #[test]
+    fn classification_of_examples() {
+        assert_eq!(classify(0), None);
+        assert_eq!(classify(1), Some(Classification::Deficient));
+        assert_eq!(classify(8), Some(Classification::Deficient));
+        assert_eq!(classify(12), Some(Classification::Abundant));
+        assert_eq!(classify(28), Some(Classification::Perfect));
+    }
+
+    #[test]
+    fn classify_agrees_with_is_perfect() {
+        for n in 1..2000 {
+            assert_eq!(is_perfect(n), classify(n) == Some(Classification::Perfect));
+        }
     }
 
     #[test]
