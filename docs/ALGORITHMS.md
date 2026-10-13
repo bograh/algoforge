@@ -179,6 +179,7 @@
 - [`coin_change_ways`](../src/dp/coin_change_ways.rs): Counts the distinct multisets of coins summing to an amount; O(n * amount) time and O(amount) space.
 - [`egg_drop`](../src/dp/egg_drop.rs): Fewest worst-case drops to find the critical floor with a given number of eggs; O(t * e) with a binomial bound.
 - [`fibonacci_memo`](../src/dp/fibonacci_memo.rs): Fibonacci numbers from a reusable memo table with overflow detection; O(n) time for the first lookup, O(1) afterwards.
+- [`house_robber`](../src/dp/house_robber.rs): Maximum total from non-adjacent values on a line in O(n) time and O(1) space, with a circular variant for houses in a ring.
 - [`kadane`](../src/dp/kadane.rs): Finds the maximum sum over non-empty contiguous subarrays in one pass, O(n) time and O(1) space.
 - [`knapsack_01`](../src/dp/knapsack_01.rs): Maximum value of items chosen at most once each under a weight capacity; O(n * W) time and O(W) space.
 - [`longest_common_subsequence`](../src/dp/longest_common_subsequence.rs): Length and one witness of the longest subsequence shared by two sequences; O(n * m) time, O(n * m) table with O(min(n, m)) length-only space.
