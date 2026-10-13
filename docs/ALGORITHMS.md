@@ -195,6 +195,7 @@
 - [`simpson`](../src/numeric/simpson.rs): Numerical integration with parabolic panels; exact for cubics, O(h^4) error, O(n) evaluations plus an adaptive variant.
 - [`trapezoidal`](../src/numeric/trapezoidal.rs): Numerical integration by joining samples with straight chords; O(h^2) error, O(n) evaluations.
 - [`variance`](../src/numeric/variance.rs): Population and sample variance computed in one pass with Welford's update, O(n) time and O(1) space.
+- [`xorshift`](../src/numeric/xorshift.rs): 64-bit xorshift PRNG with shifts (13, 7, 17), full period 2^64 - 1 and O(1) per value.
 
 ## dp
 
