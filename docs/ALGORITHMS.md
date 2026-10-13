@@ -65,6 +65,7 @@
 
 ## cipher
 
+- [`atbash`](../src/cipher/atbash.rs): Monoalphabetic cipher that maps A to Z and B to Y, self-inverse, in O(n) time.
 - [`caesar`](../src/cipher/caesar.rs): Shifts ASCII letters by a fixed amount modulo 26, with decryption and brute-force search, in O(n) time.
 - [`rot13`](../src/cipher/rot13.rs): Self-inverse letter rotation by 13 places, applied to text or bytes in O(n) time.
 - [`vigenere`](../src/cipher/vigenere.rs): Polyalphabetic substitution that shifts each letter by a repeating keyword, with O(n + k) encryption and decryption.
