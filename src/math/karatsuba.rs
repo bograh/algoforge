@@ -100,3 +100,75 @@ fn school(a: &[u32], b: &[u32]) -> Vec<u32> {
     }
     out
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn limbs(x: u64) -> Vec<u32> {
+        vec![x as u32, (x >> 32) as u32]
+    }
+
+    fn value(v: &[u32]) -> u128 {
+        v.iter()
+            .rev()
+            .fold(0, |acc, &d| (acc << 32) | u128::from(d))
+    }
+
+    fn lcg_limbs(seed: &mut u64, len: usize) -> Vec<u32> {
+        (0..len)
+            .map(|_| {
+                *seed = seed
+                    .wrapping_mul(6_364_136_223_846_793_005)
+                    .wrapping_add(1_442_695_040_888_963_407);
+                (*seed >> 32) as u32
+            })
+            .collect()
+    }
+
+    #[test]
+    fn zero_operands_give_zero() {
+        assert!(multiply(&[], &[5]).is_empty());
+        assert!(multiply(&[7], &[]).is_empty());
+        assert!(multiply(&[0, 0], &[5]).is_empty());
+    }
+
+    #[test]
+    fn small_products_match_u128() {
+        let samples = [
+            0u64,
+            1,
+            2,
+            u64::from(u32::MAX),
+            1 << 32,
+            u64::MAX,
+            123_456_789,
+        ];
+        for &a in &samples {
+            for &b in &samples {
+                let product = multiply(&limbs(a), &limbs(b));
+                assert_eq!(value(&product), u128::from(a) * u128::from(b));
+            }
+        }
+    }
+
+    #[test]
+    fn carries_across_limbs() {
+        // (2^32 - 1)^2 = 2^64 - 2^33 + 1, which is [1, 0xFFFF_FFFE] in limbs.
+        assert_eq!(multiply(&[u32::MAX], &[u32::MAX]), vec![1, u32::MAX - 1]);
+    }
+
+    #[test]
+    fn trailing_zero_limbs_are_trimmed() {
+        assert_eq!(multiply(&[3, 0, 0], &[2, 0]), vec![6]);
+    }
+
+    #[test]
+    fn karatsuba_matches_schoolbook_on_large_inputs() {
+        let mut seed = 42;
+        let a = lcg_limbs(&mut seed, 80);
+        let b = lcg_limbs(&mut seed, 45);
+        assert_eq!(multiply(&a, &b), trimmed(&school(&a, &b)).to_vec());
+        assert_eq!(multiply(&a, &a), trimmed(&school(&a, &a)).to_vec());
+    }
+}
