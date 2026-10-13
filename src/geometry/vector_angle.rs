@@ -19,3 +19,49 @@ pub fn angle_between(a: Vector, b: Vector) -> Option<f64> {
     let cos = (dot / (norm_a * norm_b)).clamp(-1.0, 1.0);
     Some(cos.acos())
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const EPS: f64 = 1e-9;
+
+    #[test]
+    fn perpendicular_vectors_are_right_angle() {
+        let angle = angle_between((1.0, 0.0), (0.0, 1.0)).unwrap();
+        assert!((angle - std::f64::consts::FRAC_PI_2).abs() < EPS);
+    }
+
+    #[test]
+    fn opposite_vectors_are_straight_angle() {
+        let angle = angle_between((1.0, 0.0), (-3.0, 0.0)).unwrap();
+        assert!((angle - std::f64::consts::PI).abs() < EPS);
+    }
+
+    #[test]
+    fn diagonal_is_quarter_turn() {
+        let angle = angle_between((1.0, 0.0), (1.0, 1.0)).unwrap();
+        assert!((angle - std::f64::consts::FRAC_PI_4).abs() < EPS);
+    }
+
+    #[test]
+    fn same_direction_is_zero_regardless_of_length() {
+        let angle = angle_between((2.0, 0.0), (5.0, 0.0)).unwrap();
+        assert!(angle.abs() < EPS);
+    }
+
+    #[test]
+    fn zero_vector_has_no_angle() {
+        assert_eq!(angle_between((0.0, 0.0), (1.0, 0.0)), None);
+        assert_eq!(angle_between((1.0, 0.0), (0.0, 0.0)), None);
+    }
+
+    #[test]
+    fn angle_is_symmetric() {
+        let a = (3.0, -1.0);
+        let b = (-2.0, 4.0);
+        let ab = angle_between(a, b).unwrap();
+        let ba = angle_between(b, a).unwrap();
+        assert!((ab - ba).abs() < EPS);
+    }
+}
