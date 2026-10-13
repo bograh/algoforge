@@ -1,4 +1,19 @@
 //! Minimum window substring: the shortest substring containing every character of a target.
+//!
+//! A window `[left, right]` is valid when it contains at least as many copies of
+//! each character as the target does. The right end moves forward one character
+//! at a time. Each time the window becomes valid, the left end moves forward as
+//! far as it can while staying valid, recording the best window seen so far.
+//!
+//! A counter of how many required units are still missing lets each step check
+//! validity in constant time, instead of recounting the window.
+//!
+//! - Time: O(n + m), where `n` is the length of `s` and `m` of `t`, for
+//!   expected constant-time hashing of non-ASCII characters
+//! - Space: O(n) for the character offsets and O(1) extra for ASCII counts
+//!
+//! Positions are tracked as `char` indices and returned as byte slices of the
+//! input, so the function works on any UTF-8 text.
 
 use std::collections::HashMap;
 
@@ -50,6 +65,16 @@ impl Counter {
 /// counting repeated characters, or `None` if no such substring exists.
 ///
 /// When several windows share the minimum length, the leftmost one is returned.
+/// An empty `t` returns `None`, since there is no window to report.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::strings::minimum_window_substring::minimum_window;
+///
+/// assert_eq!(minimum_window("ADOBECODEBANC", "ABC"), Some("BANC"));
+/// assert_eq!(minimum_window("a", "aa"), None);
+/// ```
 pub fn minimum_window<'a>(s: &'a str, t: &str) -> Option<&'a str> {
     if t.is_empty() {
         return None;
