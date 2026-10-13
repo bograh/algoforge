@@ -1,7 +1,27 @@
 //! Find peak element.
-
+//!
+//! A peak is an element that is greater than its left neighbour and not less than
+//! its right neighbour; the ends count as having an absent neighbour, which is
+//! treated as smaller. Every non-empty slice has at least one peak.
+//!
+//! Look at the middle pair. If the slope rises (`data[mid] < data[mid + 1]`), a
+//! peak must lie to the right, because the values cannot keep rising forever
+//! without topping out inside the slice. Otherwise a peak lies at `mid` or to its
+//! left. Each step halves the range.
+//!
+//! - Time: O(log n)
+//! - Space: O(1)
 /// Returns the index of a peak: an element greater than its left neighbour and not
 /// less than its right neighbour. Returns `None` for empty input.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::searching::find_peak_element::find_peak;
+///
+/// let v = [1, 3, 7, 4, 2];
+/// assert_eq!(find_peak(&v), Some(2));
+/// ```
 pub fn find_peak<T: Ord>(data: &[T]) -> Option<usize> {
     if data.is_empty() {
         return None;
@@ -23,6 +43,14 @@ pub fn find_peak<T: Ord>(data: &[T]) -> Option<usize> {
 
 /// Returns every peak index in increasing order. A peak is an element greater than
 /// its left neighbour (if any) and not less than its right neighbour (if any).
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::searching::find_peak_element::find_all_peaks;
+///
+/// assert_eq!(find_all_peaks(&[1, 3, 2, 5, 4]), vec![1, 3]);
+/// ```
 pub fn find_all_peaks<T: Ord>(data: &[T]) -> Vec<usize> {
     (0..data.len())
         .filter(|&i| {
