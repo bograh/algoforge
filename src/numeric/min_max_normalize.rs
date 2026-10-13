@@ -1,4 +1,12 @@
 //! Min-max normalisation.
+//!
+//! Each value `x` becomes `(x - min) / (max - min)`, so the smallest value maps to 0 and
+//! the largest to 1. `rescale` maps onto any target range. Spans below `EPSILON` count
+//! as constant data, which avoids dividing by a value that is effectively zero.
+//!
+//! - Time: O(n) for n values
+//! - Space: O(n) for the output
+//! - Note: a single outlier compresses every other value towards one end
 
 /// Spans narrower than this are treated as constant data.
 const EPSILON: f64 = 1e-12;
@@ -17,6 +25,14 @@ pub fn min_max(values: &[f64]) -> Option<(f64, f64)> {
 /// Scales `values` linearly into the range `[0, 1]`.
 ///
 /// Returns `None` for an empty slice. A constant slice maps to all zeros.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::numeric::min_max_normalize::normalize;
+///
+/// assert_eq!(normalize(&[2.0, 4.0, 6.0]), Some(vec![0.0, 0.5, 1.0]));
+/// ```
 pub fn normalize(values: &[f64]) -> Option<Vec<f64>> {
     rescale(values, 0.0, 1.0)
 }
@@ -25,6 +41,14 @@ pub fn normalize(values: &[f64]) -> Option<Vec<f64>> {
 /// `new_max`.
 ///
 /// Returns `None` for an empty slice. A constant slice maps to all `new_min`.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::numeric::min_max_normalize::rescale;
+///
+/// assert_eq!(rescale(&[0.0, 5.0, 10.0], -1.0, 1.0), Some(vec![-1.0, 0.0, 1.0]));
+/// ```
 pub fn rescale(values: &[f64], new_min: f64, new_max: f64) -> Option<Vec<f64>> {
     let (lo, hi) = min_max(values)?;
     let span = hi - lo;
