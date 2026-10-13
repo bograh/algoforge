@@ -12,6 +12,7 @@ pub mod lazy_segment_tree;
 pub mod segment_tree;
 pub mod singly_linked_list;
 pub mod skip_list;
+pub mod sparse_table;
 pub mod stack;
 pub mod treap;
 pub mod two_stack_queue;
