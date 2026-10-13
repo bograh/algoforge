@@ -1,17 +1,28 @@
 //! Count occurrences.
 
+use std::cmp::Ordering;
+
+/// Like [`count_occurrences`], but `cmp(x)` gives the ordering of element `x`
+/// relative to the target. The slice must be sorted to match that ordering.
+pub fn count_occurrences_by<T, F>(data: &[T], mut cmp: F) -> usize
+where
+    F: FnMut(&T) -> Ordering,
+{
+    let start = first_where(data, |x| cmp(x) == Ordering::Less);
+    let end = first_where(data, |x| cmp(x) != Ordering::Greater);
+    end - start
+}
+
 /// Returns how many elements of the sorted slice `data` equal `target`.
 pub fn count_occurrences<T: Ord>(data: &[T], target: &T) -> usize {
-    let start = first_where(data, |x| x < target);
-    let end = first_where(data, |x| x <= target);
-    end - start
+    count_occurrences_by(data, |x| x.cmp(target))
 }
 
 /// Returns the first index for which `before` is false. `before` must be true on a
 /// prefix of the slice and false on the rest.
-fn first_where<T, F>(data: &[T], before: F) -> usize
+fn first_where<T, F>(data: &[T], mut before: F) -> usize
 where
-    F: Fn(&T) -> bool,
+    F: FnMut(&T) -> bool,
 {
     let mut lo = 0;
     let mut hi = data.len();
@@ -57,5 +68,11 @@ mod tests {
         let words = ["apple", "fig", "fig", "fig", "plum"];
         assert_eq!(count_occurrences(&words, &"fig"), 3);
         assert_eq!(count_occurrences(&words, &"pear"), 0);
+    }
+    #[test]
+    fn by_comparator_counts_descending_runs() {
+        let desc = [9, 7, 7, 4, 1];
+        assert_eq!(count_occurrences_by(&desc, |x| 7.cmp(x)), 2);
+        assert_eq!(count_occurrences_by(&desc, |x| 5.cmp(x)), 0);
     }
 }
