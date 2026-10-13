@@ -152,3 +152,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `geometry::point_segment_distance`: Point to segment distance
 - `strings::palindrome`: Palindrome check
 - `cipher::hex`: Hexadecimal encoding
+- `math::catalan`: Catalan numbers
