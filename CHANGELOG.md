@@ -188,3 +188,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `collections::sparse_table`: Sparse table
 - `sorting::gnome_sort`: Gnome sort
 - `searching::binary_search_on_answer`: Binary search on the answer
+- `graph::bipartite_check`: Bipartite check
