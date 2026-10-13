@@ -1,5 +1,6 @@
 //! Computational geometry primitives and algorithms.
 
+pub mod graham_scan;
 pub mod orientation;
 pub mod point;
 pub mod point_in_polygon;
