@@ -29,6 +29,7 @@
 - [`strand_sort`](../src/sorting/strand_sort.rs): Sort that peels off sorted strands and merges them into the result; O(n^2) worst case, O(n) on sorted input.
 - [`three_way_quick_sort`](../src/sorting/three_way_quick_sort.rs): Quicksort with a Dijkstra three-way partition that groups equal keys, so many duplicates are cheap to sort.
 - [`tim_sort`](../src/sorting/tim_sort.rs): Stable hybrid sort: detects natural runs, extends short ones by insertion, then merges; O(n log n) worst case, O(n) on presorted input.
+- [`tree_sort`](../src/sorting/tree_sort.rs): Inserts elements into a binary search tree and reads them back in order; O(n log n) average, O(n^2) worst, O(n) space.
 
 ## searching
 
