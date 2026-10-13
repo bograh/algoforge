@@ -9,6 +9,7 @@ pub mod combinations;
 pub mod digital_root;
 pub mod euler_totient;
 pub mod extended_gcd;
+pub mod fibonacci_doubling;
 pub mod gcd_lcm;
 pub mod integer_sqrt;
 pub mod matrix_fibonacci;
