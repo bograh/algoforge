@@ -126,3 +126,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `numeric::determinant`: Determinant
 - `dp::egg_drop`: Egg drop
 - `collections::treap`: Treap
+- `sorting::counting_sort`: Counting sort
