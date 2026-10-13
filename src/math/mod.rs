@@ -14,6 +14,7 @@ pub mod fibonacci_doubling;
 pub mod gcd_lcm;
 pub mod integer_partitions;
 pub mod integer_sqrt;
+pub mod karatsuba;
 pub mod matrix_fibonacci;
 pub mod miller_rabin;
 pub mod mod_inverse;
