@@ -31,6 +31,14 @@ pub fn soundex(name: &str) -> Option<String> {
     Some(code)
 }
 
+/// Returns `true` if `a` and `b` have the same Soundex code.
+///
+/// Names without letters never match.
+pub fn soundex_match(a: &str, b: &str) -> bool {
+    let code = soundex(a);
+    code.is_some() && code == soundex(b)
+}
+
 /// Soundex digit for an uppercase letter: 0 for vowels and Y, `None` for H and W.
 fn digit(c: char) -> Option<u8> {
     match c {
@@ -79,5 +87,12 @@ mod tests {
     fn names_without_letters_have_no_code() {
         assert_eq!(soundex(""), None);
         assert_eq!(soundex("1234 -"), None);
+    }
+
+    #[test]
+    fn matching_names_by_code() {
+        assert!(soundex_match("Robert", "Rupert"));
+        assert!(!soundex_match("Robert", "Rubin"));
+        assert!(!soundex_match("", ""));
     }
 }
