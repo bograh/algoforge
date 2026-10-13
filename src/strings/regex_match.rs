@@ -67,3 +67,89 @@ fn parse(pattern: &str) -> Result<Vec<Atom>, RegexError> {
     }
     Ok(atoms)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Direct recursive matcher, used as the reference.
+    fn naive(atoms: &[Atom], text: &[char]) -> bool {
+        match atoms.split_first() {
+            None => text.is_empty(),
+            Some((atom, rest)) => {
+                if atom.star {
+                    naive(rest, text)
+                        || (!text.is_empty() && atom.matches(text[0]) && naive(atoms, &text[1..]))
+                } else {
+                    !text.is_empty() && atom.matches(text[0]) && naive(rest, &text[1..])
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn literals_and_dots() {
+        assert_eq!(regex_match("a.c", "abc"), Ok(true));
+        assert_eq!(regex_match("a.c", "ac"), Ok(false));
+        assert_eq!(regex_match("ab", "abc"), Ok(false));
+        assert_eq!(regex_match("", ""), Ok(true));
+        assert_eq!(regex_match("", "x"), Ok(false));
+    }
+
+    #[test]
+    fn star_repeats_the_previous_character() {
+        assert_eq!(regex_match("a*b", "b"), Ok(true));
+        assert_eq!(regex_match("a*b", "aaab"), Ok(true));
+        assert_eq!(regex_match("a*b", "aaa"), Ok(false));
+        assert_eq!(regex_match("ab*c", "ac"), Ok(true));
+        assert_eq!(regex_match("ab*c", "abbbc"), Ok(true));
+    }
+
+    #[test]
+    fn dot_star_matches_anything() {
+        assert_eq!(regex_match(".*", ""), Ok(true));
+        assert_eq!(regex_match(".*", "anything at all"), Ok(true));
+        assert_eq!(regex_match("a.*z", "az"), Ok(true));
+        assert_eq!(regex_match("a.*z", "abcz!"), Ok(false));
+    }
+
+    #[test]
+    fn rejects_dangling_stars() {
+        assert_eq!(regex_match("*a", "a"), Err(RegexError::DanglingStar));
+        assert_eq!(regex_match("a**", "a"), Err(RegexError::DanglingStar));
+    }
+
+    #[test]
+    fn matches_naive_matcher_on_pseudo_random_inputs() {
+        // Fixed-seed LCG keeps the cases deterministic.
+        let mut state: u64 = 0x2f1e_9d3c_8b7a_6054;
+        let mut next = move |bound: u64| {
+            state = state
+                .wrapping_mul(6_364_136_223_846_793_005)
+                .wrapping_add(1_442_695_040_888_963_407);
+            (state >> 33) % bound
+        };
+        let pattern_chars = ['a', 'b', '.', '*'];
+        let text_chars = ['a', 'b'];
+        for _ in 0..500 {
+            let plen = next(6) as usize;
+            let pattern: String = (0..plen).map(|_| pattern_chars[next(4) as usize]).collect();
+            let tlen = next(7) as usize;
+            let text: Vec<char> = (0..tlen).map(|_| text_chars[next(2) as usize]).collect();
+            let text_str: String = text.iter().collect();
+            if let Ok(atoms) = parse(&pattern) {
+                let expected = naive(&atoms, &text);
+                assert_eq!(
+                    regex_match(&pattern, &text_str),
+                    Ok(expected),
+                    "pattern {pattern:?} text {text_str:?}"
+                );
+            } else {
+                assert_eq!(
+                    regex_match(&pattern, &text_str),
+                    Err(RegexError::DanglingStar)
+                );
+            }
+        }
+    }
+}
