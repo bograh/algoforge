@@ -18,6 +18,7 @@
 
 - [`binary_search`](../src/searching/binary_search.rs): Finds a target in a sorted slice by halving the range each step; O(log n) time, O(1) space.
 - [`exponential_search`](../src/searching/exponential_search.rs): Doubles a probe index until it passes the target, then binary searches that window; O(log i) time for a match at index i.
+- [`fibonacci_search`](../src/searching/fibonacci_search.rs): Searches a sorted slice by splitting it at Fibonacci offsets instead of halves; O(log n) time, O(1) space, no division.
 - [`interpolation_search`](../src/searching/interpolation_search.rs): Probes a sorted integer slice at the position its value would suggest by linear interpolation; O(log log n) expected on uniform data, O(n) worst case.
 - [`jump_search`](../src/searching/jump_search.rs): Jumps through a sorted slice in blocks of about sqrt(n), then scans one block linearly; O(sqrt n) time, O(1) space.
 - [`linear_search`](../src/searching/linear_search.rs): Scans a slice front to back until an element matches; O(n) time, O(1) space, works on unsorted data.
