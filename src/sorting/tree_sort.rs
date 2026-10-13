@@ -87,3 +87,59 @@ fn apply_order<T>(data: &mut [T], order: &[usize]) {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn lcg(seed: &mut u64) -> u64 {
+        *seed = seed
+            .wrapping_mul(6_364_136_223_846_793_005)
+            .wrapping_add(1_442_695_040_888_963_407);
+        *seed >> 33
+    }
+
+    #[test]
+    fn sorts_empty_and_single() {
+        let mut empty: Vec<i32> = vec![];
+        tree_sort(&mut empty);
+        assert!(empty.is_empty());
+        let mut one = vec![7];
+        tree_sort(&mut one);
+        assert_eq!(one, [7]);
+    }
+
+    #[test]
+    fn sorts_with_duplicates() {
+        let mut v = vec![6, 2, 9, 2, 6, 0];
+        tree_sort(&mut v);
+        assert_eq!(v, [0, 2, 2, 6, 6, 9]);
+    }
+
+    #[test]
+    fn sorts_reversed_and_already_sorted() {
+        let mut rev: Vec<i32> = (0..40).rev().collect();
+        tree_sort(&mut rev);
+        assert_eq!(rev, (0..40).collect::<Vec<_>>());
+        let mut sorted: Vec<i32> = (0..40).collect();
+        tree_sort(&mut sorted);
+        assert_eq!(sorted, (0..40).collect::<Vec<_>>());
+    }
+
+    #[test]
+    fn sorts_strings() {
+        let mut v = vec!["lime", "fig", "date", "apple"];
+        tree_sort(&mut v);
+        assert_eq!(v, ["apple", "date", "fig", "lime"]);
+    }
+
+    #[test]
+    fn matches_std_sort_on_pseudo_random_data() {
+        let mut seed = 7;
+        let mut v: Vec<u32> = (0..500).map(|_| (lcg(&mut seed) % 1000) as u32).collect();
+        let mut expected = v.clone();
+        expected.sort();
+        tree_sort(&mut v);
+        assert_eq!(v, expected);
+    }
+}
