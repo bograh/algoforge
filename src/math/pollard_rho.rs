@@ -31,3 +31,36 @@ pub fn pollard_rho(n: u64) -> Option<u64> {
     }
     rho_attempt(n, 1)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn assert_nontrivial_factor(n: u64) {
+        let d = pollard_rho(n).expect("composite input should yield a factor");
+        assert!(d > 1 && d < n, "factor {d} of {n} is trivial");
+        assert_eq!(n % d, 0, "{d} does not divide {n}");
+    }
+
+    #[test]
+    fn small_inputs_have_no_factor() {
+        assert_eq!(pollard_rho(0), None);
+        assert_eq!(pollard_rho(3), None);
+    }
+
+    #[test]
+    fn even_numbers_return_two() {
+        assert_eq!(pollard_rho(100), Some(2));
+    }
+
+    #[test]
+    fn splits_small_semiprimes() {
+        assert_nontrivial_factor(8051); // 83 * 97
+        assert_nontrivial_factor(10403); // 101 * 103
+    }
+
+    #[test]
+    fn splits_a_product_of_two_primes_near_a_million() {
+        assert_nontrivial_factor(999_985_999_949); // 999983 * 1000003
+    }
+}
