@@ -58,3 +58,57 @@ fn sextet(c: u8) -> Option<u8> {
         _ => None,
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const VECTORS: [(&str, &str); 7] = [
+        ("", ""),
+        ("f", "Zg=="),
+        ("fo", "Zm8="),
+        ("foo", "Zm9v"),
+        ("foob", "Zm9vYg=="),
+        ("fooba", "Zm9vYmE="),
+        ("foobar", "Zm9vYmFy"),
+    ];
+
+    #[test]
+    fn encodes_rfc_4648_vectors() {
+        for (plain, encoded) in VECTORS {
+            assert_eq!(encode(plain.as_bytes()), encoded, "input {plain:?}");
+        }
+    }
+
+    #[test]
+    fn decodes_rfc_4648_vectors() {
+        for (plain, encoded) in VECTORS {
+            assert_eq!(
+                decode(encoded).as_deref(),
+                Some(plain.as_bytes()),
+                "input {encoded:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn round_trips_every_byte_value() {
+        let data: Vec<u8> = (0..=255).collect();
+        assert_eq!(decode(&encode(&data)), Some(data));
+    }
+
+    #[test]
+    fn rejects_characters_outside_the_alphabet() {
+        assert_eq!(decode("Zm9v!"), None);
+        assert_eq!(decode("Zm9-"), None);
+    }
+
+    #[test]
+    fn rejects_bad_length_and_misplaced_padding() {
+        assert_eq!(decode("Zm9"), None);
+        assert_eq!(decode("Zg=="), Some(b"f".to_vec()));
+        assert_eq!(decode("Z==="), None);
+        assert_eq!(decode("ab=c"), None);
+        assert_eq!(decode("Zg==Zg=="), None);
+    }
+}
