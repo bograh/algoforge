@@ -23,3 +23,40 @@ pub fn is_interleave(a: &str, b: &str, c: &str) -> bool {
     }
     reach[m][n]
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn empty_strings() {
+        assert!(is_interleave("", "", ""));
+        assert!(is_interleave("", "ab", "ab"));
+        assert!(is_interleave("ab", "", "ab"));
+    }
+
+    #[test]
+    fn simple_interleavings() {
+        assert!(is_interleave("a", "b", "ab"));
+        assert!(is_interleave("a", "b", "ba"));
+        assert!(is_interleave("ab", "cd", "acbd"));
+    }
+
+    #[test]
+    fn classic_true_and_false_cases() {
+        assert!(is_interleave("aabcc", "dbbca", "aadbbcbcac"));
+        assert!(!is_interleave("aabcc", "dbbca", "aadbbbaccc"));
+    }
+
+    #[test]
+    fn length_mismatch_is_rejected() {
+        assert!(!is_interleave("ab", "cd", "abcde"));
+        assert!(!is_interleave("ab", "cd", "abc"));
+    }
+
+    #[test]
+    fn order_within_each_string_is_kept() {
+        assert!(!is_interleave("ab", "cd", "bacd"));
+        assert!(!is_interleave("ab", "cd", "abdc"));
+    }
+}
