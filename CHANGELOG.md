@@ -198,3 +198,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `collections::lru_cache`: LRU cache
 - `sorting::odd_even_sort`: Odd-even sort
 - `searching::golden_section_search`: Golden section search
+- `graph::directed_cycle_detection`: Directed cycle detection
