@@ -99,3 +99,70 @@ fn from_three(a: (f64, f64), b: (f64, f64), c: (f64, f64)) -> Circle {
         radius: ux.hypot(uy),
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn lcg_points(n: usize, seed: u64) -> Vec<(f64, f64)> {
+        let mut state = seed;
+        let mut next = move || {
+            state = state
+                .wrapping_mul(6_364_136_223_846_793_005)
+                .wrapping_add(1_442_695_040_888_963_407);
+            (state >> 11) as f64 / (1u64 << 53) as f64
+        };
+        (0..n).map(|_| (next() * 50.0, next() * 50.0)).collect()
+    }
+
+    fn assert_close(a: f64, b: f64) {
+        assert!((a - b).abs() < 1e-7, "{a} != {b}");
+    }
+
+    #[test]
+    fn empty_input_gives_none() {
+        assert!(minimum_enclosing_circle(&[]).is_none());
+    }
+
+    #[test]
+    fn single_point_has_zero_radius() {
+        let c = minimum_enclosing_circle(&[(3.0, 4.0)]).expect("one point");
+        assert_close(c.center.0, 3.0);
+        assert_close(c.center.1, 4.0);
+        assert_close(c.radius, 0.0);
+    }
+
+    #[test]
+    fn square_corners() {
+        let c = minimum_enclosing_circle(&[(0.0, 0.0), (2.0, 0.0), (2.0, 2.0), (0.0, 2.0)])
+            .expect("square");
+        assert_close(c.center.0, 1.0);
+        assert_close(c.center.1, 1.0);
+        assert_close(c.radius, 2.0_f64.sqrt());
+    }
+
+    #[test]
+    fn obtuse_triangle_uses_longest_side_as_diameter() {
+        let c = minimum_enclosing_circle(&[(0.0, 0.0), (10.0, 0.0), (5.0, 1.0)]).expect("tri");
+        assert_close(c.center.0, 5.0);
+        assert_close(c.center.1, 0.0);
+        assert_close(c.radius, 5.0);
+    }
+
+    #[test]
+    fn collinear_points() {
+        let c = minimum_enclosing_circle(&[(0.0, 0.0), (1.0, 0.0), (5.0, 0.0)]).expect("line");
+        assert_close(c.center.0, 2.5);
+        assert_close(c.radius, 2.5);
+    }
+
+    #[test]
+    fn contains_every_pseudo_random_point() {
+        let pts = lcg_points(200, 7);
+        let c = minimum_enclosing_circle(&pts).expect("200 points");
+        for p in &pts {
+            let d = (p.0 - c.center.0).hypot(p.1 - c.center.1);
+            assert!(d <= c.radius + 1e-7, "point {p:?} outside circle");
+        }
+    }
+}
