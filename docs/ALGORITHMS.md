@@ -145,6 +145,7 @@
 - [`caesar`](../src/cipher/caesar.rs): Shifts ASCII letters by a fixed amount modulo 26, with decryption and brute-force search, in O(n) time.
 - [`columnar_transposition`](../src/cipher/columnar_transposition.rs): Keyed transposition that writes text in rows under a key and reads the columns in alphabetical key order, O(n) time for a key of length k.
 - [`crc32`](../src/cipher/crc32.rs): IEEE 802.3 CRC-32 with the reflected polynomial 0xEDB88320, bitwise then table-driven, O(n) time and O(1) state.
+- [`djb2`](../src/cipher/djb2.rs): Daniel J. Bernstein's 32-bit string hash that computes hash * 33 + byte from seed 5381, O(n) time and O(1) state.
 - [`fnv1a`](../src/cipher/fnv1a.rs): 32-bit Fowler-Noll-Vo 1a hash: XOR each byte then multiply by the FNV prime, O(n) time and O(1) state.
 - [`hex`](../src/cipher/hex.rs): Byte to hexadecimal text conversion in both directions, linear time with a 2x size expansion.
 - [`morse`](../src/cipher/morse.rs): International Morse encoding and decoding for letters and digits, with words separated by slashes, linear time in the text length.
