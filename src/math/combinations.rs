@@ -28,3 +28,59 @@ pub fn combinations<T: Clone>(items: &[T], k: usize) -> Vec<Vec<T>> {
     collect(items, k, 0, &mut current, &mut out);
     out
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn binomial_table(n: usize) -> Vec<Vec<usize>> {
+        let mut t = vec![vec![0usize; n + 1]; n + 1];
+        for row in 0..=n {
+            t[row][0] = 1;
+            for col in 1..=row {
+                t[row][col] = t[row - 1][col - 1] + if col < row { t[row - 1][col] } else { 0 };
+            }
+        }
+        t
+    }
+
+    #[test]
+    fn two_of_four_in_order() {
+        assert_eq!(
+            combinations(&[1, 2, 3, 4], 2),
+            [
+                vec![1, 2],
+                vec![1, 3],
+                vec![1, 4],
+                vec![2, 3],
+                vec![2, 4],
+                vec![3, 4],
+            ]
+        );
+    }
+
+    #[test]
+    fn edge_values_of_k() {
+        assert_eq!(combinations(&[1, 2, 3], 0), [Vec::<i32>::new()]);
+        assert!(combinations(&[1, 2, 3], 4).is_empty());
+        assert_eq!(combinations(&[1, 2, 3], 3), [vec![1, 2, 3]]);
+    }
+
+    #[test]
+    fn counts_match_binomial_table() {
+        let table = binomial_table(7);
+        let items: Vec<usize> = (0..7).collect();
+        for (n, row) in table.iter().enumerate() {
+            for (k, &expected) in row.iter().enumerate().take(n + 1) {
+                assert_eq!(combinations(&items[..n], k).len(), expected, "C({n},{k})");
+            }
+        }
+    }
+
+    #[test]
+    fn every_combination_has_length_k() {
+        for combo in combinations(&['a', 'b', 'c', 'd', 'e'], 3) {
+            assert_eq!(combo.len(), 3);
+        }
+    }
+}
