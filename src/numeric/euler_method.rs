@@ -11,7 +11,7 @@ where
 /// Solves `y' = f(t, y)` from `y(t0) = y0` to `t_end` in `steps` equal steps and
 /// returns the `(t, y)` pairs, including the initial point.
 ///
-/// Returns `None` if `steps` is zero.
+/// Returns `None` if `steps` is zero or the solution stops being finite.
 pub fn euler_solve<F>(
     mut f: F,
     t0: f64,
@@ -32,6 +32,53 @@ where
     for i in 0..steps {
         let t = t0 + h * i as f64;
         y = euler_step(&mut f, t, y, h);
+        if !y.is_finite() {
+            return None;
+        }
+        out.push((t0 + h * (i + 1) as f64, y));
+    }
+    Some(out)
+}
+
+/// Advances the solution by one Heun (improved Euler) step.
+///
+/// Heun averages the slope at the start and the slope at the Euler predictor,
+/// which makes the method second-order accurate.
+pub fn heun_step<F>(mut f: F, t: f64, y: f64, h: f64) -> f64
+where
+    F: FnMut(f64, f64) -> f64,
+{
+    let k1 = f(t, y);
+    let k2 = f(t + h, y + h * k1);
+    y + h / 2.0 * (k1 + k2)
+}
+
+/// Solves `y' = f(t, y)` like [`euler_solve`] but with Heun steps, returning the
+/// `(t, y)` pairs. Returns `None` if `steps` is zero or the solution stops being
+/// finite.
+pub fn heun_solve<F>(
+    mut f: F,
+    t0: f64,
+    y0: f64,
+    t_end: f64,
+    steps: usize,
+) -> Option<Vec<(f64, f64)>>
+where
+    F: FnMut(f64, f64) -> f64,
+{
+    if steps == 0 {
+        return None;
+    }
+    let h = (t_end - t0) / steps as f64;
+    let mut out = Vec::with_capacity(steps + 1);
+    let mut y = y0;
+    out.push((t0, y));
+    for i in 0..steps {
+        let t = t0 + h * i as f64;
+        y = heun_step(&mut f, t, y, h);
+        if !y.is_finite() {
+            return None;
+        }
         out.push((t0 + h * (i + 1) as f64, y));
     }
     Some(out)
@@ -44,6 +91,7 @@ mod tests {
     #[test]
     fn zero_steps_gives_none() {
         assert!(euler_solve(|_, y| y, 0.0, 1.0, 1.0, 0).is_none());
+        assert!(heun_solve(|_, y| y, 0.0, 1.0, 1.0, 0).is_none());
     }
 
     #[test]
@@ -84,5 +132,27 @@ mod tests {
         let fine_err = (fine.last().unwrap().1 - exact).abs();
         let ratio = coarse_err / fine_err;
         assert!(ratio > 1.8 && ratio < 2.2);
+    }
+
+    #[test]
+    fn heun_is_exact_for_linear_growth() {
+        let path = heun_solve(|_, _| 2.0, 0.0, 1.0, 3.0, 2).unwrap();
+        assert!((path.last().unwrap().1 - 7.0).abs() < 1e-12);
+    }
+
+    #[test]
+    fn heun_beats_euler_on_exponential() {
+        let exact = 1f64.exp();
+        let euler = euler_solve(|_, y| y, 0.0, 1.0, 1.0, 100).unwrap();
+        let heun = heun_solve(|_, y| y, 0.0, 1.0, 1.0, 100).unwrap();
+        let euler_err = (euler.last().unwrap().1 - exact).abs();
+        let heun_err = (heun.last().unwrap().1 - exact).abs();
+        assert!(heun_err < euler_err / 100.0);
+    }
+
+    #[test]
+    fn blow_up_gives_none() {
+        // y' = y^2 from y(0) = 1 blows up at t = 1; integrating to t = 2 fails.
+        assert!(euler_solve(|_, y| y * y, 0.0, 1.0, 2.0, 1000).is_none());
     }
 }
