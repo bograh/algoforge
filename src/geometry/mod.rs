@@ -3,6 +3,7 @@
 pub mod circumcircle;
 pub mod closest_pair;
 pub mod graham_scan;
+pub mod is_convex_polygon;
 pub mod jarvis_march;
 pub mod line_intersection;
 pub mod minimum_enclosing_circle;
