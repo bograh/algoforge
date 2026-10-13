@@ -70,3 +70,48 @@ fn parse(expr: &str) -> Option<(Vec<bool>, Vec<u8>)> {
     }
     Some((operands, operators))
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn single_operand() {
+        assert_eq!(count_true("T"), Some(1));
+        assert_eq!(count_true("F"), Some(0));
+    }
+
+    #[test]
+    fn single_operator() {
+        assert_eq!(count_true("T&F"), Some(0));
+        assert_eq!(count_true("T|F"), Some(1));
+        assert_eq!(count_true("T^F"), Some(1));
+        assert_eq!(count_true("T^T"), Some(0));
+    }
+
+    #[test]
+    fn two_parenthesizations_can_both_be_true() {
+        // (T|F)&T and T|(F&T) are both true.
+        assert_eq!(count_true("T|F&T"), Some(2));
+    }
+
+    #[test]
+    fn classic_example() {
+        // (T^F)|F and T^(F|F) are both true.
+        assert_eq!(count_true("T^F|F"), Some(2));
+    }
+
+    #[test]
+    fn malformed_input_is_rejected() {
+        assert_eq!(count_true(""), None);
+        assert_eq!(count_true("T&"), None);
+        assert_eq!(count_true("T&X"), None);
+        assert_eq!(count_true("T T"), None);
+        assert_eq!(count_true("T&&F"), None);
+    }
+
+    #[test]
+    fn all_false_and_chain() {
+        assert_eq!(count_true("F&F&F"), Some(0));
+    }
+}
