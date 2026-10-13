@@ -9,6 +9,7 @@ pub mod monotone_chain_hull;
 pub mod orientation;
 pub mod point;
 pub mod point_in_polygon;
+pub mod point_segment_distance;
 pub mod polygon_centroid;
 pub mod rotating_calipers;
 pub mod segment_intersection;
