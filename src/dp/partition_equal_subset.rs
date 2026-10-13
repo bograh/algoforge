@@ -2,15 +2,26 @@
 
 /// Returns `true` if `nums` can be split into two groups with equal sums.
 pub fn can_partition(nums: &[usize]) -> bool {
-    let total: usize = nums.iter().sum();
+    // Sum in u128 so the total itself cannot overflow.
+    let total: u128 = nums.iter().map(|&n| n as u128).sum();
     if total % 2 == 1 {
         return false;
     }
-    let half = total / 2;
+    // The table is indexed by sums up to half the total, which must fit in usize.
+    let Ok(half) = usize::try_from(total / 2) else {
+        return false;
+    };
+    // An element larger than half the total cannot fit in either group.
+    if nums.iter().any(|&n| n > half) {
+        return false;
+    }
     // reachable[s] is true when some group of the processed numbers sums to `s`.
     let mut reachable = vec![false; half + 1];
     reachable[0] = true;
     for &num in nums {
+        if num == 0 {
+            continue;
+        }
         for sum in (num..=half).rev() {
             if reachable[sum - num] {
                 reachable[sum] = true;
@@ -53,5 +64,17 @@ mod tests {
     fn two_equal_values() {
         assert!(can_partition(&[9, 9]));
         assert!(!can_partition(&[9, 8]));
+    }
+
+    #[test]
+    fn oversized_element_is_rejected() {
+        // 100 cannot fit in either half of a total of 106.
+        assert!(!can_partition(&[100, 3, 3]));
+    }
+
+    #[test]
+    fn total_beyond_usize_does_not_overflow() {
+        assert!(!can_partition(&[usize::MAX, usize::MAX, 1]));
+        assert!(!can_partition(&[usize::MAX, 1]));
     }
 }
