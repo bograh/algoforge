@@ -16,7 +16,18 @@ pub fn decrypt(text: &str, a: u8, b: u8) -> Option<String> {
 
 /// Returns the multiplicative inverse of `a` modulo 26, if it exists.
 pub fn mod_inverse(a: u8) -> Option<u32> {
-    (1..26u32).find(|&x| (u32::from(a) * x) % 26 == 1)
+    let (mut old_r, mut r) = (i64::from(a) % 26, 26i64);
+    let (mut old_s, mut s) = (1i64, 0i64);
+    // Extended Euclid on (a mod 26, 26) keeps the Bezout coefficient for a.
+    while r != 0 {
+        let q = old_r / r;
+        (old_r, r) = (r, old_r - q * r);
+        (old_s, s) = (s, old_s - q * s);
+    }
+    if old_r != 1 {
+        return None;
+    }
+    u32::try_from(old_s.rem_euclid(26)).ok()
 }
 
 /// Applies `f` to the index (0 to 25) of each ASCII letter, keeping case.
@@ -82,5 +93,13 @@ mod tests {
         assert_eq!(mod_inverse(5), Some(21));
         assert_eq!(mod_inverse(3), Some(9));
         assert_eq!(mod_inverse(2), None);
+    }
+
+    #[test]
+    fn extended_euclid_agrees_with_search() {
+        for a in 0..=255u8 {
+            let search = (1..26u32).find(|&x| (u32::from(a) * x) % 26 == 1);
+            assert_eq!(mod_inverse(a), search, "a = {a}");
+        }
     }
 }
