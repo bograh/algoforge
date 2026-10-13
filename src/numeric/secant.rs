@@ -1,10 +1,33 @@
 //! Secant root finding.
+//!
+//! The secant method replaces the derivative in Newton's iteration with the slope
+//! of the line through the two most recent iterates:
+//! `x_{k+1} = x_k - f(x_k) * (x_k - x_{k-1}) / (f(x_k) - f(x_{k-1}))`.
+//! It converges superlinearly (order about 1.618) and needs only function values,
+//! at the cost of one new evaluation per step and a poorer guarantee than
+//! bracketing methods.
+//!
+//! The iteration stops when the residual or the relative step size is below
+//! `tol`. Returns `None` when the secant is flat, an iterate becomes non-finite,
+//! or `max_iter` is exhausted.
+//!
+//! - Time: O(k) evaluations of `f`, where k is the iteration count
+//! - Space: O(1)
 
 /// Finds a root of `f` by the secant method, starting from two guesses.
 ///
 /// Returns `None` if the two secant points coincide (flat secant), an iterate
 /// becomes non-finite, or the iteration does not converge within `max_iter`
 /// steps.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::numeric::secant::secant;
+///
+/// let root = secant(|x| x * x - 2.0, 1.0, 2.0, 1e-12, 100).unwrap();
+/// assert!((root - 2f64.sqrt()).abs() < 1e-9);
+/// ```
 pub fn secant<F>(mut f: F, x0: f64, x1: f64, tol: f64, max_iter: usize) -> Option<f64>
 where
     F: FnMut(f64) -> f64,
