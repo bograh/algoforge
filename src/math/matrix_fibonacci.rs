@@ -34,3 +34,37 @@ pub fn fibonacci(n: u64) -> u64 {
     }
     result[0][1]
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn first_values() {
+        let expected = [0, 1, 1, 2, 3, 5, 8, 13, 21, 34, 55];
+        for (n, &f) in expected.iter().enumerate() {
+            assert_eq!(fibonacci(n as u64), f, "F({n})");
+        }
+    }
+
+    #[test]
+    fn matches_iterative_recurrence() {
+        let (mut a, mut b) = (0u64, 1u64);
+        for n in 0..=90 {
+            assert_eq!(fibonacci(n), a, "F({n})");
+            (a, b) = (b, a + b);
+        }
+    }
+
+    #[test]
+    fn known_large_value() {
+        assert_eq!(fibonacci(50), 12_586_269_025);
+    }
+
+    #[test]
+    fn satisfies_recurrence() {
+        for n in 2..=80 {
+            assert_eq!(fibonacci(n), fibonacci(n - 1) + fibonacci(n - 2));
+        }
+    }
+}
