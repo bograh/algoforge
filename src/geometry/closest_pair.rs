@@ -64,3 +64,75 @@ fn solve(points: &mut [(f64, f64)]) -> (f64, (f64, f64), (f64, f64)) {
     }
     best
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn lcg_points(n: usize, seed: u64) -> Vec<(f64, f64)> {
+        let mut state = seed;
+        let mut next = move || {
+            state = state
+                .wrapping_mul(6_364_136_223_846_793_005)
+                .wrapping_add(1_442_695_040_888_963_407);
+            (state >> 11) as f64 / (1u64 << 53) as f64
+        };
+        (0..n).map(|_| (next() * 100.0, next() * 100.0)).collect()
+    }
+
+    fn brute_force(points: &[(f64, f64)]) -> f64 {
+        let mut best = f64::INFINITY;
+        for (i, &a) in points.iter().enumerate() {
+            for &b in &points[i + 1..] {
+                best = best.min(distance(a, b));
+            }
+        }
+        best
+    }
+
+    #[test]
+    fn fewer_than_two_points_gives_none() {
+        assert!(closest_pair(&[]).is_none());
+        assert!(closest_pair(&[(1.0, 2.0)]).is_none());
+    }
+
+    #[test]
+    fn two_points_are_returned_as_is() {
+        let (p, q) = closest_pair(&[(0.0, 0.0), (3.0, 4.0)]).expect("two points");
+        assert!((distance(p, q) - 5.0).abs() < 1e-9);
+    }
+
+    #[test]
+    fn finds_obvious_pair() {
+        let pts = [
+            (0.0, 0.0),
+            (10.0, 10.0),
+            (3.0, 4.0),
+            (10.0, 0.0),
+            (3.5, 4.0),
+        ];
+        let (p, q) = closest_pair(&pts).expect("five points");
+        assert!((distance(p, q) - 0.5).abs() < 1e-9);
+    }
+
+    #[test]
+    fn collinear_and_duplicate_points() {
+        let (p, q) =
+            closest_pair(&[(0.0, 0.0), (1.0, 0.0), (3.0, 0.0), (7.0, 0.0)]).expect("four points");
+        assert!((distance(p, q) - 1.0).abs() < 1e-9);
+        let (p, q) = closest_pair(&[(1.0, 1.0), (5.0, 5.0), (1.0, 1.0)]).expect("three points");
+        assert!(distance(p, q).abs() < 1e-9);
+    }
+
+    #[test]
+    fn matches_brute_force_on_pseudo_random_points() {
+        for seed in 1..=3 {
+            let pts = lcg_points(300, seed);
+            let (p, q) = closest_pair(&pts).expect("300 points");
+            assert!(
+                (distance(p, q) - brute_force(&pts)).abs() < 1e-9,
+                "seed {seed}"
+            );
+        }
+    }
+}
