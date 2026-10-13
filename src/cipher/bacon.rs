@@ -1,6 +1,30 @@
 //! Bacon's cipher: letters as five-symbol groups of A and B.
+//!
+//! Francis Bacon described this scheme in 1605 as a way to hide a message
+//! inside a cover text. Each letter becomes five symbols, which are the bits of
+//! its alphabet position, and the symbols are then carried by two different
+//! typefaces or any other pair of distinguishable marks. This version uses the
+//! plain letters `A` and `B` so the output is easy to inspect, and the
+//! Baconian steganography is left to the caller.
+//!
+//! Each letter `A` to `Z` maps to its index 0 to 25 written in five bits, with
+//! the most significant bit first. Non-letters are dropped when encoding and
+//! case is ignored. Decoding ignores whitespace and accepts lowercase `a` and
+//! `b`, so spaced or wrapped output reads back correctly. Any group whose value
+//! is above 25 is rejected.
+//!
+//! - Time: O(n) in the length of the text or code
+//! - Space: O(n) for the output
 
 /// Writes each letter as its five-bit index, using `A` for 0 and `B` for 1.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::cipher::bacon::encode;
+///
+/// assert_eq!(encode("HELLO"), "AABBBAABAAABABBABABBABBBA");
+/// ```
 pub fn encode(text: &str) -> String {
     let mut out = String::with_capacity(text.len() * 5);
     for c in text.chars() {
@@ -16,6 +40,15 @@ pub fn encode(text: &str) -> String {
 /// Reverses [`encode`]. Whitespace is ignored and `a`/`b` are read as `A`/`B`.
 /// Returns `None` for a length that is not a multiple of five, for other symbols,
 /// or for a group above `Z`.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::cipher::bacon::decode;
+///
+/// assert_eq!(decode("AABBB AABAA ABABB ABABB ABBBA").as_deref(), Some("HELLO"));
+/// assert_eq!(decode("AAAA"), None);
+/// ```
 pub fn decode(code: &str) -> Option<String> {
     let bytes: Vec<u8> = code.bytes().filter(|b| !b.is_ascii_whitespace()).collect();
     if bytes.len() % 5 != 0 {
