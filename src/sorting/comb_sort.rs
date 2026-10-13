@@ -1,8 +1,31 @@
 //! Comb sort.
+//!
+//! An improvement on bubble sort. Bubble sort compares neighbours only, so small
+//! values near the end of the slice travel one position per pass. Comb sort starts
+//! by comparing elements a large gap apart and shrinks the gap by a factor of about
+//! 1.3 each pass, which removes most of the inversions early. Once the gap reaches
+//! 1 the algorithm behaves like bubble sort, but by then the slice is nearly sorted.
+//!
+//! The shrink factor 10/13 is a well-known empirical choice that avoids the
+//! pathological case where the gap repeatedly stalls at a poor value.
+//!
+//! - Time: O(n^2) worst case, O(n log n) average in practice
+//! - Space: O(1)
+//! - Stable: no, long-distance swaps can reorder equal elements
 
 use std::cmp::Ordering;
 
 /// Sorts a slice in ascending order by comparing elements a shrinking gap apart.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::sorting::comb_sort::comb_sort;
+///
+/// let mut v = vec![8, 4, 1, 56, 3, -44, 23];
+/// comb_sort(&mut v);
+/// assert_eq!(v, [-44, 1, 3, 4, 8, 23, 56]);
+/// ```
 pub fn comb_sort<T: Ord>(data: &mut [T]) {
     comb_sort_by(data, |a, b| a.cmp(b));
 }
@@ -11,6 +34,16 @@ pub fn comb_sort<T: Ord>(data: &mut [T]) {
 ///
 /// The gap shrinks by a factor of about 1.3 per pass. It is computed as
 /// `gap * 10 / 13` without forming the product, so huge slices cannot overflow.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::sorting::comb_sort::comb_sort_by;
+///
+/// let mut v = vec![2, 9, 5];
+/// comb_sort_by(&mut v, |a, b| b.cmp(a));
+/// assert_eq!(v, [9, 5, 2]);
+/// ```
 pub fn comb_sort_by<T, F>(data: &mut [T], mut compare: F)
 where
     F: FnMut(&T, &T) -> Ordering,
