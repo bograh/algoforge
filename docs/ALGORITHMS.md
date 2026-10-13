@@ -192,6 +192,7 @@
 - [`binary_search_tree`](../src/collections/binary_search_tree.rs): Unbalanced ordered map from keys to values built on boxed nodes, with O(h) insert, get and remove where h is the tree height.
 - [`circular_buffer`](../src/collections/circular_buffer.rs): Fixed-capacity ring buffer that overwrites its oldest element when full, with O(1) push and pop at both ends of the logical queue.
 - [`deque`](../src/collections/deque.rs): Growable ring-buffer deque with amortised O(1) push and pop at both ends and O(1) indexed access.
+- [`fenwick_tree`](../src/collections/fenwick_tree.rs): Binary indexed tree over i64 with O(log n) point add and prefix sums, built in O(n) from a slice.
 - [`indexed_priority_queue`](../src/collections/indexed_priority_queue.rs): Min-priority queue over keys 0..capacity with O(log n) insert and pop, O(1) membership checks and O(log n) priority updates.
 - [`lazy_segment_tree`](../src/collections/lazy_segment_tree.rs): Segment tree over i64 with range add and range sum via lazy propagation, O(log n) per operation.
 - [`segment_tree`](../src/collections/segment_tree.rs): Bottom-up segment tree over any associative combine, O(log n) point update and range query.
