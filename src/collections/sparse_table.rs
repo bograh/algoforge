@@ -1,8 +1,29 @@
 //! Static range-minimum queries with a sparse table.
+//!
+//! For every power-of-two width `2^k` the table keeps, for each window of that
+//! width, the index of its smallest value. A query over `start..end` picks the
+//! largest `k` with `2^k <= end - start` and compares the two windows of width
+//! `2^k` that begin at `start` and end at `end`. The windows may overlap, which
+//! is harmless because taking a minimum twice gives the same answer.
+//!
+//! - Build: O(n log n) time and space
+//! - Query: O(1) time
+//! - The table is immutable once built, so queries never allocate
 
 use std::ops::Range;
 
 /// Answers range-minimum queries over a fixed list of values.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::collections::sparse_table::SparseTable;
+///
+/// let table = SparseTable::new(vec![5, 2, 8, 1, 9]);
+/// assert_eq!(table.query(0..3), Some(&2));
+/// assert_eq!(table.query(3..5), Some(&1));
+/// assert_eq!(table.query(2..2), None);
+/// ```
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SparseTable<T> {
     values: Vec<T>,
@@ -44,6 +65,17 @@ impl<T: Ord> SparseTable<T> {
 
     /// Returns the smallest value in `range`, or `None` if the range is empty
     /// or extends past the end of the table.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use algoforge::collections::sparse_table::SparseTable;
+    ///
+    /// let table = SparseTable::new(vec!['d', 'b', 'a', 'c']);
+    /// assert_eq!(table.query(0..2), Some(&'b'));
+    /// assert_eq!(table.query(0..4), Some(&'a'));
+    /// assert_eq!(table.query(1..9), None);
+    /// ```
     pub fn query(&self, range: Range<usize>) -> Option<&T> {
         self.min_index(range).map(|i| &self.values[i])
     }
