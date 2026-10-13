@@ -8,6 +8,28 @@ use std::collections::VecDeque;
 /// Returns `None` if `adj` is empty, is not a tree, or contains an out-of-range
 /// neighbour index.
 pub fn tree_diameter(adj: &[Vec<usize>]) -> Option<(usize, Vec<usize>)> {
+    let (a, b, len, parent) = diameter_ends(adj)?;
+
+    let mut path = vec![b];
+    let mut v = b;
+    while v != a {
+        v = parent[v];
+        path.push(v);
+    }
+    path.reverse();
+    Some((len, path))
+}
+
+/// Length in edges of the longest path in a tree, without building the path.
+///
+/// Returns `None` under the same conditions as [`tree_diameter`].
+pub fn tree_diameter_length(adj: &[Vec<usize>]) -> Option<usize> {
+    diameter_ends(adj).map(|(_, _, len, _)| len)
+}
+
+/// Finds the two endpoints `a` and `b` of a diameter, its length, and the BFS
+/// parent array rooted at `a`.
+fn diameter_ends(adj: &[Vec<usize>]) -> Option<(usize, usize, usize, Vec<usize>)> {
     let n = adj.len();
     if n == 0 || adj.iter().flatten().any(|&v| v >= n) {
         return None;
@@ -25,15 +47,7 @@ pub fn tree_diameter(adj: &[Vec<usize>]) -> Option<(usize, Vec<usize>)> {
     let a = farthest(&first);
     let (dist, parent) = bfs(adj, a);
     let b = farthest(&dist);
-
-    let mut path = vec![b];
-    let mut v = b;
-    while v != a {
-        v = parent[v];
-        path.push(v);
-    }
-    path.reverse();
-    Some((dist[b], path))
+    Some((a, b, dist[b], parent))
 }
 
 /// BFS distances and parents from `src`; unreachable vertices keep `usize::MAX`.
@@ -138,5 +152,13 @@ mod tests {
             assert_eq!(path.len(), len + 1);
             assert_valid_path(&adj, &path);
         }
+    }
+
+    #[test]
+    fn length_query_agrees_with_full_diameter() {
+        let adj = vec![vec![1], vec![0, 2], vec![1, 3], vec![2, 4], vec![3]];
+        assert_eq!(tree_diameter_length(&adj), Some(4));
+        assert_eq!(tree_diameter_length(&[]), None);
+        assert_eq!(tree_diameter_length(&[vec![1], vec![]]), None);
     }
 }
