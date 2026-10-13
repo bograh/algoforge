@@ -16,6 +16,7 @@ pub mod lfu_cache;
 pub mod lru_cache;
 pub mod monotonic_queue;
 pub mod open_addressing_map;
+pub mod persistent_stack;
 pub mod segment_tree;
 pub mod singly_linked_list;
 pub mod skip_list;
