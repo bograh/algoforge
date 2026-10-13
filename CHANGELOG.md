@@ -294,3 +294,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `dp::box_stacking`: Box stacking
 - `collections::kd_tree`: K-d tree
 - `sorting::flash_sort`: Flash sort
+- `graph::lca_binary_lifting`: Binary lifting LCA

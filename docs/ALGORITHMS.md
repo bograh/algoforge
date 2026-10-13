@@ -95,6 +95,7 @@
 - [`johnson`](../src/graph/johnson.rs): All-pairs shortest paths on sparse graphs with negative weights in O(V * E log V), via Bellman-Ford reweighting and Dijkstra.
 - [`kosaraju_scc`](../src/graph/kosaraju_scc.rs): Strongly connected components via two DFS passes over a graph and its reverse in O(V + E), returned in topological order.
 - [`kruskal_mst`](../src/graph/kruskal_mst.rs): Minimum spanning tree by sorting edges and joining components with union-find in O(E log E), plus a forest variant.
+- [`lca_binary_lifting`](../src/graph/lca_binary_lifting.rs): Lowest common ancestor, k-th ancestor and tree distance queries via binary lifting, O(n log n) preprocessing and O(log n) per query.
 - [`prim_mst`](../src/graph/prim_mst.rs): Minimum spanning tree grown from a root with a binary heap in O(E log V), plus a forest variant for disconnected graphs.
 - [`tarjan_scc`](../src/graph/tarjan_scc.rs): Strongly connected components of a directed graph with one iterative DFS and low-link values in O(V + E).
 - [`topological_sort_dfs`](../src/graph/topological_sort_dfs.rs): Topological ordering by reverse DFS finishing times in O(V + E), with back-edge cycle reporting.
