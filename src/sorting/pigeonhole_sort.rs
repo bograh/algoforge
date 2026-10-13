@@ -1,4 +1,16 @@
 //! Pigeonhole sort.
+//!
+//! Counts how many times each possible key occurs, then writes the values back
+//! in key order. Each key is a "pigeonhole", so the work depends on the number
+//! of elements plus the width of the key range rather than on comparisons.
+//! Values are integers, so equal values are indistinguishable and the sort is
+//! effectively stable.
+//!
+//! - Time: O(n + k), where k = max - min + 1 is the key span
+//! - Space: O(k) for the holes
+//!
+//! Inputs whose span is much wider than the input are rejected with
+//! [`SpanTooLarge`] instead of allocating a huge table.
 
 /// Error returned when the key range is too wide for pigeonhole sort to pay off.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -21,6 +33,25 @@ impl std::error::Error for SpanTooLarge {}
 ///
 /// Returns [`SpanTooLarge`] and leaves `data` untouched when the spread between
 /// the smallest and largest value exceeds `4 * data.len() + 16`.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::sorting::pigeonhole_sort::pigeonhole_sort;
+///
+/// let mut v: Vec<u8> = vec![3, 0, 2, 0];
+/// pigeonhole_sort(&mut v).unwrap();
+/// assert_eq!(v, [0, 0, 2, 3]);
+/// ```
+///
+/// Wide ranges are refused:
+///
+/// ```
+/// use algoforge::sorting::pigeonhole_sort::pigeonhole_sort;
+///
+/// let mut wide = vec![0i64, i64::MAX];
+/// assert!(pigeonhole_sort(&mut wide).is_err());
+/// ```
 pub fn pigeonhole_sort<T: Copy + Into<i64>>(data: &mut [T]) -> Result<(), SpanTooLarge> {
     let keys: Vec<i64> = data.iter().map(|&x| x.into()).collect();
     let (Some(&min), Some(&max)) = (keys.iter().min(), keys.iter().max()) else {
@@ -51,6 +82,7 @@ pub fn pigeonhole_sort<T: Copy + Into<i64>>(data: &mut [T]) -> Result<(), SpanTo
     }
     Ok(())
 }
+
 #[cfg(test)]
 mod tests {
     use super::*;
