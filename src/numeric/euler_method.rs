@@ -36,3 +36,53 @@ where
     }
     Some(out)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn zero_steps_gives_none() {
+        assert!(euler_solve(|_, y| y, 0.0, 1.0, 1.0, 0).is_none());
+    }
+
+    #[test]
+    fn single_step_follows_the_slope() {
+        // y' = 3 at y = 2 gives y1 = 2 + 0.5 * 3.
+        assert_eq!(euler_step(|_, _| 3.0, 0.0, 2.0, 0.5), 3.5);
+    }
+
+    #[test]
+    fn linear_growth_is_exact() {
+        // y' = 2 with y(0) = 1 is y = 1 + 2t, which Euler reproduces exactly.
+        let path = euler_solve(|_, _| 2.0, 0.0, 1.0, 3.0, 6).unwrap();
+        assert!((path.last().unwrap().1 - 7.0).abs() < 1e-12);
+    }
+
+    #[test]
+    fn exponential_growth_converges_slowly() {
+        // y' = y with y(0) = 1: with 1000 steps the error is about 1.4e-3.
+        let path = euler_solve(|_, y| y, 0.0, 1.0, 1.0, 1000).unwrap();
+        let err = (path.last().unwrap().1 - 1f64.exp()).abs();
+        assert!(err < 2e-3);
+    }
+
+    #[test]
+    fn path_includes_initial_point() {
+        let path = euler_solve(|_, _| 0.0, 0.5, 4.0, 1.5, 2).unwrap();
+        assert_eq!(path.len(), 3);
+        assert_eq!(path[0], (0.5, 4.0));
+        assert!((path[2].0 - 1.5).abs() < 1e-12);
+    }
+
+    #[test]
+    fn halving_the_step_halves_the_error() {
+        let exact = 1f64.exp();
+        let coarse = euler_solve(|_, y| y, 0.0, 1.0, 1.0, 100).unwrap();
+        let fine = euler_solve(|_, y| y, 0.0, 1.0, 1.0, 200).unwrap();
+        let coarse_err = (coarse.last().unwrap().1 - exact).abs();
+        let fine_err = (fine.last().unwrap().1 - exact).abs();
+        let ratio = coarse_err / fine_err;
+        assert!(ratio > 1.8 && ratio < 2.2);
+    }
+}
