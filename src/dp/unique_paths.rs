@@ -1,7 +1,27 @@
 //! Unique paths.
+//!
+//! A robot starts at the top-left of a grid and may only step right or down.
+//! Each cell is reached either from the cell above or from the cell to its left,
+//! so the count for a cell is the sum of those two. Processing one row at a time
+//! and overwriting a single vector of counts keeps the space at O(cols). With
+//! obstacles, a blocked cell simply has zero routes, which removes it from every
+//! later sum.
+//!
+//! - Time: O(rows * cols)
+//! - Space: O(cols)
+//! - Counts use checked addition; a count that exceeds `u64` yields `None`
 
 /// Returns the number of right/down routes from the top-left to the bottom-right
 /// cell of a `rows` by `cols` grid, or `None` if the count overflows `u64`.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::dp::unique_paths::unique_paths;
+///
+/// assert_eq!(unique_paths(3, 7), Some(28));
+/// assert_eq!(unique_paths(0, 4), Some(0));
+/// ```
 pub fn unique_paths(rows: usize, cols: usize) -> Option<u64> {
     if rows == 0 || cols == 0 {
         return Some(0);
@@ -21,6 +41,19 @@ pub fn unique_paths(rows: usize, cols: usize) -> Option<u64> {
 ///
 /// Returns `Some(0)` for an empty grid or a blocked start or finish, and `None` if
 /// the rows do not all have the same length or the count overflows `u64`.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::dp::unique_paths::unique_paths_with_obstacles;
+///
+/// let grid = vec![
+///     vec![false, false, false],
+///     vec![false, true, false],
+///     vec![false, false, false],
+/// ];
+/// assert_eq!(unique_paths_with_obstacles(&grid), Some(2));
+/// ```
 pub fn unique_paths_with_obstacles(grid: &[Vec<bool>]) -> Option<u64> {
     let cols = grid.first().map_or(0, Vec::len);
     if grid.iter().any(|row| row.len() != cols) {
