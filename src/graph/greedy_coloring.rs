@@ -1,10 +1,44 @@
 //! Greedy vertex colouring of an undirected graph.
+//!
+//! Vertices are visited in index order. Each vertex takes the smallest colour
+//! not already used by an earlier-coloured neighbour. A stamp buffer records
+//! which colours are blocked so no per-vertex set has to be built or cleared.
+//!
+//! The result is always a proper colouring, but the number of colours can
+//! exceed the chromatic number. For example, a path that is numbered badly
+//! can need more colours than an optimal colouring.
+//!
+//! - Time: O(n + m), where `m` is the number of adjacency entries
+//! - Space: O(n) for the colour and stamp buffers
+//!
+//! Input is an adjacency list where `adj[u]` lists the neighbours of `u`.
+//! Each undirected edge must appear in both lists.
 
 /// Colours the vertices of an undirected graph so that adjacent vertices get
 /// different colours, visiting vertices in index order.
 ///
 /// Returns `None` if a neighbour index is out of range or a vertex lists
 /// itself as a neighbour.
+///
+/// # Examples
+///
+/// A triangle needs three colours:
+///
+/// ```
+/// use algoforge::graph::greedy_coloring::greedy_coloring;
+///
+/// let triangle = vec![vec![1, 2], vec![0, 2], vec![0, 1]];
+/// assert_eq!(greedy_coloring(&triangle), Some(vec![0, 1, 2]));
+/// ```
+///
+/// A path alternates between two colours:
+///
+/// ```
+/// use algoforge::graph::greedy_coloring::greedy_coloring;
+///
+/// let path = vec![vec![1], vec![0, 2], vec![1]];
+/// assert_eq!(greedy_coloring(&path), Some(vec![0, 1, 0]));
+/// ```
 pub fn greedy_coloring(adj: &[Vec<usize>]) -> Option<Vec<usize>> {
     let n = adj.len();
     if adj
@@ -92,7 +126,7 @@ mod tests {
 
     #[test]
     fn stamp_buffer_is_reused_safely_on_large_graphs() {
-        // A star: the centre sees colour 0 from nobody, leaves all see colour 0 from the centre.
+        // A star: the centre takes colour 0 and every leaf takes colour 1.
         let n = 1000;
         let mut adj = vec![Vec::new(); n];
         for leaf in 1..n {
