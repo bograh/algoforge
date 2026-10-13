@@ -23,3 +23,44 @@ pub fn line_intersection(
 fn cross(u: (f64, f64), v: (f64, f64)) -> f64 {
     u.0 * v.1 - u.1 * v.0
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn assert_point(p: (f64, f64), x: f64, y: f64) {
+        assert!((p.0 - x).abs() < 1e-9, "x: {} != {x}", p.0);
+        assert!((p.1 - y).abs() < 1e-9, "y: {} != {y}", p.1);
+    }
+
+    #[test]
+    fn diagonals_cross_at_center() {
+        let p = line_intersection((0.0, 0.0), (2.0, 2.0), (0.0, 2.0), (2.0, 0.0))
+            .expect("crossing lines");
+        assert_point(p, 1.0, 1.0);
+    }
+
+    #[test]
+    fn perpendicular_lines_meet_at_axis_point() {
+        let p = line_intersection((0.0, 3.0), (5.0, 3.0), (2.0, 0.0), (2.0, 9.0))
+            .expect("perpendicular lines");
+        assert_point(p, 2.0, 3.0);
+    }
+
+    #[test]
+    fn intersection_outside_segments_is_still_returned() {
+        let p = line_intersection((0.0, 0.0), (1.0, 1.0), (3.0, 0.0), (3.0, 3.0))
+            .expect("lines are not parallel");
+        assert_point(p, 3.0, 3.0);
+    }
+
+    #[test]
+    fn parallel_lines_give_none() {
+        assert!(line_intersection((0.0, 0.0), (1.0, 0.0), (0.0, 1.0), (1.0, 1.0)).is_none());
+    }
+
+    #[test]
+    fn coincident_lines_give_none() {
+        assert!(line_intersection((0.0, 0.0), (1.0, 1.0), (2.0, 2.0), (5.0, 5.0)).is_none());
+    }
+}
