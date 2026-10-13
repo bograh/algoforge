@@ -142,6 +142,34 @@ impl<K: Hash + Eq + Clone, V> LruCache<K, V> {
     }
 }
 
+impl<K, V> LruCache<K, V> {
+    /// Iterates over entries from most to least recently used, without changing recency.
+    pub fn iter(&self) -> Iter<'_, K, V> {
+        Iter {
+            cache: self,
+            next: self.head,
+        }
+    }
+}
+
+/// Iterator over the entries of an [`LruCache`], most recently used first.
+pub struct Iter<'a, K, V> {
+    cache: &'a LruCache<K, V>,
+    next: Option<usize>,
+}
+
+impl<'a, K, V> Iterator for Iter<'a, K, V> {
+    type Item = (&'a K, &'a V);
+
+    fn next(&mut self) -> Option<Self::Item> {
+        let idx = self.next?;
+        let cache = self.cache;
+        let node = &cache.nodes[idx];
+        self.next = node.next;
+        Some((&node.key, &node.value))
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -216,5 +244,32 @@ mod tests {
         assert_eq!(cache.len(), 4);
         assert_eq!(cache.get(&99), Some(&198));
         assert_eq!(cache.get(&0), None);
+    }
+
+    #[test]
+    fn iter_goes_from_most_to_least_recent() {
+        let mut cache = LruCache::new(3);
+        for i in 1..=3 {
+            cache.put(i, i * 10);
+        }
+        cache.get(&1);
+        let order: Vec<i32> = cache.iter().map(|(key, _)| *key).collect();
+        assert_eq!(order, [1, 3, 2]);
+    }
+
+    #[test]
+    fn iter_yields_only_surviving_entries() {
+        let mut cache = LruCache::new(2);
+        cache.put(1, "a");
+        cache.put(2, "b");
+        cache.put(3, "c");
+        let pairs: Vec<(i32, &str)> = cache.iter().map(|(k, v)| (*k, *v)).collect();
+        assert_eq!(pairs, [(3, "c"), (2, "b")]);
+    }
+
+    #[test]
+    fn iter_is_empty_for_new_cache() {
+        let cache: LruCache<i32, i32> = LruCache::new(2);
+        assert_eq!(cache.iter().count(), 0);
     }
 }
