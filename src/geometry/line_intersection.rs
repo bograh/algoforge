@@ -1,4 +1,13 @@
-//! Intersection of two infinite lines.
+//! Intersection of two infinite lines, and of two closed segments.
+//!
+//! Each line is written as `p + t * r`. Setting the two parametric forms equal
+//! gives a 2x2 linear system whose solution `t` locates the crossing point. The
+//! determinant is the cross product of the two directions. A determinant that
+//! is tiny relative to the direction lengths means the lines are parallel, so
+//! the function returns `None` rather than a point far away.
+//!
+//! - Time: O(1)
+//! - Space: O(1)
 
 /// Relative tolerance for treating two directions as parallel.
 const PARALLEL_EPS: f64 = 1e-12;
@@ -8,6 +17,16 @@ const SEGMENT_EPS: f64 = 1e-12;
 /// Returns the point where the infinite lines through `a1, a2` and `b1, b2` meet.
 ///
 /// Returns `None` when the lines are parallel or coincident.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::geometry::line_intersection::line_intersection;
+///
+/// let (x, y) = line_intersection((0.0, 0.0), (2.0, 2.0), (0.0, 2.0), (2.0, 0.0)).unwrap();
+/// assert!((x - 1.0).abs() < 1e-9);
+/// assert!((y - 1.0).abs() < 1e-9);
+/// ```
 pub fn line_intersection(
     a1: (f64, f64),
     a2: (f64, f64),
