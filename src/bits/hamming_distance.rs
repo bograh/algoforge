@@ -1,6 +1,24 @@
 //! Hamming distance.
+//!
+//! The Hamming distance between two equal-length bit patterns is the number of
+//! positions at which they differ. For integers it is the population count of
+//! `a ^ b`, because XOR sets exactly the bits that differ. The loop clears the
+//! lowest set bit on each iteration (`diff &= diff - 1`), so it runs once per
+//! differing bit rather than once per bit position.
+//!
+//! - Time: O(d) for `hamming_distance`, where d is the number of differing
+//!   bits (at most 64). O(n) for `hamming_distance_bytes` over n bytes.
+//! - Space: O(1)
 
 /// Counts the number of bit positions at which two `u64` values differ.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::bits::hamming_distance::hamming_distance;
+///
+/// assert_eq!(hamming_distance(0b1011_1001, 0b1001_0001), 2);
+/// ```
 pub fn hamming_distance(a: u64, b: u64) -> u32 {
     let mut diff = a ^ b;
     let mut count = 0;
@@ -14,6 +32,17 @@ pub fn hamming_distance(a: u64, b: u64) -> u32 {
 /// Sums the bit differences between two byte slices of equal length.
 ///
 /// Returns `None` if the slices differ in length.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::bits::hamming_distance::hamming_distance_bytes;
+///
+/// // Three characters differ, by 2 + 3 + 4 bits.
+/// let distance = hamming_distance_bytes(b"karolin", b"kathrin");
+/// assert_eq!(distance, Some(9));
+/// assert_eq!(hamming_distance_bytes(b"ab", b"a"), None);
+/// ```
 pub fn hamming_distance_bytes(a: &[u8], b: &[u8]) -> Option<usize> {
     if a.len() != b.len() {
         return None;
