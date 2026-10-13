@@ -1,9 +1,27 @@
-//! Queue built from two stacks.
+//! A first-in, first-out queue built from two stacks.
+//!
+//! Values are pushed onto an inbox stack. When the front is needed and the outbox
+//! stack is empty, the inbox is popped into the outbox, which reverses the order so
+//! the oldest value sits on top. Each value crosses between the stacks at most
+//! once, so queue operations are amortised O(1) even though a single dequeue can
+//! move many values.
+//!
+//! - Enqueue, dequeue and peek: O(1) amortised, O(n) for the transfer
+//! - Space: O(n)
 
 /// A first-in, first-out queue implemented with two stacks.
 ///
-/// New values go on `inbox`. When the front is needed and `outbox` is empty, the
-/// whole inbox is moved across, which reverses it so the oldest value is on top.
+/// # Examples
+///
+/// ```
+/// use algoforge::collections::two_stack_queue::TwoStackQueue;
+///
+/// let mut queue = TwoStackQueue::new();
+/// queue.enqueue("first");
+/// queue.enqueue("second");
+/// assert_eq!(queue.dequeue(), Some("first"));
+/// assert_eq!(queue.peek(), Some(&"second"));
+/// ```
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TwoStackQueue<T> {
     inbox: Vec<T>,
