@@ -12,3 +12,34 @@ pub fn checksum(data: &[u8]) -> u32 {
     }
     (b << 16) | a
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn matches_wikipedia_example() {
+        assert_eq!(checksum(b"Wikipedia"), 0x11E6_0398);
+    }
+
+    #[test]
+    fn empty_input_is_one() {
+        assert_eq!(checksum(b""), 1);
+    }
+
+    #[test]
+    fn single_and_short_inputs() {
+        assert_eq!(checksum(b"a"), 0x0062_0062);
+        assert_eq!(checksum(b"abc"), 0x024D_0127);
+    }
+
+    #[test]
+    fn check_string_value() {
+        assert_eq!(checksum(b"123456789"), 0x091E_01DE);
+    }
+
+    #[test]
+    fn changes_when_order_changes() {
+        assert_ne!(checksum(b"ab"), checksum(b"ba"));
+    }
+}
