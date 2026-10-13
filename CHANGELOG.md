@@ -136,3 +136,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `numeric::matrix_inverse`: Matrix inverse
 - `dp::subset_sum`: Subset sum
 - `collections::skip_list`: Skip list
+- `sorting::radix_sort_lsd`: LSD radix sort
