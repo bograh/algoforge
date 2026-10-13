@@ -2,16 +2,19 @@
 
 use std::cmp::Ordering;
 
-/// Finds `target` in a matrix sorted ascending along rows and columns.
-pub fn saddleback_search<T: Ord>(matrix: &[Vec<T>], target: &T) -> Option<(usize, usize)> {
+/// Like [`saddleback_search`], but `cmp(x)` gives the ordering of element `x`
+/// relative to the target.
+pub fn saddleback_search_by<T, F>(matrix: &[Vec<T>], mut cmp: F) -> Option<(usize, usize)>
+where
+    F: FnMut(&T) -> Ordering,
+{
     let cols = matrix.first()?.len();
     if cols == 0 {
         return None;
     }
-    // Start at the top-right corner and walk down-left like a staircase.
     let (mut row, mut col) = (0, cols - 1);
     while row < matrix.len() {
-        match matrix[row][col].cmp(target) {
+        match cmp(&matrix[row][col]) {
             Ordering::Equal => return Some((row, col)),
             Ordering::Greater => {
                 if col == 0 {
@@ -23,6 +26,11 @@ pub fn saddleback_search<T: Ord>(matrix: &[Vec<T>], target: &T) -> Option<(usize
         }
     }
     None
+}
+
+/// Finds `target` in a matrix sorted ascending along rows and columns.
+pub fn saddleback_search<T: Ord>(matrix: &[Vec<T>], target: &T) -> Option<(usize, usize)> {
+    saddleback_search_by(matrix, |x| x.cmp(target))
 }
 
 #[cfg(test)]
@@ -68,5 +76,11 @@ mod tests {
             saddleback_search(&[vec![2], vec![4], vec![6]], &6),
             Some((2, 0))
         );
+    }
+    #[test]
+    fn by_comparator_finds_matches() {
+        let m = vec![vec![1, 3, 5], vec![2, 4, 6]];
+        assert_eq!(saddleback_search_by(&m, |x| x.cmp(&4)), Some((1, 1)));
+        assert_eq!(saddleback_search_by(&m, |x| x.cmp(&7)), None);
     }
 }
