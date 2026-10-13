@@ -1,4 +1,15 @@
 //! Intersection test for two line segments.
+//!
+//! Two segments intersect when they cross properly, or when an endpoint of one
+//! lies on the other (including collinear overlaps). The test first checks for
+//! a proper crossing with orientation signs: each segment's endpoints must lie
+//! strictly on opposite sides of the other segment's line. Degenerate cases
+//! happen when a cross product is zero, meaning an endpoint is collinear with
+//! the other segment. Those are resolved by checking whether the endpoint falls
+//! inside the other segment's bounding box.
+//!
+//! - Time: O(1), four cross products and at most four bounding-box checks
+//! - Space: O(1)
 
 /// Cross product of `q - p` and `r - p`. Its sign gives the side of `r`
 /// relative to the directed line `p -> q`.
@@ -17,6 +28,17 @@ fn on_segment(p: (f64, f64), q: (f64, f64), r: (f64, f64)) -> bool {
 ///
 /// Proper crossings, shared endpoints, endpoints touching the other segment
 /// and collinear overlaps all count as intersections.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::geometry::segment_intersection::segments_intersect;
+///
+/// // An X shape crosses at (1, 1).
+/// assert!(segments_intersect((0.0, 0.0), (2.0, 2.0), (0.0, 2.0), (2.0, 0.0)));
+/// // Parallel segments never meet.
+/// assert!(!segments_intersect((0.0, 0.0), (1.0, 0.0), (0.0, 1.0), (1.0, 1.0)));
+/// ```
 pub fn segments_intersect(p1: (f64, f64), p2: (f64, f64), q1: (f64, f64), q2: (f64, f64)) -> bool {
     let d1 = cross(q1, q2, p1);
     let d2 = cross(q1, q2, p2);
