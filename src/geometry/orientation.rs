@@ -22,3 +22,41 @@ pub fn orientation(p: (f64, f64), q: (f64, f64), r: (f64, f64)) -> Orientation {
         Orientation::Collinear
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn left_turn_is_counter_clockwise() {
+        let o = orientation((0.0, 0.0), (1.0, 0.0), (1.0, 1.0));
+        assert_eq!(o, Orientation::CounterClockwise);
+    }
+
+    #[test]
+    fn right_turn_is_clockwise() {
+        let o = orientation((0.0, 0.0), (1.0, 0.0), (1.0, -1.0));
+        assert_eq!(o, Orientation::Clockwise);
+    }
+
+    #[test]
+    fn collinear_points() {
+        let o = orientation((0.0, 0.0), (1.0, 1.0), (3.0, 3.0));
+        assert_eq!(o, Orientation::Collinear);
+    }
+
+    #[test]
+    fn swapping_last_two_flips_orientation() {
+        let p = (0.0, 0.0);
+        let q = (2.0, 1.0);
+        let r = (1.0, 3.0);
+        assert_eq!(orientation(p, q, r), Orientation::CounterClockwise);
+        assert_eq!(orientation(p, r, q), Orientation::Clockwise);
+    }
+
+    #[test]
+    fn repeated_point_is_collinear() {
+        let o = orientation((1.0, 1.0), (1.0, 1.0), (5.0, 2.0));
+        assert_eq!(o, Orientation::Collinear);
+    }
+}
