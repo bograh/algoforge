@@ -104,6 +104,7 @@
 - [`manacher`](../src/strings/manacher.rs): Linear-time longest palindromic substring using mirrored radii, O(n) time and O(n) space.
 - [`palindrome`](../src/strings/palindrome.rs): Two-pointer palindrome tests for slices and phrases, O(n) time with early exit on the first mismatch.
 - [`rabin_karp`](../src/strings/rabin_karp.rs): Substring search with a rolling polynomial hash, O(n + m) expected time and O(1) extra space.
+- [`run_length_encoding`](../src/strings/run_length_encoding.rs): Count-prefixed run compression for text with checked decoding, O(n) time to encode and decode.
 - [`suffix_array`](../src/strings/suffix_array.rs): Lexicographically sorted suffix start positions by prefix doubling, O(n log^2 n) time and O(n) space.
 - [`z_function`](../src/strings/z_function.rs): Linear-time Z-array construction and pattern search, O(n + m) time and O(n + m) space.
 
