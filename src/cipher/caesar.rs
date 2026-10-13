@@ -23,3 +23,44 @@ fn shift_letters(text: &str, shift: u32) -> String {
         })
         .collect()
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn encrypts_known_vector() {
+        assert_eq!(encrypt("Hello, World!", 3), "Khoor, Zruog!");
+    }
+
+    #[test]
+    fn preserves_case_and_non_letters() {
+        assert_eq!(encrypt("abc XYZ 123 ?!", 1), "bcd YZA 123 ?!");
+    }
+
+    #[test]
+    fn wraps_around_the_alphabet() {
+        assert_eq!(encrypt("xyz", 3), "abc");
+        assert_eq!(decrypt("abc", 3), "xyz");
+    }
+
+    #[test]
+    fn shift_is_taken_modulo_26() {
+        assert_eq!(encrypt("abc", 26), "abc");
+        assert_eq!(encrypt("abc", 29), "def");
+        assert_eq!(encrypt("abc", 255), encrypt("abc", 255 % 26));
+    }
+
+    #[test]
+    fn decrypt_inverts_encrypt() {
+        let message = "The quick brown fox jumps over the lazy dog.";
+        for shift in 0..=255u8 {
+            assert_eq!(decrypt(&encrypt(message, shift), shift), message);
+        }
+    }
+
+    #[test]
+    fn leaves_non_ascii_untouched() {
+        assert_eq!(encrypt("héllo", 1), "iémmp");
+    }
+}
