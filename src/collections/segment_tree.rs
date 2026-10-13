@@ -54,6 +54,20 @@ impl<T: Clone, F: Fn(&T, &T) -> T> SegmentTree<T, F> {
         true
     }
 
+    /// Returns a reference to the value at `index`, or `None` if `index` is out of range.
+    pub fn get(&self, index: usize) -> Option<&T> {
+        if index < self.n {
+            self.tree.get(self.n + index)
+        } else {
+            None
+        }
+    }
+
+    /// Combines every value in the tree, or returns `None` if the tree is empty.
+    pub fn query_all(&self) -> Option<T> {
+        self.query(0, self.n)
+    }
+
     /// Combines the values in `start..end`, or returns `None` if the range is empty or
     /// extends past the end of the tree.
     pub fn query(&self, start: usize, end: usize) -> Option<T> {
@@ -180,5 +194,24 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn get_reads_single_values_and_sees_updates() {
+        let values = vec![3_i64, 1, 4];
+        let mut tree = SegmentTree::new(&values, add);
+        assert_eq!(tree.get(2), Some(&4));
+        assert_eq!(tree.get(3), None);
+        tree.update(1, 9);
+        assert_eq!(tree.get(1), Some(&9));
+    }
+
+    #[test]
+    fn query_all_covers_the_whole_tree() {
+        let values: Vec<i64> = (1..=6).collect();
+        let tree = SegmentTree::new(&values, add);
+        assert_eq!(tree.query_all(), Some(21));
+        let empty: Vec<i64> = Vec::new();
+        assert_eq!(SegmentTree::new(&empty, add).query_all(), None);
     }
 }
