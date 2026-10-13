@@ -79,3 +79,72 @@ impl CountMinSketch {
         row * self.width + column as usize
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn new_rejects_zero_dimensions() {
+        assert!(CountMinSketch::new(0, 4).is_none());
+        assert!(CountMinSketch::new(4, 0).is_none());
+        let sketch = CountMinSketch::new(8, 3).unwrap();
+        assert_eq!(sketch.width(), 8);
+        assert_eq!(sketch.depth(), 3);
+        assert!(sketch.is_empty());
+    }
+
+    #[test]
+    fn new_rejects_overflowing_table_size() {
+        assert!(CountMinSketch::new(usize::MAX, 2).is_none());
+    }
+
+    #[test]
+    fn unseen_items_estimate_zero() {
+        let sketch = CountMinSketch::new(64, 4).unwrap();
+        assert_eq!(sketch.estimate("ghost"), 0);
+        assert_eq!(sketch.total(), 0);
+    }
+
+    #[test]
+    fn counts_are_exact_when_items_do_not_collide() {
+        let mut sketch = CountMinSketch::new(4096, 4).unwrap();
+        sketch.add("apple", 3);
+        sketch.add("apple", 2);
+        sketch.add("pear", 7);
+        assert_eq!(sketch.estimate("apple"), 5);
+        assert_eq!(sketch.estimate("pear"), 7);
+        assert_eq!(sketch.total(), 12);
+    }
+
+    #[test]
+    fn estimates_never_undercount() {
+        let mut sketch = CountMinSketch::new(16, 4).unwrap();
+        let counts: Vec<u64> = (0..100u64).map(|i| i % 7 + 1).collect();
+        for (i, &count) in counts.iter().enumerate() {
+            sketch.add(&i, count);
+        }
+        for (i, &count) in counts.iter().enumerate() {
+            assert!(sketch.estimate(&i) >= count);
+        }
+        assert_eq!(sketch.total(), counts.iter().sum::<u64>());
+    }
+
+    #[test]
+    fn repeated_adds_accumulate() {
+        let mut sketch = CountMinSketch::new(1024, 3).unwrap();
+        for _ in 0..10 {
+            sketch.add(&42u32, 1);
+        }
+        assert_eq!(sketch.estimate(&42u32), 10);
+        assert!(!sketch.is_empty());
+    }
+
+    #[test]
+    fn zero_count_changes_nothing() {
+        let mut sketch = CountMinSketch::new(32, 2).unwrap();
+        sketch.add("x", 0);
+        assert!(sketch.is_empty());
+        assert_eq!(sketch.estimate("x"), 0);
+    }
+}
