@@ -13,3 +13,35 @@ pub fn binomial(n: u64, k: u64) -> u64 {
     }
     result as u64
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn small_values() {
+        assert_eq!(binomial(5, 2), 10);
+        assert_eq!(binomial(4, 0), 1);
+        assert_eq!(binomial(7, 7), 1);
+    }
+
+    #[test]
+    fn k_greater_than_n_is_zero() {
+        assert_eq!(binomial(3, 4), 0);
+        assert_eq!(binomial(0, 1), 0);
+    }
+
+    #[test]
+    fn poker_hands() {
+        assert_eq!(binomial(52, 5), 2_598_960);
+    }
+
+    #[test]
+    fn pascal_rule_holds() {
+        for n in 1..=60 {
+            for k in 1..n {
+                assert_eq!(binomial(n, k), binomial(n - 1, k - 1) + binomial(n - 1, k));
+            }
+        }
+    }
+}
