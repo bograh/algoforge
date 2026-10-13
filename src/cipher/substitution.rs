@@ -1,4 +1,12 @@
 //! Monoalphabetic substitution cipher.
+//!
+//! Every plain letter is replaced by a fixed cipher letter taken from a 26-letter
+//! key that must be a permutation of the alphabet. Decryption applies the inverse
+//! permutation. Case is preserved and other characters pass through unchanged.
+//!
+//! - Time: O(n) for a text of n characters, plus O(1) to validate the key
+//! - Space: O(n) for the output
+//! - Weakness: letter frequencies survive substitution, so short texts are easy to attack
 
 /// Parses a 26-letter key into a map from each plain letter index to its cipher letter.
 fn parse_key(key: &str) -> Option<[u8; 26]> {
@@ -46,11 +54,29 @@ fn apply(text: &str, map: &[u8; 26]) -> String {
 /// Encrypts `text` by replacing each letter according to a 26-letter `key`.
 ///
 /// Returns `None` if `key` is not a permutation of the alphabet.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::cipher::substitution::encrypt;
+///
+/// let key = "ZYXWVUTSRQPONMLKJIHGFEDCBA";
+/// assert_eq!(encrypt("Hello", key).as_deref(), Some("Svool"));
+/// ```
 pub fn encrypt(text: &str, key: &str) -> Option<String> {
     parse_key(key).map(|map| apply(text, &map))
 }
 
 /// Reports whether `key` is a usable 26-letter substitution key.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::cipher::substitution::is_valid_key;
+///
+/// assert!(is_valid_key("ZYXWVUTSRQPONMLKJIHGFEDCBA"));
+/// assert!(!is_valid_key("ABC"));
+/// ```
 pub fn is_valid_key(key: &str) -> bool {
     parse_key(key).is_some()
 }
