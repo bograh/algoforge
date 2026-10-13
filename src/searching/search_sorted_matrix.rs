@@ -1,12 +1,17 @@
 //! Search sorted matrix.
 
+use std::cmp::Ordering;
+
 /// Returns `(row, column)` of an element equal to `target`, where every row is
-/// sorted ascending.
+/// sorted ascending. Rows whose range cannot contain `target` are skipped.
 pub fn search_sorted_matrix<T: Ord>(matrix: &[Vec<T>], target: &T) -> Option<(usize, usize)> {
-    matrix
-        .iter()
-        .enumerate()
-        .find_map(|(r, row)| find_in_row(row, target).map(|c| (r, c)))
+    matrix.iter().enumerate().find_map(|(r, row)| {
+        let (first, last) = (row.first()?, row.last()?);
+        if target < first || target > last {
+            return None;
+        }
+        find_in_row(row, target).map(|c| (r, c))
+    })
 }
 
 /// Binary search within one sorted row.
@@ -16,9 +21,9 @@ fn find_in_row<T: Ord>(row: &[T], target: &T) -> Option<usize> {
     while lo < hi {
         let mid = lo + (hi - lo) / 2;
         match row[mid].cmp(target) {
-            std::cmp::Ordering::Less => lo = mid + 1,
-            std::cmp::Ordering::Greater => hi = mid,
-            std::cmp::Ordering::Equal => return Some(mid),
+            Ordering::Less => lo = mid + 1,
+            Ordering::Greater => hi = mid,
+            Ordering::Equal => return Some(mid),
         }
     }
     None
@@ -57,5 +62,11 @@ mod tests {
         let m = vec![vec![1], vec![2, 5, 9, 12], vec![20]];
         assert_eq!(search_sorted_matrix(&m, &12), Some((1, 3)));
         assert_eq!(search_sorted_matrix(&m, &20), Some((2, 0)));
+    }
+    #[test]
+    fn skipped_rows_do_not_hide_matches() {
+        let m = vec![vec![1, 2], vec![50, 60], vec![3, 4, 5]];
+        assert_eq!(search_sorted_matrix(&m, &5), Some((2, 2)));
+        assert_eq!(search_sorted_matrix(&m, &55), None);
     }
 }
