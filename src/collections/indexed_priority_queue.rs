@@ -124,3 +124,84 @@ impl<P: Ord> IndexedPriorityQueue<P> {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn empty_queue() {
+        let mut queue: IndexedPriorityQueue<u32> = IndexedPriorityQueue::new(4);
+        assert!(queue.is_empty());
+        assert_eq!(queue.capacity(), 4);
+        assert_eq!(queue.peek_min(), None);
+        assert_eq!(queue.pop_min(), None);
+    }
+
+    #[test]
+    fn rejects_duplicates_and_out_of_range_keys() {
+        let mut queue = IndexedPriorityQueue::new(3);
+        assert!(queue.insert(1, 10));
+        assert!(!queue.insert(1, 5));
+        assert!(!queue.insert(3, 5));
+        assert_eq!(queue.len(), 1);
+        assert!(queue.contains(1));
+        assert!(!queue.contains(3));
+    }
+
+    #[test]
+    fn pops_in_ascending_priority_order() {
+        let mut queue = IndexedPriorityQueue::new(5);
+        queue.insert(0, 40);
+        queue.insert(1, 10);
+        queue.insert(2, 30);
+        queue.insert(3, 20);
+        let mut order = Vec::new();
+        while let Some(entry) = queue.pop_min() {
+            order.push(entry);
+        }
+        assert_eq!(order, [(1, 10), (3, 20), (2, 30), (0, 40)]);
+        assert!(!queue.contains(1));
+    }
+
+    #[test]
+    fn peek_shows_minimum_without_removing() {
+        let mut queue = IndexedPriorityQueue::new(3);
+        queue.insert(2, 'z');
+        queue.insert(0, 'm');
+        assert_eq!(queue.peek_min(), Some((0, &'m')));
+        assert_eq!(queue.len(), 2);
+        assert_eq!(queue.pop_min(), Some((0, 'm')));
+    }
+
+    #[test]
+    fn key_can_be_reinserted_after_pop() {
+        let mut queue = IndexedPriorityQueue::new(2);
+        queue.insert(0, 1);
+        assert_eq!(queue.pop_min(), Some((0, 1)));
+        assert!(queue.insert(0, 7));
+        assert_eq!(queue.peek_min(), Some((0, &7)));
+    }
+
+    #[test]
+    fn randomised_check_against_sorted_model() {
+        let keys = 64;
+        let mut state: u64 = 2024;
+        let mut queue = IndexedPriorityQueue::new(keys);
+        let mut model: Vec<(u32, usize)> = Vec::new();
+        for key in 0..keys {
+            state = state
+                .wrapping_mul(6364136223846793005)
+                .wrapping_add(1442695040888963407);
+            // Low bits hold the key, so every priority is distinct and the order is fixed.
+            let priority = (state >> 40) as u32 * 64 + key as u32;
+            assert!(queue.insert(key, priority));
+            model.push((priority, key));
+        }
+        model.sort();
+        for (priority, key) in model {
+            assert_eq!(queue.pop_min(), Some((key, priority)));
+        }
+        assert!(queue.is_empty());
+    }
+}
