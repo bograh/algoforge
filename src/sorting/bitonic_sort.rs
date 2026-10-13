@@ -1,8 +1,32 @@
 //! Bitonic sort.
+//!
+//! A sorting network: a fixed sequence of compare-exchange operations whose
+//! positions do not depend on the data, which makes it attractive for parallel
+//! hardware and SIMD. The network first builds bitonic sequences (one half
+//! ascending, the other descending) in doubling block sizes, then merges each
+//! bitonic block into sorted order.
+//!
+//! The network needs a power-of-two length. Other lengths are padded with `None`
+//! sentinels that compare greater than every element, and the padding is removed
+//! once sorting finishes. The padding is only a helper, so callers never see it.
+//!
+//! - Time: O(n log^2 n) comparisons, with O(log^2 n) parallel depth
+//! - Space: O(n) for the padded buffer
+//! - Stable: no
 
 use std::cmp::Ordering;
 
 /// Sorts a slice in ascending order with a bitonic sorting network.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::sorting::bitonic_sort::bitonic_sort;
+///
+/// let mut v = vec![10, 4, 7, 1, 9, 2];
+/// bitonic_sort(&mut v);
+/// assert_eq!(v, [1, 2, 4, 7, 9, 10]);
+/// ```
 pub fn bitonic_sort<T: Ord + Clone>(data: &mut [T]) {
     bitonic_sort_by(data, |a, b| a.cmp(b));
 }
@@ -12,6 +36,16 @@ pub fn bitonic_sort<T: Ord + Clone>(data: &mut [T]) {
 /// The network needs a power-of-two length, so the slice is padded internally
 /// with `None` sentinels that sort after every real element. Padding is only
 /// added when the length is not already a power of two.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::sorting::bitonic_sort::bitonic_sort_by;
+///
+/// let mut v = vec![2, 6, 4];
+/// bitonic_sort_by(&mut v, |a, b| b.cmp(a));
+/// assert_eq!(v, [6, 4, 2]);
+/// ```
 pub fn bitonic_sort_by<T, F>(data: &mut [T], mut compare: F)
 where
     T: Clone,
@@ -53,6 +87,16 @@ where
 }
 
 /// Sorts a slice by a key extracted from each element using bitonic sort.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::sorting::bitonic_sort::bitonic_sort_by_key;
+///
+/// let mut v = vec!["ccc", "a", "bb"];
+/// bitonic_sort_by_key(&mut v, |s| s.len());
+/// assert_eq!(v, ["a", "bb", "ccc"]);
+/// ```
 pub fn bitonic_sort_by_key<T, K, F>(data: &mut [T], mut key: F)
 where
     T: Clone,
