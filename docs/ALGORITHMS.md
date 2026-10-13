@@ -95,6 +95,7 @@
 - [`rail_fence`](../src/cipher/rail_fence.rs): Zig-zag transposition across a number of rails, encrypted by reading rails in turn, in O(n) time and space.
 - [`rot13`](../src/cipher/rot13.rs): Self-inverse letter rotation by 13 places, applied to text or bytes in O(n) time.
 - [`vigenere`](../src/cipher/vigenere.rs): Polyalphabetic substitution that shifts each letter by a repeating keyword, with O(n + k) encryption and decryption.
+- [`xor_cipher`](../src/cipher/xor_cipher.rs): Repeating-key XOR over bytes, self-inverse with the same key, in O(n) time and O(n) space.
 
 ## math
 

@@ -121,3 +121,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `collections::avl_tree`: AVL tree
 - `geometry::circumcircle`: Triangle circumcircle
 - `strings::hamming_str`: Hamming distance for strings
+- `cipher::xor_cipher`: XOR cipher
