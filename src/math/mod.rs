@@ -13,6 +13,7 @@ pub mod miller_rabin;
 pub mod mod_inverse;
 pub mod mod_pow;
 pub mod next_permutation;
+pub mod perfect_number;
 pub mod permutations;
 pub mod pollard_rho;
 pub mod prime_factorization;
