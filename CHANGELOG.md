@@ -216,3 +216,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `numeric::xorshift`: Xorshift generator
 - `dp::longest_palindromic_subsequence`: Longest palindromic subsequence
 - `collections::open_addressing_map`: Open addressing map
+- `sorting::pancake_sort`: Pancake sort
