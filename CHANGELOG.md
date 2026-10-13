@@ -299,3 +299,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `cipher::percent_encoding`: Percent-encoding
 - `math::factorial_trailing_zeros`: Trailing zeros of factorials
 - `numeric::histogram`: Histogram
+- `dp::weighted_job_scheduling`: Weighted job scheduling

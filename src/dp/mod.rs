@@ -28,4 +28,5 @@ pub mod rod_cutting;
 pub mod subset_sum;
 pub mod unbounded_knapsack;
 pub mod unique_paths;
+pub mod weighted_job_scheduling;
 pub mod word_break;
