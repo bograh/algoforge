@@ -153,3 +153,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `strings::palindrome`: Palindrome check
 - `cipher::hex`: Hexadecimal encoding
 - `math::catalan`: Catalan numbers
+- `numeric::horner`: Horner's method
