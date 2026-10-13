@@ -1,10 +1,30 @@
 //! Hungarian assignment.
-
+//!
+//! Given an `n x m` cost matrix with `n <= m`, choose one distinct column per row
+//! so that the total cost is minimal. The Hungarian (Kuhn-Munkres) method adds a
+//! potential to each row and column, which keeps all reduced costs non-negative.
+//! Rows are added one at a time, each by a Dijkstra-like search for a cheapest
+//! augmenting path over reduced costs; potentials are then updated.
+//!
+//! Costs are `i64`; the potentials stay within a few times the largest cost
+//! magnitude, so the arithmetic does not overflow for realistic inputs.
+//!
+//! - Time: O(n^2 m)
+//! - Space: O(n + m)
 const INF: i64 = i64::MAX / 4;
 
 /// Returns the minimum total cost of assigning each row of `cost` to a distinct
 /// column, and the column chosen for each row. Returns `None` for ragged matrices or
 /// when there are more rows than columns.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::graph::hungarian::hungarian;
+///
+/// let cost = vec![vec![4, 2], vec![3, 9]];
+/// assert_eq!(hungarian(&cost), Some((5, vec![1, 0])));
+/// ```
 pub fn hungarian(cost: &[Vec<i64>]) -> Option<(i64, Vec<usize>)> {
     let n = cost.len();
     if n == 0 {
@@ -82,6 +102,15 @@ pub fn hungarian(cost: &[Vec<i64>]) -> Option<(i64, Vec<usize>)> {
 
 /// Returns the maximum total weight of an assignment of rows to distinct columns,
 /// and the column chosen for each row. Same shape rules as [`hungarian`].
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::graph::hungarian::max_weight_assignment;
+///
+/// let w = vec![vec![1, 9], vec![8, 2]];
+/// assert_eq!(max_weight_assignment(&w), Some((17, vec![1, 0])));
+/// ```
 pub fn max_weight_assignment(weights: &[Vec<i64>]) -> Option<(i64, Vec<usize>)> {
     let negated: Vec<Vec<i64>> = weights
         .iter()
