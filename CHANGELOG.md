@@ -208,3 +208,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `collections::lfu_cache`: LFU cache
 - `sorting::cycle_sort`: Cycle sort
 - `searching::count_occurrences`: Count occurrences
+- `graph::undirected_cycle_detection`: Undirected cycle detection
