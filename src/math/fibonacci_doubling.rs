@@ -19,3 +19,37 @@ pub fn fibonacci(n: u64) -> u64 {
     }
     a
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn first_values() {
+        let expected = [0, 1, 1, 2, 3, 5, 8, 13, 21, 34, 55];
+        for (n, &f) in expected.iter().enumerate() {
+            assert_eq!(fibonacci(n as u64), f, "F({n})");
+        }
+    }
+
+    #[test]
+    fn known_value() {
+        assert_eq!(fibonacci(50), 12_586_269_025);
+    }
+
+    #[test]
+    fn satisfies_recurrence() {
+        for n in 2..=90 {
+            assert_eq!(fibonacci(n), fibonacci(n - 1) + fibonacci(n - 2), "n = {n}");
+        }
+    }
+
+    #[test]
+    fn doubling_identity_holds() {
+        for k in 1..=45 {
+            let f = fibonacci(k);
+            let f1 = fibonacci(k + 1);
+            assert_eq!(fibonacci(2 * k), f * (2 * f1 - f));
+        }
+    }
+}
