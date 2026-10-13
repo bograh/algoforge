@@ -148,6 +148,7 @@
 - [`euler_totient`](../src/math/euler_totient.rs): Euler's totient by trial-division factorisation in O(sqrt(n)) time, plus a sieve that tabulates phi up to a limit in O(limit log log limit).
 - [`extended_gcd`](../src/math/extended_gcd.rs): Bezout coefficients via the extended Euclidean algorithm, plus linear Diophantine solving; O(log min(a, b)) time, O(1) space.
 - [`gcd_lcm`](../src/math/gcd_lcm.rs): Euclidean algorithm for gcd, with lcm derived from it; O(log min(a, b)) time, O(1) space.
+- [`integer_sqrt`](../src/math/integer_sqrt.rs): Floor square root of a u64 by Newton iteration in integers, starting from a power of two; O(log log n) steps after a good start, O(1) space.
 - [`matrix_fibonacci`](../src/math/matrix_fibonacci.rs): Fibonacci numbers via 2x2 matrix power by squaring; O(log n) time, O(1) space, with overflow reported as None.
 - [`miller_rabin`](../src/math/miller_rabin.rs): Deterministic Miller-Rabin primality test for all u64 using twelve fixed bases; O(log n) squarings per base, O(1) space.
 - [`mod_inverse`](../src/math/mod_inverse.rs): Modular inverse via the extended Euclidean algorithm; O(log m) time, O(1) space.

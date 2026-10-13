@@ -7,6 +7,7 @@ pub mod combinations;
 pub mod euler_totient;
 pub mod extended_gcd;
 pub mod gcd_lcm;
+pub mod integer_sqrt;
 pub mod matrix_fibonacci;
 pub mod miller_rabin;
 pub mod mod_inverse;
