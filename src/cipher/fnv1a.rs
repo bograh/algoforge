@@ -1,9 +1,32 @@
 //! 32-bit FNV-1a hash.
+//!
+//! Fowler-Noll-Vo hashes are simple, fast, non-cryptographic functions. The
+//! "1a" variant XORs each byte into the state before multiplying by the prime,
+//! which spreads the input bits better than XOR-after-multiply. Both the
+//! offset basis and the prime are fixed constants for 32-bit output:
+//! `0x811c9dc5` and `16777619` (`0x01000193`).
+//!
+//! Each byte costs one XOR and one multiplication, and the multiplication
+//! wraps modulo 2^32. The state is a single `u32`, so [`Fnv1a`] can hash data
+//! as it arrives. The hash is not secure: it can be inverted and has many easy
+//! collisions, so keep it away from places where an attacker picks the input,
+//! such as hash tables exposed to untrusted keys.
+//!
+//! - Time: O(n) for n bytes
+//! - Space: O(1)
 
 const OFFSET_BASIS: u32 = 0x811C_9DC5;
 const PRIME: u32 = 0x0100_0193;
 
 /// Computes the 32-bit FNV-1a hash of `data`.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::cipher::fnv1a::hash32;
+///
+/// assert_eq!(hash32(b"foobar"), 0xBF9C_F968);
+/// ```
 pub fn hash32(data: &[u8]) -> u32 {
     let mut hasher = Fnv1a::new();
     hasher.update(data);
@@ -11,6 +34,17 @@ pub fn hash32(data: &[u8]) -> u32 {
 }
 
 /// Incremental FNV-1a state, for data that arrives in pieces.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::cipher::fnv1a::{hash32, Fnv1a};
+///
+/// let mut hasher = Fnv1a::new();
+/// hasher.update(b"foo");
+/// hasher.update(b"bar");
+/// assert_eq!(hasher.finish(), hash32(b"foobar"));
+/// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Fnv1a {
     state: u32,
