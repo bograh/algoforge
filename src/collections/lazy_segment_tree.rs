@@ -107,3 +107,88 @@ impl LazySegmentTree {
             + self.sum_rec(2 * node + 1, mid, hi, l, r)
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Deterministic pseudo-random values, so the randomised test is repeatable.
+    fn xorshift(state: &mut u64) -> u64 {
+        let mut x = *state;
+        x ^= x << 13;
+        x ^= x >> 7;
+        x ^= x << 17;
+        *state = x;
+        x
+    }
+
+    /// Picks a random non-empty range `start..end` inside `0..n`.
+    fn random_range(state: &mut u64, n: usize) -> (usize, usize) {
+        let a = xorshift(state) as usize % n;
+        let b = xorshift(state) as usize % n;
+        (a.min(b), a.max(b) + 1)
+    }
+
+    #[test]
+    fn empty_tree_rejects_every_range() {
+        let mut tree = LazySegmentTree::with_len(0);
+        assert!(tree.is_empty());
+        assert_eq!(tree.len(), 0);
+        assert_eq!(tree.range_sum(0, 0), None);
+        assert_eq!(tree.point_get(0), None);
+        assert!(!tree.range_add(0, 1, 5));
+    }
+
+    #[test]
+    fn new_tree_is_zero_filled() {
+        let tree = LazySegmentTree::with_len(5);
+        assert_eq!(tree.len(), 5);
+        assert_eq!(tree.range_sum(0, 5), Some(0));
+        assert_eq!(tree.point_get(4), Some(0));
+    }
+
+    #[test]
+    fn range_add_then_sum() {
+        let mut tree = LazySegmentTree::with_len(8);
+        assert!(tree.range_add(0, 8, 1));
+        assert_eq!(tree.range_sum(2, 6), Some(4));
+        assert!(tree.range_add(3, 5, 10));
+        assert_eq!(tree.range_sum(0, 8), Some(28));
+        assert_eq!(tree.point_get(3), Some(11));
+        assert_eq!(tree.point_get(7), Some(1));
+    }
+
+    #[test]
+    fn invalid_ranges_are_rejected_without_changes() {
+        let mut tree = LazySegmentTree::with_len(8);
+        assert_eq!(tree.range_sum(3, 3), None);
+        assert_eq!(tree.range_sum(2, 9), None);
+        assert_eq!(tree.point_get(8), None);
+        assert!(!tree.range_add(4, 2, 1));
+        assert!(!tree.range_add(0, 9, 1));
+        assert_eq!(tree.range_sum(0, 8), Some(0));
+    }
+
+    #[test]
+    fn matches_plain_array_under_random_operations() {
+        let n = 23;
+        let mut tree = LazySegmentTree::with_len(n);
+        let mut naive = vec![0i64; n];
+        let mut state = 99u64;
+        for _ in 0..500 {
+            let (start, end) = random_range(&mut state, n);
+            let delta = (xorshift(&mut state) % 201) as i64 - 100;
+            assert!(tree.range_add(start, end, delta));
+            for value in &mut naive[start..end] {
+                *value += delta;
+            }
+
+            let (qs, qe) = random_range(&mut state, n);
+            let expected: i64 = naive[qs..qe].iter().sum();
+            assert_eq!(tree.range_sum(qs, qe), Some(expected));
+        }
+        for (i, &expected) in naive.iter().enumerate() {
+            assert_eq!(tree.point_get(i), Some(expected));
+        }
+    }
+}
