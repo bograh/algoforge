@@ -1,9 +1,26 @@
 //! Polygon area with the shoelace formula.
+//!
+//! The shoelace (or surveyor's) formula sums the cross products of consecutive
+//! vertices. Each term `x_i * y_{i+1} - x_{i+1} * y_i` is twice the signed area
+//! of the triangle formed with the origin, and the terms add up to twice the
+//! polygon's signed area. The sign is positive for counter-clockwise order.
+//!
+//! - Time: O(n) for n vertices, a single pass with no allocation
+//! - Space: O(1)
 
 /// Signed area of the polygon whose vertices are given in order.
 ///
 /// Positive for counter-clockwise vertex order, negative for clockwise.
 /// Polygons with fewer than three vertices have zero area.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::geometry::shoelace_area::signed_area;
+///
+/// let square = [(0.0, 0.0), (2.0, 0.0), (2.0, 2.0), (0.0, 2.0)];
+/// assert!((signed_area(&square) - 4.0).abs() < 1e-9);
+/// ```
 pub fn signed_area(polygon: &[(f64, f64)]) -> f64 {
     if polygon.len() < 3 {
         return 0.0;
@@ -17,6 +34,15 @@ pub fn signed_area(polygon: &[(f64, f64)]) -> f64 {
 }
 
 /// Unsigned area of the polygon, independent of vertex order.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::geometry::shoelace_area::area;
+///
+/// let clockwise = [(0.0, 0.0), (0.0, 3.0), (4.0, 0.0)];
+/// assert!((area(&clockwise) - 6.0).abs() < 1e-9);
+/// ```
 pub fn area(polygon: &[(f64, f64)]) -> f64 {
     signed_area(polygon).abs()
 }
