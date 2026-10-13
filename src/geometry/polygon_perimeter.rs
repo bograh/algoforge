@@ -15,3 +15,48 @@ pub fn polygon_perimeter(points: &[(f64, f64)]) -> f64 {
     }
     total
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn assert_close(a: f64, b: f64) {
+        assert!((a - b).abs() < 1e-9, "{a} != {b}");
+    }
+
+    #[test]
+    fn fewer_than_two_vertices_is_zero() {
+        assert_close(polygon_perimeter(&[]), 0.0);
+        assert_close(polygon_perimeter(&[(5.0, 5.0)]), 0.0);
+    }
+
+    #[test]
+    fn two_vertices_count_the_edge_both_ways() {
+        assert_close(polygon_perimeter(&[(0.0, 0.0), (3.0, 4.0)]), 10.0);
+    }
+
+    #[test]
+    fn triangle_perimeter() {
+        assert_close(
+            polygon_perimeter(&[(0.0, 0.0), (3.0, 0.0), (0.0, 4.0)]),
+            12.0,
+        );
+    }
+
+    #[test]
+    fn square_perimeter() {
+        let p = polygon_perimeter(&[(0.0, 0.0), (2.0, 0.0), (2.0, 2.0), (0.0, 2.0)]);
+        assert_close(p, 8.0);
+    }
+
+    #[test]
+    fn regular_hexagon_perimeter() {
+        let hex: Vec<(f64, f64)> = (0..6)
+            .map(|i| {
+                let angle = std::f64::consts::TAU * i as f64 / 6.0;
+                (angle.cos(), angle.sin())
+            })
+            .collect();
+        assert_close(polygon_perimeter(&hex), 6.0);
+    }
+}
