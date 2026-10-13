@@ -13,10 +13,11 @@ pub fn encode(text: &str) -> String {
     out
 }
 
-/// Reverses [`encode`]. Returns `None` for a length that is not a multiple of five,
-/// for symbols other than `A` and `B`, or for a group above `Z`.
+/// Reverses [`encode`]. Whitespace is ignored and `a`/`b` are read as `A`/`B`.
+/// Returns `None` for a length that is not a multiple of five, for other symbols,
+/// or for a group above `Z`.
 pub fn decode(code: &str) -> Option<String> {
-    let bytes = code.as_bytes();
+    let bytes: Vec<u8> = code.bytes().filter(|b| !b.is_ascii_whitespace()).collect();
     if bytes.len() % 5 != 0 {
         return None;
     }
@@ -25,7 +26,7 @@ pub fn decode(code: &str) -> Option<String> {
         .map(|group| {
             let mut index = 0u8;
             for &b in group {
-                let bit = match b {
+                let bit = match b.to_ascii_uppercase() {
                     b'A' => 0,
                     b'B' => 1,
                     _ => return None,
@@ -70,6 +71,14 @@ mod tests {
     fn decodes_back_to_uppercase_letters() {
         assert_eq!(
             decode("AABBBAABAAABABBABABBABBBA").as_deref(),
+            Some("HELLO")
+        );
+    }
+
+    #[test]
+    fn decode_ignores_spaces_and_case() {
+        assert_eq!(
+            decode("aabbb aabaa ababb ababb abbba").as_deref(),
             Some("HELLO")
         );
     }
