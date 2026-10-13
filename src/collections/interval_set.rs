@@ -1,8 +1,33 @@
-//! Interval set.
+//! A set of integers stored as merged half-open ranges.
+//!
+//! The set keeps a sorted `Vec` of `(start, end)` pairs, where each pair is the
+//! half-open range `start..end`. Intervals never overlap and never touch, so
+//! two neighbours always have a gap between them. Inserting a range finds the
+//! block of intervals it overlaps or touches and replaces that block with one
+//! merged interval. Removing a range finds the block it overlaps and keeps only
+//! the parts that stick out on either side.
+//!
+//! - Contains and covers_range: O(log r) search, where r is the interval count
+//! - Insert and remove: O(log r) search plus O(r) to shift the tail of the vec
+//! - Total length and iteration: O(r)
+//! - Space: O(r) pairs of `i64`, which is never more than the number of inserts
 
 use std::ops::Range;
 
 /// A set of integers stored as sorted, disjoint, non-adjacent half-open ranges.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::collections::interval_set::IntervalSet;
+///
+/// let mut set = IntervalSet::new();
+/// set.insert(1..4);
+/// set.insert(4..6);
+/// assert_eq!(set.len(), 1);
+/// assert!(set.contains(5));
+/// assert!(!set.contains(6));
+/// ```
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct IntervalSet {
     intervals: Vec<(i64, i64)>,
@@ -18,6 +43,17 @@ impl IntervalSet {
 
     /// Adds every integer in `range`, merging with overlapping or adjacent intervals.
     /// Empty ranges are ignored.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use algoforge::collections::interval_set::IntervalSet;
+    ///
+    /// let mut set = IntervalSet::new();
+    /// set.insert(0..3);
+    /// set.insert(3..5);
+    /// assert_eq!(set.intervals().collect::<Vec<_>>(), [0..5]);
+    /// ```
     pub fn insert(&mut self, range: Range<i64>) {
         if range.start >= range.end {
             return;
@@ -97,6 +133,17 @@ impl IntervalSet {
     }
 
     /// Returns the number of integers in the set, or `None` if the sum overflows `u64`.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use algoforge::collections::interval_set::IntervalSet;
+    ///
+    /// let mut set = IntervalSet::new();
+    /// set.insert(0..10);
+    /// set.insert(20..25);
+    /// assert_eq!(set.total_len(), Some(15));
+    /// ```
     pub fn total_len(&self) -> Option<u64> {
         let mut total: u64 = 0;
         for &(start, end) in &self.intervals {
