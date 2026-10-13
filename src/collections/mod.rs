@@ -9,6 +9,7 @@ pub mod deque;
 pub mod fenwick_tree;
 pub mod indexed_priority_queue;
 pub mod lazy_segment_tree;
+pub mod lru_cache;
 pub mod segment_tree;
 pub mod singly_linked_list;
 pub mod skip_list;
