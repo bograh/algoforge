@@ -1,5 +1,6 @@
 //! Number theory and combinatorics.
 
+pub mod chinese_remainder;
 pub mod euler_totient;
 pub mod extended_gcd;
 pub mod gcd_lcm;
