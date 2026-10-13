@@ -9,6 +9,7 @@ pub mod exponential_smoothing;
 pub mod fft;
 pub mod gaussian_elimination;
 pub mod horner;
+pub mod kahan_summation;
 pub mod lagrange_interpolation;
 pub mod lcg;
 pub mod linear_regression;
