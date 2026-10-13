@@ -17,6 +17,7 @@
 ## searching
 
 - [`binary_search`](../src/searching/binary_search.rs): Finds a target in a sorted slice by halving the range each step; O(log n) time, O(1) space.
+- [`exponential_search`](../src/searching/exponential_search.rs): Doubles a probe index until it passes the target, then binary searches that window; O(log i) time for a match at index i.
 - [`linear_search`](../src/searching/linear_search.rs): Scans a slice front to back until an element matches; O(n) time, O(1) space, works on unsorted data.
 - [`lower_bound`](../src/searching/lower_bound.rs): Returns the first position whose element is not less than a target in a sorted slice; O(log n) time, O(1) space.
 - [`quickselect`](../src/searching/quickselect.rs): Finds the k-th smallest element by partitioning around pivots and recursing into one side; O(n) expected, O(n^2) worst.

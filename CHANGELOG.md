@@ -84,3 +84,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `cipher::atbash`: Atbash cipher
 - `numeric::bisection`: Bisection method
 - `collections::deque`: Double-ended queue
+- `searching::exponential_search`: Exponential search
