@@ -1,4 +1,18 @@
 //! Monte Carlo estimation of pi.
+//!
+//! Pick points uniformly in the unit square. The chance that a point also lies in
+//! the quarter disc of radius one is `pi / 4`, so the fraction of points that land
+//! inside estimates `pi / 4`, and four times that fraction estimates pi. The
+//! fraction is a binomial proportion, so its standard error is
+//! `sqrt(p (1 - p) / n)`, which shrinks like `1 / sqrt(n)`. Getting one more digit
+//! of accuracy therefore costs about a hundred times as many samples.
+//!
+//! The random numbers come from a small local linear congruential generator, so
+//! the same seed always gives the same estimate and tests stay deterministic. The
+//! generator is not suitable for cryptography, only for this kind of sampling.
+//!
+//! - Time: O(samples)
+//! - Space: O(1)
 
 /// A small linear congruential generator, so results depend only on the seed.
 struct Lcg(u64);
@@ -19,6 +33,16 @@ impl Lcg {
 
 /// Estimates pi from `samples` random points in the unit square, using a
 /// generator seeded with `seed`. Returns `None` if `samples` is zero.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::numeric::monte_carlo_pi::monte_carlo_pi;
+///
+/// let estimate = monte_carlo_pi(100_000, 7).unwrap();
+/// assert!((estimate - std::f64::consts::PI).abs() < 0.05);
+/// assert_eq!(monte_carlo_pi(0, 7), None);
+/// ```
 pub fn monte_carlo_pi(samples: usize, seed: u64) -> Option<f64> {
     monte_carlo_pi_with_error(samples, seed).map(|estimate| estimate.value)
 }
@@ -36,6 +60,15 @@ pub struct PiEstimate {
 /// so callers can judge how precise the estimate is.
 ///
 /// Returns `None` if `samples` is zero.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::numeric::monte_carlo_pi::monte_carlo_pi_with_error;
+///
+/// let e = monte_carlo_pi_with_error(100_000, 7).unwrap();
+/// assert!(e.standard_error < 0.01);
+/// ```
 pub fn monte_carlo_pi_with_error(samples: usize, seed: u64) -> Option<PiEstimate> {
     if samples == 0 {
         return None;
