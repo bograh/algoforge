@@ -1,25 +1,40 @@
 //! Digital root.
 
-fn digit_sum(mut n: u64) -> u64 {
-    let mut sum = 0;
-    while n > 0 {
-        sum += n % 10;
-        n /= 10;
-    }
-    sum
-}
-
 /// Returns the single digit reached by repeatedly summing the decimal digits of `n`.
-pub fn digital_root(mut n: u64) -> u64 {
-    while n >= 10 {
-        n = digit_sum(n);
+///
+/// A number leaves the same remainder mod 9 as its digit sum, which gives the
+/// closed form used here: `0` for `0`, otherwise `1 + (n - 1) % 9`.
+pub fn digital_root(n: u64) -> u64 {
+    if n == 0 {
+        0
+    } else {
+        1 + (n - 1) % 9
     }
-    n
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn iterated_root(mut n: u64) -> u64 {
+        while n >= 10 {
+            let mut sum = 0;
+            let mut m = n;
+            while m > 0 {
+                sum += m % 10;
+                m /= 10;
+            }
+            n = sum;
+        }
+        n
+    }
+
+    #[test]
+    fn closed_form_matches_iteration() {
+        for n in (0..20_000).chain([u64::MAX - 1, u64::MAX]) {
+            assert_eq!(digital_root(n), iterated_root(n), "mismatch at {n}");
+        }
+    }
 
     #[test]
     fn single_digits_are_fixed_points() {
