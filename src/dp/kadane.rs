@@ -13,3 +13,35 @@ pub fn max_subarray_sum(values: &[i64]) -> Option<i64> {
     }
     Some(best)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn empty_has_no_subarray() {
+        assert_eq!(max_subarray_sum(&[]), None);
+    }
+
+    #[test]
+    fn single_element() {
+        assert_eq!(max_subarray_sum(&[-3]), Some(-3));
+        assert_eq!(max_subarray_sum(&[7]), Some(7));
+    }
+
+    #[test]
+    fn all_negative_picks_least_negative() {
+        assert_eq!(max_subarray_sum(&[-5, -2, -8]), Some(-2));
+    }
+
+    #[test]
+    fn mixed_signs() {
+        assert_eq!(max_subarray_sum(&[-2, 1, -3, 4, -1, 2, 1, -5, 4]), Some(6));
+        assert_eq!(max_subarray_sum(&[5, -9, 6, -2, 3]), Some(7));
+    }
+
+    #[test]
+    fn all_positive_takes_everything() {
+        assert_eq!(max_subarray_sum(&[1, 2, 3, 4]), Some(10));
+    }
+}
