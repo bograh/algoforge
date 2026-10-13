@@ -1,6 +1,27 @@
 //! k-th smallest of two sorted slices.
-
+//!
+//! Merging two sorted slices would take O(m + n) time. This module instead picks
+//! how many of the first `k + 1` elements come from the shorter slice, with a
+//! binary search. A split `(i, j)` with `i + j = k + 1` is correct when the largest
+//! element taken from each side is no bigger than the smallest element left on the
+//! other side. The search finds that split, and the answer is the larger of the two
+//! boundary elements.
+//!
+//! - Time: O(log min(m, n))
+//! - Space: O(1)
 /// Returns the element of rank `k` (0-based) in the merge of two sorted slices.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::searching::kth_smallest_two_sorted::kth_smallest_two_sorted;
+///
+/// let a = [1, 4, 9];
+/// let b = [2, 3, 10, 11];
+/// // Merged: 1 2 3 4 9 10 11
+/// assert_eq!(kth_smallest_two_sorted(&a, &b, 3), Some(&4));
+/// assert_eq!(kth_smallest_two_sorted(&a, &b, 7), None);
+/// ```
 pub fn kth_smallest_two_sorted<'a, T: Ord>(a: &'a [T], b: &'a [T], k: usize) -> Option<&'a T> {
     let total = a.len() + b.len();
     if k >= total {
