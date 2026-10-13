@@ -1,7 +1,28 @@
 //! Longest palindromic subsequence.
+//!
+//! A subsequence keeps its items in order but may skip any of them. For a
+//! span `items[i..=j]` the answer is 2 plus the answer for the inner span when
+//! the two ends match, and otherwise the better of dropping either end. Filling
+//! the spans by start index from the end of the slice means each row only
+//! depends on the row just below it, so two rows of length `n` are enough.
+//!
+//! - Time: O(n^2) item comparisons
+//! - Space: O(n)
+//! - Works for any `T: PartialEq`, so bytes, chars and other values all qualify
+//! - A slice that already reads the same both ways is returned in O(n)
 
 /// Returns the length of the longest subsequence of `items` that reads the same
 /// forwards and backwards.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::dp::longest_palindromic_subsequence::longest_palindromic_subsequence;
+///
+/// assert_eq!(longest_palindromic_subsequence(b"bbbab"), 4);
+/// assert_eq!(longest_palindromic_subsequence(b"cbbd"), 2);
+/// assert_eq!(longest_palindromic_subsequence::<u8>(&[]), 0);
+/// ```
 pub fn longest_palindromic_subsequence<T: PartialEq>(items: &[T]) -> usize {
     // A palindrome is its own longest palindromic subsequence, so skip the table.
     if items.iter().eq(items.iter().rev()) {
