@@ -1,4 +1,16 @@
 //! Ordinary least squares linear regression.
+//!
+//! Fits a straight line `y = intercept + slope * x` that minimises the sum of
+//! squared vertical residuals. The slope is the covariance of `x` and `y` divided
+//! by the variance of `x`, and the line always passes through the point of means.
+//! Centring both variables before summing keeps the arithmetic accurate when the
+//! `x` values are large.
+//!
+//! [`LinearFit::r_squared`] reports how much of the variation in `y` the line
+//! explains, from 0 (no better than the mean) to 1 (every point on the line).
+//!
+//! - Time: O(n) for the fit and for each `r_squared` call
+//! - Space: O(1)
 
 /// A fitted line `y = intercept + slope * x`.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -19,6 +31,17 @@ impl LinearFit {
     ///
     /// Returns `None` if the slices differ in length, are empty, or `y` is
     /// constant (the total variance is then zero).
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use algoforge::numeric::linear_regression::linear_regression;
+    ///
+    /// let x = [0.0, 1.0, 2.0, 3.0];
+    /// let y = [1.0, 3.0, 5.0, 7.0];
+    /// let fit = linear_regression(&x, &y).unwrap();
+    /// assert!((fit.r_squared(&x, &y).unwrap() - 1.0).abs() < 1e-12);
+    /// ```
     pub fn r_squared(&self, x: &[f64], y: &[f64]) -> Option<f64> {
         if x.len() != y.len() || x.is_empty() {
             return None;
@@ -42,6 +65,17 @@ impl LinearFit {
 /// Returns `None` if the slices differ in length, contain fewer than two points,
 /// or the `x` values are constant, or constant to within rounding relative to
 /// their magnitude (the slope is then undefined).
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::numeric::linear_regression::linear_regression;
+///
+/// let fit = linear_regression(&[0.0, 1.0, 2.0], &[1.0, 3.0, 5.0]).unwrap();
+/// assert!((fit.slope - 2.0).abs() < 1e-12);
+/// assert!((fit.predict(10.0) - 21.0).abs() < 1e-12);
+/// assert!(linear_regression(&[1.0, 1.0], &[2.0, 3.0]).is_none());
+/// ```
 pub fn linear_regression(x: &[f64], y: &[f64]) -> Option<LinearFit> {
     if x.len() != y.len() || x.len() < 2 {
         return None;
