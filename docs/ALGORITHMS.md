@@ -183,6 +183,7 @@
 
 ## dp
 
+- [`climbing_stairs`](../src/dp/climbing_stairs.rs): Counts the ways to climb n stairs taking one or two steps at a time, O(n) time and O(1) space, with a checked variant for large n.
 - [`coin_change_min`](../src/dp/coin_change_min.rs): Fewest coins that sum to an amount, with None when impossible; O(n * amount) time and O(amount) space.
 - [`coin_change_ways`](../src/dp/coin_change_ways.rs): Counts the distinct multisets of coins summing to an amount; O(n * amount) time and O(amount) space.
 - [`egg_drop`](../src/dp/egg_drop.rs): Fewest worst-case drops to find the critical floor with a given number of eggs; O(t * e) with a binomial bound.
