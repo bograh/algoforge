@@ -8,6 +8,10 @@ pub fn bitonic_sort<T: Ord + Clone>(data: &mut [T]) {
 }
 
 /// Sorts a slice with a custom comparator using bitonic sort.
+///
+/// The network needs a power-of-two length, so the slice is padded internally
+/// with `None` sentinels that sort after every real element. Padding is only
+/// added when the length is not already a power of two.
 pub fn bitonic_sort_by<T, F>(data: &mut [T], mut compare: F)
 where
     T: Clone,
@@ -46,6 +50,16 @@ where
 
     let sorted: Vec<T> = buf.into_iter().flatten().collect();
     data.clone_from_slice(&sorted);
+}
+
+/// Sorts a slice by a key extracted from each element using bitonic sort.
+pub fn bitonic_sort_by_key<T, K, F>(data: &mut [T], mut key: F)
+where
+    T: Clone,
+    K: Ord,
+    F: FnMut(&T) -> K,
+{
+    bitonic_sort_by(data, |a, b| key(a).cmp(&key(b)));
 }
 
 /// Compares two possibly-padded values, treating `None` as larger than any value.
@@ -113,5 +127,12 @@ mod tests {
         expected.sort();
         bitonic_sort(&mut v);
         assert_eq!(v, expected);
+    }
+
+    #[test]
+    fn by_key_orders_by_extracted_key() {
+        let mut v = vec!["ccc", "a", "bb"];
+        bitonic_sort_by_key(&mut v, |s| s.len());
+        assert_eq!(v, ["a", "bb", "ccc"]);
     }
 }
