@@ -40,11 +40,22 @@ pub struct Iter<'a, K, V> {
 impl<K, V> Treap<K, V> {
     /// Creates an empty treap with a fixed default seed.
     pub fn new() -> Self {
+        Self::with_seed(DEFAULT_SEED)
+    }
+
+    /// Creates an empty treap whose priorities come from `seed`. Different seeds give
+    /// different shapes for the same keys.
+    pub fn with_seed(seed: u64) -> Self {
         Self {
             root: None,
             len: 0,
-            rng: XorShift64::new(DEFAULT_SEED),
+            rng: XorShift64::new(seed),
         }
+    }
+
+    /// Returns the height of the tree, where an empty tree has height 0.
+    pub fn height(&self) -> usize {
+        link_height(&self.root)
     }
 
     /// Returns the number of entries.
@@ -146,6 +157,14 @@ impl<'a, K, V> Iterator for Iter<'a, K, V> {
         let node = self.stack.pop()?;
         self.push_left_spine(node.right.as_deref());
         Some((&node.key, &node.value))
+    }
+}
+
+/// Returns the height of a subtree, where an empty subtree has height 0.
+fn link_height<K, V>(link: &Link<K, V>) -> usize {
+    match link {
+        None => 0,
+        Some(node) => 1 + link_height(&node.left).max(link_height(&node.right)),
     }
 }
 
@@ -382,5 +401,30 @@ mod tests {
         let ours: Vec<(u64, u32)> = treap.iter().map(|(k, v)| (*k, *v)).collect();
         let theirs: Vec<(u64, u32)> = model.into_iter().collect();
         assert_eq!(ours, theirs);
+    }
+
+    #[test]
+    fn height_of_empty_and_sorted_trees() {
+        let empty: Treap<i32, i32> = Treap::new();
+        assert_eq!(empty.height(), 0);
+        let mut treap = Treap::with_seed(12345);
+        for key in 0..1000 {
+            treap.insert(key, key);
+        }
+        // A random-priority tree of 1000 keys has expected height near 14, so 60 is a
+        // generous bound that still rules out a degenerate chain.
+        assert!(treap.height() < 60, "height was {}", treap.height());
+    }
+
+    #[test]
+    fn same_seed_gives_the_same_shape() {
+        let build = |seed: u64| {
+            let mut treap = Treap::with_seed(seed);
+            for key in 0..100 {
+                treap.insert(key, key);
+            }
+            treap.height()
+        };
+        assert_eq!(build(7), build(7));
     }
 }
