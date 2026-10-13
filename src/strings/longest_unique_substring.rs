@@ -6,16 +6,25 @@ use std::collections::HashMap;
 ///
 /// When several substrings tie, the leftmost one is returned.
 pub fn longest_unique_substring(s: &str) -> &str {
-    let mut last_seen: HashMap<char, usize> = HashMap::new();
+    // ASCII characters use a direct table; other characters fall back to a map.
+    let mut ascii_last = [None::<usize>; 128];
+    let mut other_last: HashMap<char, usize> = HashMap::new();
     let mut start = 0;
     let mut best = (0, 0);
     for (i, c) in s.char_indices() {
-        if let Some(&prev) = last_seen.get(&c) {
-            if prev >= start {
-                start = prev + c.len_utf8();
-            }
+        let previous = if c.is_ascii() {
+            ascii_last[c as usize]
+        } else {
+            other_last.get(&c).copied()
+        };
+        if let Some(prev) = previous.filter(|&p| p >= start) {
+            start = prev + c.len_utf8();
         }
-        last_seen.insert(c, i);
+        if c.is_ascii() {
+            ascii_last[c as usize] = Some(i);
+        } else {
+            other_last.insert(c, i);
+        }
         let end = i + c.len_utf8();
         if end - start > best.1 - best.0 {
             best = (start, end);
@@ -53,5 +62,10 @@ mod tests {
     #[test]
     fn multi_byte_characters() {
         assert_eq!(longest_unique_substring("aé漢é"), "aé漢");
+    }
+
+    #[test]
+    fn mixed_ascii_and_multi_byte_repeats() {
+        assert_eq!(longest_unique_substring("漢a漢bc"), "a漢bc");
     }
 }
