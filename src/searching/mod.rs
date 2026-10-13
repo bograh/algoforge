@@ -11,6 +11,7 @@ pub mod lower_bound;
 pub mod median_of_medians;
 pub mod quickselect;
 pub mod rotated_binary_search;
+pub mod search_sorted_matrix;
 pub mod sentinel_linear_search;
 pub mod ternary_search;
 pub mod upper_bound;
