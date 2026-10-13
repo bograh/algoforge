@@ -13,46 +13,46 @@ pub struct Point {
 
 impl Point {
     /// Creates a point from its coordinates.
-    pub fn new(_x: f64, _y: f64) -> Self {
-        todo!()
+    pub fn new(x: f64, y: f64) -> Self {
+        Point { x, y }
     }
 
     /// Euclidean distance to `other`.
-    pub fn distance(&self, _other: &Point) -> f64 {
-        todo!()
+    pub fn distance(&self, other: &Point) -> f64 {
+        (self.x - other.x).hypot(self.y - other.y)
     }
 
     /// Dot product with `other`.
-    pub fn dot(&self, _other: &Point) -> f64 {
-        todo!()
+    pub fn dot(&self, other: &Point) -> f64 {
+        self.x * other.x + self.y * other.y
     }
 
     /// Z component of the cross product with `other`.
-    pub fn cross(&self, _other: &Point) -> f64 {
-        todo!()
+    pub fn cross(&self, other: &Point) -> f64 {
+        self.x * other.y - self.y * other.x
     }
 }
 
 impl Sub for Point {
     type Output = Point;
 
-    fn sub(self, _rhs: Point) -> Point {
-        todo!()
+    fn sub(self, rhs: Point) -> Point {
+        Point::new(self.x - rhs.x, self.y - rhs.y)
     }
 }
 
 impl Add for Point {
     type Output = Point;
 
-    fn add(self, _rhs: Point) -> Point {
-        todo!()
+    fn add(self, rhs: Point) -> Point {
+        Point::new(self.x + rhs.x, self.y + rhs.y)
     }
 }
 
 impl Mul<f64> for Point {
     type Output = Point;
 
-    fn mul(self, _scalar: f64) -> Point {
-        todo!()
+    fn mul(self, scalar: f64) -> Point {
+        Point::new(self.x * scalar, self.y * scalar)
     }
 }
