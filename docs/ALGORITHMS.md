@@ -158,6 +158,7 @@
 - [`bisection`](../src/numeric/bisection.rs): Finds a root of a continuous function in a sign-changing bracket by halving the interval; linear convergence, O(log(1/tol)) evaluations.
 - [`central_tendency`](../src/numeric/central_tendency.rs): Mean, median and mode of a slice; O(n) mean and median, O(n log n) mode.
 - [`determinant`](../src/numeric/determinant.rs): Determinant by Gaussian elimination with partial pivoting in O(n^3), plus an exact Bareiss variant for integer matrices.
+- [`euler_method`](../src/numeric/euler_method.rs): Forward Euler and Heun ODE solvers with fixed steps; first-order and second-order global error, O(steps) time.
 - [`gaussian_elimination`](../src/numeric/gaussian_elimination.rs): Solves dense linear systems by forward elimination with partial pivoting and back substitution; O(n^3) time, O(n^2) space.
 - [`horner`](../src/numeric/horner.rs): Evaluates a polynomial with n multiplications by nesting the coefficients, plus a combined value-and-derivative pass; O(n) time, O(1) space.
 - [`lagrange_interpolation`](../src/numeric/lagrange_interpolation.rs): Builds the unique polynomial through n points; O(n^2) setup with barycentric weights, then O(n) per evaluation.
