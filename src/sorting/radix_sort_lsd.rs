@@ -1,18 +1,25 @@
 //! LSD radix sort.
 
 /// Sorts a slice of `u32` values with least-significant-digit radix sort.
+///
+/// A digit pass is skipped when every element shares the same byte at that
+/// position, since such a pass cannot change the order.
 pub fn radix_sort_lsd(data: &mut [u32]) {
-    let mut buf = vec![0u32; data.len()];
+    let n = data.len();
+    let mut buf = vec![0u32; n];
     for shift in (0..u32::BITS).step_by(8) {
         let mut counts = [0usize; 256];
         for &x in data.iter() {
             counts[((x >> shift) & 0xFF) as usize] += 1;
         }
+        if counts.contains(&n) {
+            continue;
+        }
         let mut total = 0;
         for c in counts.iter_mut() {
-            let n = *c;
+            let k = *c;
             *c = total;
-            total += n;
+            total += k;
         }
         for &x in data.iter() {
             let digit = ((x >> shift) & 0xFF) as usize;
@@ -69,6 +76,15 @@ mod tests {
                 (state >> 32) as u32
             })
             .collect();
+        let mut expected = v.clone();
+        expected.sort();
+        radix_sort_lsd(&mut v);
+        assert_eq!(v, expected);
+    }
+
+    #[test]
+    fn small_values_skip_high_digit_passes() {
+        let mut v: Vec<u32> = (0..300).rev().map(|x| x % 256).collect();
         let mut expected = v.clone();
         expected.sort();
         radix_sort_lsd(&mut v);
