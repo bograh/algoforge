@@ -1,4 +1,13 @@
-//! Centroid of a simple polygon.
+//! Centroid of a simple polygon, and the mean of a point set.
+//!
+//! The area centroid is computed with the shoelace formula. Each edge
+//! `p -> q` contributes a triangle with the origin whose signed area is
+//! `cross(p, q)`. Summing those weighted by the edge midpoints, then dividing
+//! by six times the area, gives the centroid. The sign of the total cancels
+//! out, so either winding order works.
+//!
+//! - Time: O(n) in the number of vertices
+//! - Space: O(1)
 
 /// Relative tolerance below which the signed area counts as zero.
 const AREA_EPS: f64 = 1e-12;
@@ -7,6 +16,18 @@ const AREA_EPS: f64 = 1e-12;
 ///
 /// Vertices may be listed clockwise or counter-clockwise. Returns `None` for an
 /// empty input or a polygon whose area is zero, including one whose vertices
+/// are collinear up to rounding error.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::geometry::polygon_centroid::polygon_centroid;
+///
+/// let square = [(0.0, 0.0), (4.0, 0.0), (4.0, 2.0), (0.0, 2.0)];
+/// let (x, y) = polygon_centroid(&square).unwrap();
+/// assert!((x - 2.0).abs() < 1e-9);
+/// assert!((y - 1.0).abs() < 1e-9);
+/// ```
 /// are collinear up to rounding error.
 pub fn polygon_centroid(points: &[(f64, f64)]) -> Option<(f64, f64)> {
     let n = points.len();
