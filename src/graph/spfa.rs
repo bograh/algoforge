@@ -1,4 +1,16 @@
 //! Shortest Path Faster Algorithm (SPFA) for single-source shortest paths.
+//!
+//! SPFA is a queue-based variant of Bellman-Ford. A vertex is queued when its
+//! distance drops, and only queued vertices are relaxed. On typical graphs this
+//! is much faster than relaxing every edge in each round. Negative edges are
+//! allowed. A negative cycle is detected when a vertex's best walk reaches
+//! `n` edges, since a shortest walk on `n` vertices has at most `n - 1` edges.
+//!
+//! - Time: O(n * m) worst case, usually close to O(m) on sparse graphs
+//! - Space: O(n + m) for the distance, predecessor and queue state
+//! - Graph: directed, `(to, weight)` adjacency lists, weights in `i64`
+//!
+//! Distances use `i64`, so weight sums must stay within that range.
 
 use std::collections::VecDeque;
 
@@ -15,6 +27,21 @@ pub enum SpfaError {
 /// weights, given as `(to, weight)` adjacency lists.
 ///
 /// Unreachable vertices get `None`.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::graph::spfa::spfa;
+///
+/// // 0 -> 2 -> 1 (cost 2 - 1) beats the direct edge 0 -> 1 (cost 4).
+/// let adj = vec![
+///     vec![(1, 4), (2, 2)],
+///     vec![(3, 3)],
+///     vec![(1, -1)],
+///     vec![],
+/// ];
+/// assert_eq!(spfa(&adj, 0), Ok(vec![Some(0), Some(1), Some(2), Some(4)]));
+/// ```
 pub fn spfa(adj: &[Vec<(usize, i64)>], source: usize) -> Result<Vec<Option<i64>>, SpfaError> {
     let (dist, _) = run(adj, source)?;
     Ok(dist)
@@ -24,6 +51,15 @@ pub fn spfa(adj: &[Vec<(usize, i64)>], source: usize) -> Result<Vec<Option<i64>>
 ///
 /// Returns `Ok(None)` when `target` is unreachable. The vertex list starts at
 /// `source` and ends at `target`.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::graph::spfa::shortest_path;
+///
+/// let adj = vec![vec![(1, 2)], vec![(2, 2)], vec![]];
+/// assert_eq!(shortest_path(&adj, 0, 2), Ok(Some((4, vec![0, 1, 2]))));
+/// ```
 pub fn shortest_path(
     adj: &[Vec<(usize, i64)>],
     source: usize,
