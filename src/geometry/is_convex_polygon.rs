@@ -37,3 +37,47 @@ pub fn is_convex_polygon(points: &[Point]) -> bool {
 fn turn(a: Point, b: Point, c: Point) -> f64 {
     (b.0 - a.0) * (c.1 - b.1) - (b.1 - a.1) * (c.0 - b.0)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn square_is_convex_in_either_winding() {
+        let ccw = [(0.0, 0.0), (1.0, 0.0), (1.0, 1.0), (0.0, 1.0)];
+        let cw = [(0.0, 0.0), (0.0, 1.0), (1.0, 1.0), (1.0, 0.0)];
+        assert!(is_convex_polygon(&ccw));
+        assert!(is_convex_polygon(&cw));
+    }
+
+    #[test]
+    fn triangle_is_convex() {
+        assert!(is_convex_polygon(&[(0.0, 0.0), (4.0, 0.0), (1.0, 3.0)]));
+    }
+
+    #[test]
+    fn l_shape_is_concave() {
+        let l = [
+            (0.0, 0.0),
+            (2.0, 0.0),
+            (2.0, 1.0),
+            (1.0, 1.0),
+            (1.0, 2.0),
+            (0.0, 2.0),
+        ];
+        assert!(!is_convex_polygon(&l));
+    }
+
+    #[test]
+    fn collinear_vertices_are_allowed() {
+        let with_midpoint = [(0.0, 0.0), (0.5, 0.0), (1.0, 0.0), (1.0, 1.0), (0.0, 1.0)];
+        assert!(is_convex_polygon(&with_midpoint));
+    }
+
+    #[test]
+    fn degenerate_inputs_are_not_convex() {
+        assert!(!is_convex_polygon(&[]));
+        assert!(!is_convex_polygon(&[(0.0, 0.0), (1.0, 1.0)]));
+        assert!(!is_convex_polygon(&[(0.0, 0.0), (1.0, 1.0), (2.0, 2.0)]));
+    }
+}
