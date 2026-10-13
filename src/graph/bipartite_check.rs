@@ -38,6 +38,17 @@ pub fn two_colour(adj: &[Vec<usize>]) -> Option<Vec<bool>> {
     colour.into_iter().collect()
 }
 
+/// Returns the two vertex sides `(left, right)` of a bipartite graph.
+///
+/// Each side is in increasing order. Returns `None` if the graph is not
+/// bipartite or contains an out-of-range neighbour.
+pub fn bipartition(adj: &[Vec<usize>]) -> Option<(Vec<usize>, Vec<usize>)> {
+    let colour = two_colour(adj)?;
+    let left = (0..colour.len()).filter(|&v| !colour[v]).collect();
+    let right = (0..colour.len()).filter(|&v| colour[v]).collect();
+    Some((left, right))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -88,5 +99,17 @@ mod tests {
     fn empty_and_invalid_inputs() {
         assert_eq!(two_colour(&[]), Some(vec![]));
         assert_eq!(two_colour(&[vec![4], vec![]]), None);
+    }
+
+    #[test]
+    fn bipartition_splits_a_path_alternately() {
+        let adj = undirected(4, &[(0, 1), (1, 2), (2, 3)]);
+        assert_eq!(bipartition(&adj), Some((vec![0, 2], vec![1, 3])));
+    }
+
+    #[test]
+    fn bipartition_fails_on_triangles() {
+        let adj = undirected(3, &[(0, 1), (1, 2), (2, 0)]);
+        assert_eq!(bipartition(&adj), None);
     }
 }
