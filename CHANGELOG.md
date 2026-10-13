@@ -278,3 +278,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `dp::boolean_parenthesization`: Boolean parenthesization
 - `collections::count_min_sketch`: Count-min sketch
 - `sorting::tree_sort`: Tree sort
+- `graph::greedy_coloring`: Greedy graph colouring
