@@ -138,3 +138,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `collections::skip_list`: Skip list
 - `sorting::radix_sort_lsd`: LSD radix sort
 - `searching::rotated_binary_search`: Rotated binary search
+- `graph::boruvka_mst`: Borůvka's minimum spanning tree
