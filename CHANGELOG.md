@@ -86,3 +86,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `collections::deque`: Double-ended queue
 - `searching::exponential_search`: Exponential search
 - `bits::is_power_of_two`: Is power of two
+- `geometry::point_in_polygon`: Point in polygon
