@@ -283,6 +283,7 @@
 - [`bloom_filter`](../src/collections/bloom_filter.rs): Probabilistic set with no false negatives, O(k) insert and lookup, and m bits of space.
 - [`chained_hash_map`](../src/collections/chained_hash_map.rs): Hash map with separate chaining in Vec buckets, doubling when chains average above two; O(1) expected operations.
 - [`circular_buffer`](../src/collections/circular_buffer.rs): Fixed-capacity ring buffer that overwrites its oldest element when full, with O(1) push and pop at both ends of the logical queue.
+- [`count_min_sketch`](../src/collections/count_min_sketch.rs): Fixed-size probabilistic frequency table; O(depth) per add and estimate, and it never undercounts.
 - [`deque`](../src/collections/deque.rs): Growable ring-buffer deque with amortised O(1) push and pop at both ends and O(1) indexed access.
 - [`fenwick_tree`](../src/collections/fenwick_tree.rs): Binary indexed tree over i64 with O(log n) point add and prefix sums, built in O(n) from a slice.
 - [`indexed_priority_queue`](../src/collections/indexed_priority_queue.rs): Min-priority queue over keys 0..capacity with O(log n) insert and pop, O(1) membership checks and O(log n) priority updates.
