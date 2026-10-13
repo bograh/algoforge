@@ -1,6 +1,27 @@
 //! Subset sum.
+//!
+//! Given non-negative integers, decides whether some subset sums exactly to a
+//! target. A one-dimensional table `reachable[s]` records which sums can be
+//! built so far. Each value is applied by walking the sums from high to low,
+//! so every value contributes at most once.
+//!
+//! [`subset_sum_indices`] keeps the full table per prefix of values so it can
+//! walk back and report which indices form a valid subset.
+//!
+//! - Time: O(n * target) for both functions
+//! - Space: O(target) for [`subset_sum`], O(n * target) for [`subset_sum_indices`]
+//! - Values larger than the target are ignored
 
 /// Returns `true` if some subset of `values` sums exactly to `target`.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::dp::subset_sum::subset_sum;
+///
+/// assert!(subset_sum(&[3, 34, 4, 12, 5, 2], 9));
+/// assert!(!subset_sum(&[3, 34, 4], 1));
+/// ```
 pub fn subset_sum(values: &[usize], target: usize) -> bool {
     if target == 0 {
         return true;
@@ -26,6 +47,17 @@ pub fn subset_sum(values: &[usize], target: usize) -> bool {
 }
 
 /// Returns the indices of one subset of `values` that sums to `target`.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::dp::subset_sum::subset_sum_indices;
+///
+/// let values = [3, 34, 4, 12, 5, 2];
+/// let picked = subset_sum_indices(&values, 9).unwrap();
+/// let total: usize = picked.iter().map(|&i| values[i]).sum();
+/// assert_eq!(total, 9);
+/// ```
 pub fn subset_sum_indices(values: &[usize], target: usize) -> Option<Vec<usize>> {
     // reachable[i][s] is true when sum `s` can be built from the first `i` values.
     let mut reachable = vec![vec![false; target + 1]; values.len() + 1];
