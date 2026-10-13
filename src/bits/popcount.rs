@@ -1,12 +1,27 @@
 //! Population count.
 //!
-//! Counts the set bits of a 64-bit word.
-
+//! The population count (Hamming weight) of a word is the number of bits set to 1.
+//! It underlies many bit tricks, such as Hamming distance and subset sizes.
+//!
+//! Kernighan's loop does one iteration per set bit. The SWAR version uses a fixed
+//! sequence of masks, shifts and one multiplication.
+//!
+//! - Time: O(1) for the SWAR form, O(number of set bits) for Kernighan's loop
+//! - Space: O(1)
 /// Returns the number of set bits in `x`.
 ///
 /// Uses SWAR (SIMD within a register): adjacent bit pairs, then nibbles, are summed
 /// in parallel. A multiplication by `0x0101...` adds all the byte counts into the
 /// top byte.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::bits::popcount::popcount;
+///
+/// assert_eq!(popcount(0b1011_0000), 3);
+/// assert_eq!(popcount(u64::MAX), 64);
+/// ```
 pub fn popcount(x: u64) -> u32 {
     let x = x - ((x >> 1) & 0x5555_5555_5555_5555);
     let x = (x & 0x3333_3333_3333_3333) + ((x >> 2) & 0x3333_3333_3333_3333);
