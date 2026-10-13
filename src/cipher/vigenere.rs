@@ -3,6 +3,16 @@
 /// Encrypts `text` by shifting each letter by the next letter of `key`.
 /// Returns `None` if `key` contains no ASCII letters.
 pub fn encrypt(text: &str, key: &str) -> Option<String> {
+    shift_text(text, key, false)
+}
+
+/// Reverses [`encrypt`] for the same `key`. Returns `None` if `key` contains no ASCII letters.
+pub fn decrypt(text: &str, key: &str) -> Option<String> {
+    shift_text(text, key, true)
+}
+
+/// Shared driver for both directions: `decrypt` subtracts each key shift.
+fn shift_text(text: &str, key: &str, decrypt: bool) -> Option<String> {
     let shifts = key_shifts(key)?;
     let mut out = String::with_capacity(text.len());
     let mut used = 0;
@@ -11,7 +21,13 @@ pub fn encrypt(text: &str, key: &str) -> Option<String> {
             Some(base) => {
                 let shift = shifts[used % shifts.len()];
                 used += 1;
-                out.push(char::from(base + (c as u8 - base + shift) % 26));
+                let offset = c as u8 - base;
+                let moved = if decrypt {
+                    (offset + 26 - shift) % 26
+                } else {
+                    (offset + shift) % 26
+                };
+                out.push(char::from(base + moved));
             }
             None => out.push(c),
         }
@@ -81,5 +97,21 @@ mod tests {
     #[test]
     fn long_key_wraps_around_correctly() {
         assert_eq!(encrypt("aaaa", "bc").as_deref(), Some("bcbc"));
+    }
+
+    #[test]
+    fn decrypts_textbook_example() {
+        assert_eq!(
+            decrypt("LXFOPVEFRNHR", "LEMON").as_deref(),
+            Some("ATTACKATDAWN")
+        );
+    }
+
+    #[test]
+    fn decrypt_inverts_encrypt() {
+        let message = "Meet me at the Old Bridge, 9pm!";
+        let secret = encrypt(message, "Sunrise").unwrap();
+        assert_eq!(decrypt(&secret, "Sunrise").as_deref(), Some(message));
+        assert_eq!(decrypt("abc", "123"), None);
     }
 }
