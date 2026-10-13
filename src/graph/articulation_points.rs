@@ -86,3 +86,54 @@ fn incidence(n: usize, edges: &[(usize, usize)]) -> Option<Vec<Vec<(usize, usize
     }
     Some(adj)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn middle_of_a_path_is_a_cut_vertex() {
+        assert_eq!(
+            articulation_points(4, &[(0, 1), (1, 2), (2, 3)]),
+            Some(vec![1, 2])
+        );
+    }
+
+    #[test]
+    fn cycle_has_no_cut_vertices() {
+        assert_eq!(
+            articulation_points(4, &[(0, 1), (1, 2), (2, 3), (3, 0)]),
+            Some(vec![])
+        );
+    }
+
+    #[test]
+    fn star_centre_is_a_cut_vertex() {
+        assert_eq!(
+            articulation_points(4, &[(0, 1), (0, 2), (0, 3)]),
+            Some(vec![0])
+        );
+    }
+
+    #[test]
+    fn root_with_two_subtrees_is_a_cut_vertex() {
+        // Path 3-1-0-2-4: DFS from 0 gives it two children, and 1 and 2 also split the path.
+        let edges = [(0, 1), (0, 2), (1, 3), (2, 4)];
+        assert_eq!(articulation_points(5, &edges), Some(vec![0, 1, 2]));
+        // Star rooted at 0 with two leaves: only the centre is a cut vertex.
+        assert_eq!(articulation_points(3, &[(0, 1), (0, 2)]), Some(vec![0]));
+    }
+
+    #[test]
+    fn parallel_edges_do_not_hide_cut_vertices() {
+        assert_eq!(
+            articulation_points(3, &[(0, 1), (0, 1), (1, 2)]),
+            Some(vec![1])
+        );
+    }
+
+    #[test]
+    fn invalid_endpoint_is_rejected() {
+        assert_eq!(articulation_points(2, &[(0, 4)]), None);
+    }
+}
