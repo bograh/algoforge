@@ -3,6 +3,19 @@
 /// Replaces each letter with `key - letter (mod 26)`, using the key letters in turn.
 /// Returns `None` if `key` contains no ASCII letters.
 pub fn encrypt(text: &str, key: &str) -> Option<String> {
+    transform(text, key)
+}
+
+/// Reverses [`encrypt`] for the same key.
+///
+/// The Beaufort map is its own inverse, so this applies the same transform.
+/// Returns `None` if `key` contains no ASCII letters.
+pub fn decrypt(text: &str, key: &str) -> Option<String> {
+    transform(text, key)
+}
+
+/// The shared map `key - letter (mod 26)`, used by both directions.
+fn transform(text: &str, key: &str) -> Option<String> {
     let shifts: Vec<u8> = key.chars().filter_map(letter_index).collect();
     if shifts.is_empty() {
         return None;
@@ -74,5 +87,13 @@ mod tests {
     #[test]
     fn empty_text_gives_empty_output() {
         assert_eq!(encrypt("", "key").as_deref(), Some(""));
+    }
+
+    #[test]
+    fn decrypt_matches_encrypt_on_the_same_input() {
+        let text = "Reciprocal, both ways!";
+        let secret = encrypt(text, "Sunrise").unwrap();
+        assert_eq!(decrypt(&secret, "Sunrise").as_deref(), Some(text));
+        assert_eq!(decrypt("abc", ""), None);
     }
 }
