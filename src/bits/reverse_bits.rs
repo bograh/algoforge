@@ -1,14 +1,15 @@
 //! Reverse bits.
+//!
+//! Reverses the bit order of a 32-bit word. Each step swaps neighbouring groups
+//! of bits of growing size: single bits, then pairs, nibbles, bytes and halves.
 
 /// Returns `x` with its 32 bits in reverse order.
 pub fn reverse_bits(x: u32) -> u32 {
-    let mut value = x;
-    let mut reversed = 0;
-    for _ in 0..32 {
-        reversed = (reversed << 1) | (value & 1);
-        value >>= 1;
-    }
-    reversed
+    let x = ((x >> 1) & 0x5555_5555) | ((x & 0x5555_5555) << 1);
+    let x = ((x >> 2) & 0x3333_3333) | ((x & 0x3333_3333) << 2);
+    let x = ((x >> 4) & 0x0F0F_0F0F) | ((x & 0x0F0F_0F0F) << 4);
+    let x = ((x >> 8) & 0x00FF_00FF) | ((x & 0x00FF_00FF) << 8);
+    x.rotate_left(16)
 }
 
 #[cfg(test)]
@@ -35,6 +36,12 @@ mod tests {
         for _ in 0..500 {
             seed = seed.wrapping_mul(1_103_515_245).wrapping_add(12_345);
             assert_eq!(reverse_bits(reverse_bits(seed)), seed);
+        }
+    }
+    #[test]
+    fn reverse_of_one_hot_positions_matches_loop_definition() {
+        for i in 0..32 {
+            assert_eq!(reverse_bits(1 << i), 1 << (31 - i));
         }
     }
 }
