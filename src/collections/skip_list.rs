@@ -206,3 +206,89 @@ impl<'a, K, V> Iterator for Iter<'a, K, V> {
         Some((node.key.as_ref()?, node.value.as_ref()?))
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::collections::BTreeMap;
+
+    #[test]
+    fn new_list_is_empty() {
+        let list: SkipList<i32, i32> = SkipList::new();
+        assert!(list.is_empty());
+        assert_eq!(list.len(), 0);
+        assert_eq!(list.get(&1), None);
+        assert_eq!(list.iter().count(), 0);
+    }
+
+    #[test]
+    fn insert_and_get_overwrites_existing_keys() {
+        let mut list = SkipList::new();
+        assert_eq!(list.insert("a", 1), None);
+        assert_eq!(list.insert("b", 2), None);
+        assert_eq!(list.insert("a", 10), Some(1));
+        assert_eq!(list.get(&"a"), Some(&10));
+        assert_eq!(list.get(&"b"), Some(&2));
+        assert_eq!(list.len(), 2);
+    }
+
+    #[test]
+    fn remove_returns_value_and_missing_keys_are_none() {
+        let mut list = SkipList::new();
+        for key in 0..5 {
+            list.insert(key, key * 100);
+        }
+        assert_eq!(list.remove(&2), Some(200));
+        assert_eq!(list.remove(&2), None);
+        assert_eq!(list.remove(&99), None);
+        assert_eq!(list.get(&2), None);
+        assert_eq!(list.len(), 4);
+    }
+
+    #[test]
+    fn iter_yields_entries_in_key_order() {
+        let mut list = SkipList::new();
+        for key in [5, 1, 4, 2, 3] {
+            list.insert(key, key * 10);
+        }
+        let pairs: Vec<(i32, i32)> = list.iter().map(|(k, v)| (*k, *v)).collect();
+        assert_eq!(pairs, [(1, 10), (2, 20), (3, 30), (4, 40), (5, 50)]);
+    }
+
+    #[test]
+    fn reuses_slots_after_removing_everything() {
+        let mut list = SkipList::default();
+        for key in 0..50 {
+            list.insert(key, ());
+        }
+        for key in 0..50 {
+            assert!(list.remove(&key).is_some());
+        }
+        assert!(list.is_empty());
+        for key in [9, 3, 7] {
+            list.insert(key, ());
+        }
+        let keys: Vec<i32> = list.iter().map(|(k, _)| *k).collect();
+        assert_eq!(keys, [3, 7, 9]);
+        assert_eq!(list.nodes.len(), 51);
+    }
+
+    #[test]
+    fn matches_btreemap_under_random_operations() {
+        let mut list = SkipList::with_seed(7);
+        let mut model = BTreeMap::new();
+        let mut rng = XorShift64::new(12_345);
+        for step in 0..2000u64 {
+            let key = rng.next_u64() % 64;
+            if rng.next_u64() % 3 == 0 {
+                assert_eq!(list.remove(&key), model.remove(&key));
+            } else {
+                assert_eq!(list.insert(key, step), model.insert(key, step));
+            }
+            assert_eq!(list.len(), model.len());
+        }
+        let pairs: Vec<(u64, u64)> = list.iter().map(|(k, v)| (*k, *v)).collect();
+        let expected: Vec<(u64, u64)> = model.into_iter().collect();
+        assert_eq!(pairs, expected);
+    }
+}
