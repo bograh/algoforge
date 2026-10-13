@@ -1,7 +1,36 @@
 //! Columnar transposition cipher.
+//!
+//! A columnar transposition writes the message in rows whose width is the
+//! length of a keyword, then reads the columns out in the alphabetical order
+//! of the keyword's letters. The letters are unchanged, only their positions
+//! move, so the cipher keeps the letter frequencies of the original text. It
+//! was used by hand for a long time, often together with a second transposition
+//! to make it harder to break.
+//!
+//! Column `j` of a key of length `k` holds the characters at positions `j`,
+//! `j + k`, `j + 2k` and so on. The columns are read in the order the key
+//! letters would sort in. Repeated letters keep their left-to-right order,
+//! which makes the permutation well defined for any key.
+//!
+//! No padding is added. The last row may be short, so the ciphertext has the
+//! same length as the plaintext. Decryption works out each column's length
+//! from the text length, slices the ciphertext into those columns and places
+//! the characters back at their original positions.
+//!
+//! - Time: O(n + k log k) for a text of length n and a key of length k
+//! - Space: O(n) for the output and the position table
 
 /// Writes `text` in rows under `key`, then reads the columns in alphabetical key order.
+///
 /// Returns `None` if `key` is empty.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::cipher::columnar_transposition::encrypt;
+///
+/// assert_eq!(encrypt("WEAREDISCOVERED", "ZEBRAS").as_deref(), Some("EVACDESERODEWIR"));
+/// ```
 pub fn encrypt(text: &str, key: &str) -> Option<String> {
     let chars: Vec<char> = text.chars().collect();
     let order = column_order(key)?;
@@ -14,7 +43,17 @@ pub fn encrypt(text: &str, key: &str) -> Option<String> {
     )
 }
 
-/// Reverses [`encrypt`] for the same `key`. Returns `None` if `key` is empty.
+/// Reverses [`encrypt`] for the same `key`.
+///
+/// Returns `None` if `key` is empty.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::cipher::columnar_transposition::decrypt;
+///
+/// assert_eq!(decrypt("EVACDESERODEWIR", "ZEBRAS").as_deref(), Some("WEAREDISCOVERED"));
+/// ```
 pub fn decrypt(cipher: &str, key: &str) -> Option<String> {
     let chars: Vec<char> = cipher.chars().collect();
     let order = column_order(key)?;
