@@ -194,3 +194,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `cipher::adler32`: Adler-32 checksum
 - `math::integer_sqrt`: Integer square root
 - `numeric::monte_carlo_pi`: Monte Carlo pi estimation
+- `dp::climbing_stairs`: Climbing stairs
