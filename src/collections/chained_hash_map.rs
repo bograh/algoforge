@@ -119,3 +119,100 @@ fn hash_of<K: Hash>(key: &K) -> u64 {
     key.hash(&mut hasher);
     hasher.finish()
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::collections::HashMap;
+
+    #[test]
+    fn new_map_is_empty() {
+        let map: ChainedHashMap<&str, i32> = ChainedHashMap::new();
+        assert!(map.is_empty());
+        assert_eq!(map.len(), 0);
+        assert_eq!(map.get(&"missing"), None);
+        assert_eq!(map.keys().count(), 0);
+    }
+
+    #[test]
+    fn insert_replaces_value_and_returns_old() {
+        let mut map = ChainedHashMap::new();
+        assert_eq!(map.insert("a", 1), None);
+        assert_eq!(map.insert("a", 2), Some(1));
+        assert_eq!(map.get(&"a"), Some(&2));
+        assert_eq!(map.len(), 1);
+    }
+
+    #[test]
+    fn remove_keeps_other_keys_reachable() {
+        let mut map = ChainedHashMap::new();
+        for key in 0..100 {
+            map.insert(key, key * 2);
+        }
+        for key in (0..100).step_by(3) {
+            assert_eq!(map.remove(&key), Some(key * 2));
+        }
+        for key in 0..100 {
+            let expected = if key % 3 == 0 { None } else { Some(key * 2) };
+            assert_eq!(map.get(&key).copied(), expected);
+        }
+        assert_eq!(map.remove(&0), None);
+    }
+
+    #[test]
+    fn resizing_keeps_every_entry() {
+        let mut map = ChainedHashMap::new();
+        for key in 0..1000 {
+            map.insert(key, key + 1);
+        }
+        assert_eq!(map.len(), 1000);
+        assert!(map.buckets.len() > INITIAL_BUCKETS);
+        assert!((0..1000).all(|key| map.get(&key) == Some(&(key + 1))));
+    }
+
+    #[test]
+    fn get_mut_edits_in_place() {
+        let mut map = ChainedHashMap::new();
+        map.insert("hits", 1);
+        if let Some(hits) = map.get_mut(&"hits") {
+            *hits += 41;
+        }
+        assert_eq!(map.get(&"hits"), Some(&42));
+    }
+
+    #[test]
+    fn keys_visits_each_live_key_once() {
+        let mut map = ChainedHashMap::new();
+        for key in 1..=50 {
+            map.insert(key, ());
+        }
+        map.remove(&7);
+        let mut keys: Vec<i32> = map.keys().copied().collect();
+        keys.sort();
+        let expected: Vec<i32> = (1..=50).filter(|&k| k != 7).collect();
+        assert_eq!(keys, expected);
+    }
+
+    #[test]
+    fn matches_std_hash_map_on_random_operations() {
+        let mut map = ChainedHashMap::new();
+        let mut reference = HashMap::new();
+        let mut state = 0x2545_F491_4F6C_DD1D_u64;
+        for _ in 0..2000 {
+            state = state
+                .wrapping_mul(6_364_136_223_846_793_005)
+                .wrapping_add(1_442_695_040_888_963_407);
+            let key = (state >> 40) % 300;
+            let value = (state >> 33) as u32;
+            match (state >> 20) % 3 {
+                0 => assert_eq!(map.insert(key, value), reference.insert(key, value)),
+                1 => assert_eq!(map.remove(&key), reference.remove(&key)),
+                _ => assert_eq!(map.get(&key), reference.get(&key)),
+            }
+            assert_eq!(map.len(), reference.len());
+        }
+        for (key, value) in &reference {
+            assert_eq!(map.get(key), Some(value));
+        }
+    }
+}
