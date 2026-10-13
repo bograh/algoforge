@@ -28,3 +28,51 @@ pub fn interpolation_search(data: &[i64], target: i64) -> Option<usize> {
     }
     None
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn uniform_data_is_found_at_every_position() {
+        let v: Vec<i64> = (0..100).map(|i| i * 10).collect();
+        for (i, x) in v.iter().enumerate() {
+            assert_eq!(interpolation_search(&v, *x), Some(i));
+        }
+    }
+
+    #[test]
+    fn skewed_data_still_works() {
+        let v = [1, 2, 3, 4, 5, 6, 7, 1000, 2000, 1_000_000];
+        for (i, x) in v.iter().enumerate() {
+            assert_eq!(interpolation_search(&v, *x), Some(i));
+        }
+        assert_eq!(interpolation_search(&v, 999), None);
+    }
+
+    #[test]
+    fn missing_values_return_none() {
+        let v = [10, 20, 30, 40];
+        for t in [-5, 15, 25, 35, 45] {
+            assert_eq!(interpolation_search(&v, t), None);
+        }
+    }
+
+    #[test]
+    fn empty_and_single_element() {
+        assert_eq!(interpolation_search(&[], 3), None);
+        assert_eq!(interpolation_search(&[3], 3), Some(0));
+        assert_eq!(interpolation_search(&[3], 4), None);
+    }
+
+    #[test]
+    fn duplicates_return_a_matching_index() {
+        let v = [5, 5, 5, 5];
+        let i = interpolation_search(&v, 5).expect("5 is present");
+        assert_eq!(v[i], 5);
+        assert_eq!(
+            interpolation_search(&[1, 4, 4, 4, 9], 4).map(|i| [1, 4, 4, 4, 9][i]),
+            Some(4)
+        );
+    }
+}
