@@ -21,6 +21,16 @@ pub fn find_peak<T: Ord>(data: &[T]) -> Option<usize> {
     Some(lo)
 }
 
+/// Returns every peak index in increasing order. A peak is an element greater than
+/// its left neighbour (if any) and not less than its right neighbour (if any).
+pub fn find_all_peaks<T: Ord>(data: &[T]) -> Vec<usize> {
+    (0..data.len())
+        .filter(|&i| {
+            (i == 0 || data[i - 1] < data[i]) && (i + 1 == data.len() || data[i] >= data[i + 1])
+        })
+        .collect()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -61,5 +71,12 @@ mod tests {
             let i = find_peak(v).expect("non-empty");
             assert!(is_peak(v, i), "{v:?} -> {i}");
         }
+    }
+    #[test]
+    fn all_peaks_lists_each_local_maximum() {
+        assert_eq!(find_all_peaks(&[1, 3, 2, 5, 4, 0]), vec![1, 3]);
+        assert_eq!(find_all_peaks(&[1, 2, 2, 1]), vec![1]);
+        let empty: [i32; 0] = [];
+        assert!(find_all_peaks(&empty).is_empty());
     }
 }
