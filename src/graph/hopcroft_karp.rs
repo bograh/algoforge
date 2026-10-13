@@ -1,5 +1,14 @@
 //! Hopcroft-Karp bipartite matching.
-
+//!
+//! A matching pairs left and right vertices so that no vertex is used twice. An
+//! augmenting path alternates unmatched and matched edges and starts and ends at
+//! free vertices; flipping it grows the matching by one. Hopcroft and Karp run
+//! phases in which a BFS finds the length of the shortest augmenting paths and a
+//! DFS augments along a maximal disjoint set of them. Only O(sqrt V) phases are
+//! needed, so the total work is bounded.
+//!
+//! - Time: O(E sqrt V)
+//! - Space: O(V + E)
 use std::collections::VecDeque;
 
 const NIL: usize = usize::MAX;
@@ -8,6 +17,16 @@ const INF: usize = usize::MAX;
 /// Returns a maximum matching of the bipartite graph `adj`, where `adj[u]` lists the
 /// right vertices adjacent to left vertex `u`. Entry `u` of the result is the right
 /// vertex matched to `u`, if any.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::graph::hopcroft_karp::hopcroft_karp;
+///
+/// // Workers 0 and 1 both can do job 0; worker 1 can also do job 1.
+/// let adj = vec![vec![0], vec![0, 1]];
+/// assert_eq!(hopcroft_karp(&adj, 2), vec![Some(0), Some(1)]);
+/// ```
 pub fn hopcroft_karp(adj: &[Vec<usize>], right_count: usize) -> Vec<Option<usize>> {
     let mut pair_u = vec![NIL; adj.len()];
     let mut pair_v = vec![NIL; right_count];
@@ -74,6 +93,15 @@ fn dfs(
 
 /// Returns how many left vertices are matched in a matching produced by
 /// [`hopcroft_karp`].
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::graph::hopcroft_karp::{hopcroft_karp, matching_size};
+///
+/// let m = hopcroft_karp(&[vec![0], vec![0]], 1);
+/// assert_eq!(matching_size(&m), 1);
+/// ```
 pub fn matching_size(matching: &[Option<usize>]) -> usize {
     matching.iter().filter(|m| m.is_some()).count()
 }
