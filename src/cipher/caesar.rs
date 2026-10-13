@@ -1,11 +1,43 @@
 //! Caesar cipher over ASCII letters.
+//!
+//! Each letter of the Latin alphabet is moved forward by a fixed number of
+//! places, wrapping from `z` back to `a` and from `Z` back to `A`. Case is
+//! kept, and every other character passes through unchanged, so punctuation
+//! and digits keep their positions. Decryption is encryption with the
+//! complementary shift.
+//!
+//! The cipher offers almost no secrecy: there are only 26 keys, so
+//! [`brute_force`] recovers any message by trying each one. It is still useful
+//! as a teaching example and as a building block for ROT13 and Vigenere.
+//!
+//! - Time: O(n) in the length of the text
+//! - Space: O(n) for the output string
 
 /// Shifts each ASCII letter forward by `shift` positions, wrapping within its case.
+///
+/// Shifts are reduced modulo 26, so `shift` and `shift % 26` give the same output.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::cipher::caesar::encrypt;
+///
+/// assert_eq!(encrypt("Hello, World!", 3), "Khoor, Zruog!");
+/// ```
 pub fn encrypt(text: &str, shift: u8) -> String {
     shift_letters(text, u32::from(shift % 26))
 }
 
 /// Reverses [`encrypt`] for the same `shift`.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::cipher::caesar::{decrypt, encrypt};
+///
+/// let secret = encrypt("attack at dawn", 13);
+/// assert_eq!(decrypt(&secret, 13), "attack at dawn");
+/// ```
 pub fn decrypt(text: &str, shift: u8) -> String {
     shift_letters(text, (26 - u32::from(shift % 26)) % 26)
 }
@@ -13,6 +45,15 @@ pub fn decrypt(text: &str, shift: u8) -> String {
 /// Tries every shift from 0 to 25 and returns `(shift, plaintext)` pairs.
 ///
 /// The caller picks the readable candidate. Nothing here scores the candidates.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::cipher::caesar::brute_force;
+///
+/// let candidates = brute_force("Khoor");
+/// assert!(candidates.contains(&(3, "Hello".to_string())));
+/// ```
 pub fn brute_force(ciphertext: &str) -> Vec<(u8, String)> {
     (0..26u8)
         .map(|shift| (shift, decrypt(ciphertext, shift)))
