@@ -114,3 +114,74 @@ pub fn sliding_max<T: Ord + Clone>(values: &[T], k: usize) -> Vec<T> {
     }
     out
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn pseudo_random(seed: u64, count: usize) -> Vec<i64> {
+        let mut state = seed;
+        (0..count)
+            .map(|_| {
+                state = state
+                    .wrapping_mul(6_364_136_223_846_793_005)
+                    .wrapping_add(1_442_695_040_888_963_407);
+                ((state >> 33) % 1000) as i64
+            })
+            .collect()
+    }
+
+    #[test]
+    fn empty_queue_has_no_extremes() {
+        let mut queue: MonotonicQueue<i32> = MonotonicQueue::new();
+        assert!(queue.is_empty());
+        assert_eq!(queue.max(), None);
+        assert_eq!(queue.min(), None);
+        assert_eq!(queue.pop_front(), None);
+    }
+
+    #[test]
+    fn max_and_min_follow_the_window() {
+        let mut queue = MonotonicQueue::new();
+        for value in [3, 1, 4, 1, 5] {
+            queue.push(value);
+        }
+        assert_eq!(queue.max(), Some(&5));
+        assert_eq!(queue.min(), Some(&1));
+        assert_eq!(queue.pop_front(), Some(3));
+        assert_eq!(queue.pop_front(), Some(1));
+        assert_eq!(queue.max(), Some(&5));
+        assert_eq!(queue.min(), Some(&1));
+        assert_eq!(queue.pop_front(), Some(4));
+        assert_eq!(queue.pop_front(), Some(1));
+        assert_eq!(queue.min(), Some(&5));
+        assert_eq!(queue.len(), 1);
+    }
+
+    #[test]
+    fn sliding_max_known_example() {
+        let values = [1, 3, -1, -3, 5, 3, 6, 7];
+        assert_eq!(sliding_max(&values, 3), [3, 3, 5, 5, 6, 7]);
+    }
+
+    #[test]
+    fn sliding_max_handles_degenerate_sizes() {
+        let values = [4, 8, 2];
+        assert!(sliding_max(&values, 0).is_empty());
+        assert!(sliding_max(&values, 4).is_empty());
+        assert_eq!(sliding_max(&values, 3), [8]);
+        assert!(sliding_max::<i32>(&[], 1).is_empty());
+    }
+
+    #[test]
+    fn sliding_max_matches_naive_windows() {
+        let values = pseudo_random(42, 300);
+        for k in 1..=10 {
+            let expected: Vec<i64> = values
+                .windows(k)
+                .map(|window| *window.iter().max().unwrap())
+                .collect();
+            assert_eq!(sliding_max(&values, k), expected, "k = {k}");
+        }
+    }
+}
