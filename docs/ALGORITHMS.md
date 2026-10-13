@@ -78,6 +78,7 @@
 - [`bipartite_check`](../src/graph/bipartite_check.rs): Tests whether an undirected graph can be two-coloured by BFS in O(V + E) and returns the bipartition sides.
 - [`boruvka_mst`](../src/graph/boruvka_mst.rs): Minimum spanning tree by parallel cheapest-edge rounds with union-find in O(E log V), plus a forest variant.
 - [`bridges`](../src/graph/bridges.rs): Finds bridge edges of an undirected multigraph with an iterative low-link DFS in O(V + E).
+- [`connected_components`](../src/graph/connected_components.rs): Labels the connected components of an undirected graph with BFS in O(V + E), plus per-component sizes.
 - [`dfs`](../src/graph/dfs.rs): Iterative depth-first traversal with preorder, postorder and whole-graph postorder in O(V + E).
 - [`dijkstra`](../src/graph/dijkstra.rs): Shortest paths from one source over non-negative weights using a binary heap, in O((V + E) log V).
 - [`dinic`](../src/graph/dinic.rs): Maximum flow by repeated BFS level graphs and blocking-flow DFS on a residual network; O(V^2 E) worst case, faster on typical inputs.
