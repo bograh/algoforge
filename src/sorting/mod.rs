@@ -27,3 +27,4 @@ pub mod stooge_sort;
 pub mod strand_sort;
 pub mod three_way_quick_sort;
 pub mod tim_sort;
+pub mod tree_sort;
