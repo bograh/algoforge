@@ -1,10 +1,17 @@
 //! Held-Karp dynamic programming solver for the travelling salesman problem.
 
+/// Largest instance accepted; the DP table holds `2^(n-1) * (n-1)` entries.
+pub const MAX_CITIES: usize = 20;
+
 /// Finds the cheapest tour that starts at city 0, visits every city once and
 /// returns to city 0.
+///
+/// Returns `None` for an empty or non-square matrix, or when there are more
+/// than [`MAX_CITIES`] cities. Entries that overflow when summed are treated
+/// as missing edges, so `u64::MAX` can be used to mark a forbidden edge.
 pub fn held_karp(dist: &[Vec<u64>]) -> Option<(u64, Vec<usize>)> {
     let n = dist.len();
-    if n == 0 || dist.iter().any(|row| row.len() != n) {
+    if n == 0 || n > MAX_CITIES || dist.iter().any(|row| row.len() != n) {
         return None;
     }
     if n == 1 {
@@ -171,5 +178,22 @@ mod tests {
             assert_eq!(cost, brute_force(&dist), "n = {n}");
             assert_eq!(cycle_cost(&dist, &tour), cost);
         }
+    }
+
+    #[test]
+    fn rejects_instances_over_the_limit() {
+        let n = MAX_CITIES + 1;
+        let dist = vec![vec![1u64; n]; n];
+        assert_eq!(held_karp(&dist), None);
+    }
+
+    #[test]
+    fn forbidden_edges_are_avoided() {
+        // The only cheap cycle 0-1-2-0 is blocked, so the tour must go 0-2-1-0.
+        let blocked = u64::MAX;
+        let dist = vec![vec![0, 1, 5], vec![1, 0, blocked], vec![5, 1, 0]];
+        let (cost, tour) = held_karp(&dist).unwrap();
+        assert_eq!(cost, 5 + 1 + 1);
+        assert_eq!(tour, vec![0, 2, 1]);
     }
 }
