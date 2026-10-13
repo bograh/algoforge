@@ -1,4 +1,13 @@
 //! Karatsuba multiplication.
+//!
+//! Numbers are stored as little-endian base-2^32 limbs. Splitting each operand into
+//! a low and high half, `a = a1 B^m + a0` and `b = b1 B^m + b0`, the product needs
+//! only three half-size multiplications: `z0 = a0 b0`, `z2 = a1 b1` and
+//! `z1 = (a0 + a1)(b0 + b1) - z0 - z2`. Combining them gives
+//! `z2 B^2m + z1 B^m + z0`. Below a cutoff the quadratic schoolbook method is used.
+//!
+//! - Time: O(n^log2(3)), about O(n^1.585), for n limbs; schoolbook is O(n^2)
+//! - Space: O(n) for the temporary sums
 
 /// Below this many limbs the quadratic schoolbook method is faster.
 const CUTOFF: usize = 32;
@@ -6,6 +15,14 @@ const CUTOFF: usize = 32;
 /// Multiplies two unsigned integers stored as little-endian base-2^32 limbs.
 ///
 /// The result has no trailing zero limbs, so zero is an empty vector.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::math::karatsuba::multiply;
+///
+/// assert_eq!(multiply(&[u32::MAX], &[2]), vec![u32::MAX - 1, 1]);
+/// ```
 pub fn multiply(a: &[u32], b: &[u32]) -> Vec<u32> {
     let a = trimmed(a);
     let b = trimmed(b);
@@ -28,6 +45,14 @@ pub fn multiply(a: &[u32], b: &[u32]) -> Vec<u32> {
 }
 
 /// Converts a limb vector to a `u128`, or `None` if the value does not fit.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::math::karatsuba::to_u128;
+///
+/// assert_eq!(to_u128(&[1, 1]), Some((1u128 << 32) + 1));
+/// ```
 pub fn to_u128(limbs: &[u32]) -> Option<u128> {
     let limbs = trimmed(limbs);
     if limbs.len() > 4 {
@@ -42,6 +67,14 @@ pub fn to_u128(limbs: &[u32]) -> Option<u128> {
 }
 
 /// Converts a `u128` into trimmed little-endian limbs.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::math::karatsuba::from_u128;
+///
+/// assert_eq!(from_u128(1 << 40), vec![0, 256]);
+/// ```
 pub fn from_u128(mut value: u128) -> Vec<u32> {
     let mut out = Vec::new();
     while value > 0 {
