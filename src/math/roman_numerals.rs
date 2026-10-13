@@ -46,7 +46,8 @@ pub fn to_roman(mut n: u32) -> Option<String> {
 
 /// Parses a Roman numeral, or returns `None` if it is not valid.
 ///
-/// Reads right to left: a symbol smaller than the largest one seen so far is subtracted.
+/// Only canonical numerals are accepted: the value is converted back with
+/// [`to_roman`], so forms such as `IIII` or `VX` are rejected.
 pub fn from_roman(s: &str) -> Option<u32> {
     let mut total = 0u32;
     let mut largest = 0u32;
@@ -59,7 +60,7 @@ pub fn from_roman(s: &str) -> Option<u32> {
             largest = v;
         }
     }
-    Some(total)
+    (total > 0 && to_roman(total)? == s).then_some(total)
 }
 
 #[cfg(test)]
@@ -73,6 +74,15 @@ mod tests {
         assert_eq!(to_roman(14).as_deref(), Some("XIV"));
         assert_eq!(to_roman(1994).as_deref(), Some("MCMXCIV"));
         assert_eq!(to_roman(3999).as_deref(), Some("MMMCMXCIX"));
+    }
+
+    #[test]
+    fn non_canonical_forms_are_rejected() {
+        assert_eq!(from_roman("IIII"), None);
+        assert_eq!(from_roman("VX"), None);
+        assert_eq!(from_roman("IC"), None);
+        assert_eq!(from_roman(""), None);
+        assert_eq!(from_roman("ABC"), None);
     }
 
     #[test]
