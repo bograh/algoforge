@@ -8,5 +8,6 @@ pub mod jump_search;
 pub mod linear_search;
 pub mod lower_bound;
 pub mod quickselect;
+pub mod sentinel_linear_search;
 pub mod ternary_search;
 pub mod upper_bound;
