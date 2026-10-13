@@ -1,8 +1,28 @@
 //! Count leading zeros.
+//!
+//! Finds the position of the most significant set bit, which gives the number of
+//! leading zero bits. The search halves the width each step: if the top half of
+//! the current window is all zeros, the count grows by that half and the window
+//! shifts left. The widths 16, 8, 4, 2 and 1 cover all 32 positions, so the
+//! result takes exactly five comparisons. Zero is handled up front because the
+//! halving would otherwise stop at 31.
+//!
+//! - Time: O(log w) for a word of w bits, so five steps for `u32`
+//! - Space: O(1)
 
 /// Counts the number of zero bits above the most significant set bit of `x`.
 ///
 /// Returns 32 when `x` is zero.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::bits::count_leading_zeros::count_leading_zeros;
+///
+/// assert_eq!(count_leading_zeros(1), 31);
+/// assert_eq!(count_leading_zeros(0x0001_0000), 15);
+/// assert_eq!(count_leading_zeros(0), 32);
+/// ```
 pub fn count_leading_zeros(x: u32) -> u32 {
     if x == 0 {
         return 32;
