@@ -1,4 +1,14 @@
 //! Great-circle distance between latitude/longitude points.
+//!
+//! The haversine formula gives the central angle between two points on a sphere
+//! from the half-angle chord `a`, which is well conditioned for both short and
+//! long distances. The distance is `2 R atan2(sqrt(a), sqrt(1 - a))`. The term
+//! `a` is clamped to `[0, 1]` so antipodal points do not produce NaN.
+//!
+//! - Time: O(1)
+//! - Space: O(1)
+//! - Inputs are `(latitude, longitude)` in degrees; the result uses the units of
+//!   `radius`
 
 /// A point as `(latitude, longitude)` in degrees.
 type Point = (f64, f64);
@@ -8,6 +18,16 @@ type Point = (f64, f64);
 ///
 /// Rounding can push the intermediate term slightly above 1 for antipodal
 /// points, so it is clamped to `[0, 1]` to keep the result finite.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::geometry::haversine::haversine_distance;
+///
+/// // One degree of longitude on the equator, on a sphere of radius 6371 km.
+/// let d = haversine_distance((0.0, 0.0), (0.0, 1.0), 6371.0);
+/// assert!((d - 111.195).abs() < 1e-3);
+/// ```
 pub fn haversine_distance(from: Point, to: Point, radius: f64) -> f64 {
     let (lat1, lon1) = (from.0.to_radians(), from.1.to_radians());
     let (lat2, lon2) = (to.0.to_radians(), to.1.to_radians());
