@@ -284,3 +284,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `math::pascal_triangle`: Pascal's triangle
 - `numeric::kahan_summation`: Kahan summation
 - `dp::longest_bitonic_subsequence`: Longest bitonic subsequence
+- `collections::sparse_vector`: Sparse vector
