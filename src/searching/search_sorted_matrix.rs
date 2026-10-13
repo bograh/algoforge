@@ -1,9 +1,28 @@
 //! Search sorted matrix.
-
+//!
+//! A matrix whose rows are each sorted can be searched row by row. Each row is
+//! checked with a binary search, and the first match is returned. Rows whose first
+//! and last values exclude the target are skipped without searching them.
+//!
+//! This is simple and works for ragged rows. For matrices sorted both across rows
+//! and down columns, `saddleback_search` is faster.
+//!
+//! - Time: O(m log n) for an m-by-n matrix, O(m) when rows are skipped
+//! - Space: O(1)
 use std::cmp::Ordering;
 
 /// Returns `(row, column)` of an element equal to `target`, where every row is
 /// sorted ascending. Rows whose range cannot contain `target` are skipped.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::searching::search_sorted_matrix::search_sorted_matrix;
+///
+/// let m = vec![vec![1, 4, 7], vec![10, 13, 16]];
+/// assert_eq!(search_sorted_matrix(&m, &13), Some((1, 1)));
+/// assert_eq!(search_sorted_matrix(&m, &5), None);
+/// ```
 pub fn search_sorted_matrix<T: Ord>(matrix: &[Vec<T>], target: &T) -> Option<(usize, usize)> {
     matrix.iter().enumerate().find_map(|(r, row)| {
         let (first, last) = (row.first()?, row.last()?);
