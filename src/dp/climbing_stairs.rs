@@ -13,6 +13,21 @@ pub fn climbing_stairs(n: u32) -> u64 {
     current
 }
 
+/// Like [`climbing_stairs`], but returns `None` when the count does not fit in `u64`.
+///
+/// The count for `n` is the Fibonacci number F(n + 1), which first overflows `u64`
+/// at `n = 93`.
+pub fn checked_climbing_stairs(n: u32) -> Option<u64> {
+    let mut previous = 1u64;
+    let mut current = 1u64;
+    for _ in 1..n {
+        let next = previous.checked_add(current)?;
+        previous = current;
+        current = next;
+    }
+    Some(current)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -42,5 +57,19 @@ mod tests {
         // n = 0 and n = 1 both have exactly one way, so start strictly increasing at 1.
         let counts: Vec<u64> = (1..30).map(climbing_stairs).collect();
         assert!(counts.windows(2).all(|pair| pair[0] < pair[1]));
+    }
+
+    #[test]
+    fn checked_matches_plain_for_small_n() {
+        for n in 0..=40 {
+            assert_eq!(checked_climbing_stairs(n), Some(climbing_stairs(n)));
+        }
+    }
+
+    #[test]
+    fn checked_reports_overflow_at_the_boundary() {
+        assert!(checked_climbing_stairs(92).is_some());
+        assert_eq!(checked_climbing_stairs(93), None);
+        assert_eq!(checked_climbing_stairs(u32::MAX), None);
     }
 }
