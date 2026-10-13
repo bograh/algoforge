@@ -51,3 +51,65 @@ impl<T: Ord + Clone> SparseTable<T> {
         self.levels.is_empty()
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn lcg_values(count: usize, seed: u64) -> Vec<i64> {
+        let mut state = seed;
+        (0..count)
+            .map(|_| {
+                state = state
+                    .wrapping_mul(6_364_136_223_846_793_005)
+                    .wrapping_add(1_442_695_040_888_963_407);
+                ((state >> 33) % 100) as i64
+            })
+            .collect()
+    }
+
+    #[test]
+    fn empty_table_has_no_ranges() {
+        let table: SparseTable<i32> = SparseTable::new(&[]);
+        assert!(table.is_empty());
+        assert_eq!(table.len(), 0);
+        assert_eq!(table.query(0..0), None);
+    }
+
+    #[test]
+    fn single_value_is_its_own_minimum() {
+        let table = SparseTable::new(&[9]);
+        assert_eq!(table.len(), 1);
+        assert_eq!(table.query(0..1), Some(&9));
+    }
+
+    #[test]
+    fn matches_brute_force_on_every_range() {
+        let values = lcg_values(37, 42);
+        let table = SparseTable::new(&values);
+        for start in 0..values.len() {
+            for end in start + 1..=values.len() {
+                let expected = values[start..end].iter().min();
+                assert_eq!(table.query(start..end), expected, "range {start}..{end}");
+            }
+        }
+    }
+
+    #[test]
+    fn invalid_ranges_return_none() {
+        let table = SparseTable::new(&[1, 2, 3]);
+        let (reversed_start, reversed_end) = (3, 1);
+        assert_eq!(table.query(2..2), None);
+        assert_eq!(table.query(reversed_start..reversed_end), None);
+        assert_eq!(table.query(0..4), None);
+        assert_eq!(table.query(5..6), None);
+    }
+
+    #[test]
+    fn works_with_strings() {
+        let table = SparseTable::new(&["pear", "apple", "fig", "apple"]);
+        assert_eq!(table.query(0..3), Some(&"apple"));
+        assert_eq!(table.query(0..1), Some(&"pear"));
+        assert_eq!(table.query(2..4), Some(&"apple"));
+    }
+}
