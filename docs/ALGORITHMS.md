@@ -168,6 +168,7 @@
 
 ## math
 
+- [`base_conversion`](../src/math/base_conversion.rs): Conversion between u64 and digit strings in bases 2 to 36, with checked parsing; O(digits) time and space.
 - [`binomial`](../src/math/binomial.rs): Binomial coefficients via the multiplicative formula with exact intermediate division; O(min(k, n-k)) time, O(1) space.
 - [`catalan`](../src/math/catalan.rs): Catalan numbers via the exact recurrence C(k+1) = C(k) * 2(2k+1) / (k+2); O(n) time, O(1) space.
 - [`chinese_remainder`](../src/math/chinese_remainder.rs): Combines congruences x ≡ a (mod m) into one solution modulo their lcm, allowing non-coprime moduli; O(k log m) time for k congruences, O(1) space.
