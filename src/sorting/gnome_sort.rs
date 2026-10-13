@@ -25,6 +25,15 @@ where
     }
 }
 
+/// Sorts a slice by a key extracted from each element using gnome sort.
+pub fn gnome_sort_by_key<T, K, F>(data: &mut [T], mut key: F)
+where
+    K: Ord,
+    F: FnMut(&T) -> K,
+{
+    gnome_sort_by(data, |a, b| key(a).cmp(&key(b)));
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -65,5 +74,12 @@ mod tests {
         let mut v = vec![(2, "a"), (1, "b"), (2, "c"), (1, "d")];
         gnome_sort_by(&mut v, |x, y| x.0.cmp(&y.0));
         assert_eq!(v, [(1, "b"), (1, "d"), (2, "a"), (2, "c")]);
+    }
+
+    #[test]
+    fn by_key_orders_by_extracted_key() {
+        let mut v = vec!["hello", "a", "abc"];
+        gnome_sort_by_key(&mut v, |s| s.len());
+        assert_eq!(v, ["a", "abc", "hello"]);
     }
 }
