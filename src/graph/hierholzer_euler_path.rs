@@ -52,3 +52,60 @@ pub fn euler_path(adj: &[Vec<usize>]) -> Option<Vec<usize>> {
     // Every edge must be reached from the start.
     (path.len() == total_edges + 1).then_some(path)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Returns whether `walk` uses each directed edge of `adj` exactly once and is a
+    /// valid walk: consecutive vertices are joined by an unused edge.
+    fn is_euler_walk(adj: &[Vec<usize>], walk: &[usize]) -> bool {
+        let mut remaining: Vec<Vec<usize>> = adj.to_vec();
+        for pair in walk.windows(2) {
+            let Some(pos) = remaining[pair[0]].iter().position(|&v| v == pair[1]) else {
+                return false;
+            };
+            remaining[pair[0]].swap_remove(pos);
+        }
+        remaining.iter().all(Vec::is_empty)
+    }
+
+    #[test]
+    fn directed_cycle_is_a_circuit() {
+        let adj = vec![vec![1], vec![2], vec![0]];
+        let walk = euler_path(&adj).expect("balanced cycle");
+        assert_eq!(walk, [0, 1, 2, 0]);
+        assert!(is_euler_walk(&adj, &walk));
+    }
+
+    #[test]
+    fn unbalanced_endpoints_give_a_path() {
+        let adj = vec![vec![1], vec![2], vec![]];
+        let walk = euler_path(&adj).expect("one start, one end");
+        assert_eq!(walk, [0, 1, 2]);
+    }
+
+    #[test]
+    fn parallel_edges_are_all_used() {
+        let adj = vec![vec![1, 1], vec![0]];
+        let walk = euler_path(&adj).expect("balanced multigraph");
+        assert_eq!(walk.len(), 4);
+        assert!(is_euler_walk(&adj, &walk));
+    }
+
+    #[test]
+    fn impossible_inputs_return_none() {
+        // Vertex 0 has two more outgoing than incoming edges.
+        assert_eq!(euler_path(&[vec![1, 2], vec![], vec![]]), None);
+        // Two disjoint cycles cannot be covered by one walk.
+        assert_eq!(euler_path(&[vec![1], vec![0], vec![3], vec![2]]), None);
+        // Edge to a vertex outside the graph.
+        assert_eq!(euler_path(&[vec![5]]), None);
+        assert_eq!(euler_path(&[]), None);
+    }
+
+    #[test]
+    fn graph_without_edges_gives_single_vertex() {
+        assert_eq!(euler_path(&[vec![], vec![]]), Some(vec![0]));
+    }
+}
