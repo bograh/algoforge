@@ -52,6 +52,14 @@ fn search(adj: &[Vec<usize>]) -> Option<Result<(), Vec<usize>>> {
     Some(Ok(()))
 }
 
+/// Returns one directed cycle as a vertex list, starting at a cycle vertex, or
+/// `None` if there is no cycle or an edge is out of range.
+///
+/// For `[1, 2, 3]` the cycle is `1 -> 2 -> 3 -> 1`.
+pub fn find_directed_cycle(adj: &[Vec<usize>]) -> Option<Vec<usize>> {
+    search(adj)?.err()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -90,5 +98,20 @@ mod tests {
     #[test]
     fn invalid_edge_returns_none() {
         assert_eq!(has_directed_cycle(&[vec![2]]), None);
+    }
+
+    #[test]
+    fn found_cycle_follows_real_edges() {
+        let adj = vec![vec![1], vec![2], vec![0, 3], vec![]];
+        let cycle = find_directed_cycle(&adj).unwrap();
+        for w in cycle.windows(2) {
+            assert!(adj[w[0]].contains(&w[1]));
+        }
+        assert!(adj[*cycle.last().unwrap()].contains(&cycle[0]));
+    }
+
+    #[test]
+    fn no_cycle_reports_none() {
+        assert_eq!(find_directed_cycle(&[vec![1], vec![]]), None);
     }
 }
