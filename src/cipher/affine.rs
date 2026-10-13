@@ -29,3 +29,58 @@ fn map_letters(text: &str, f: impl Fn(u32) -> u32) -> String {
         })
         .collect()
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn encrypts_textbook_vector() {
+        assert_eq!(
+            encrypt("AFFINECIPHER", 5, 8).as_deref(),
+            Some("IHHWVCSWFRCP")
+        );
+    }
+
+    #[test]
+    fn identity_key_changes_nothing() {
+        assert_eq!(
+            encrypt("Hello, World", 1, 0).as_deref(),
+            Some("Hello, World")
+        );
+    }
+
+    #[test]
+    fn rejects_multipliers_not_coprime_with_26() {
+        for a in [0u8, 2, 4, 13, 26] {
+            assert_eq!(encrypt("abc", a, 3), None, "a = {a}");
+            assert_eq!(decrypt("abc", a, 3), None, "a = {a}");
+        }
+    }
+
+    #[test]
+    fn decrypts_textbook_vector() {
+        assert_eq!(
+            decrypt("IHHWVCSWFRCP", 5, 8).as_deref(),
+            Some("AFFINECIPHER")
+        );
+    }
+
+    #[test]
+    fn round_trips_every_valid_multiplier() {
+        let message = "The Quick Brown Fox, 2026!";
+        for a in (1..26u8).filter(|&a| mod_inverse(a).is_some()) {
+            for b in [0u8, 7, 25, 100] {
+                let secret = encrypt(message, a, b).unwrap();
+                assert_eq!(decrypt(&secret, a, b).as_deref(), Some(message));
+            }
+        }
+    }
+
+    #[test]
+    fn inverses_multiply_to_one() {
+        assert_eq!(mod_inverse(5), Some(21));
+        assert_eq!(mod_inverse(3), Some(9));
+        assert_eq!(mod_inverse(2), None);
+    }
+}
