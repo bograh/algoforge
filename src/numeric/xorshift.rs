@@ -1,5 +1,8 @@
 //! Xorshift pseudo-random number generator.
 
+/// Used in place of a zero seed, because an all-zero state never changes.
+const FALLBACK_SEED: u64 = 0x9E37_79B9_7F4A_7C15;
+
 /// The 64-bit xorshift generator with shift triple (13, 7, 17).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct XorShift64 {
@@ -8,8 +11,12 @@ pub struct XorShift64 {
 
 impl XorShift64 {
     /// Creates a generator with the given seed.
+    ///
+    /// Xorshift maps a zero state to itself forever, so a zero seed is replaced
+    /// with a fixed non-zero constant.
     pub fn new(seed: u64) -> Self {
-        Self { state: seed }
+        let state = if seed == 0 { FALLBACK_SEED } else { seed };
+        Self { state }
     }
 
     /// Advances the generator and returns the next 64-bit value.
@@ -70,5 +77,12 @@ mod tests {
         let n = 100_000;
         let mean: f64 = (0..n).map(|_| rng.next_unit()).sum::<f64>() / n as f64;
         assert!((mean - 0.5).abs() < 0.01);
+    }
+
+    #[test]
+    fn zero_seed_is_replaced_and_still_produces_values() {
+        let mut rng = XorShift64::new(0);
+        assert_ne!(rng.next_u64(), 0);
+        assert_eq!(XorShift64::new(0), XorShift64::new(FALLBACK_SEED));
     }
 }
