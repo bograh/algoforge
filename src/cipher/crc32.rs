@@ -16,3 +16,39 @@ pub fn checksum(data: &[u8]) -> u32 {
     }
     !crc
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn matches_check_value() {
+        assert_eq!(checksum(b"123456789"), 0xCBF4_3926);
+    }
+
+    #[test]
+    fn empty_input_is_zero() {
+        assert_eq!(checksum(b""), 0);
+    }
+
+    #[test]
+    fn single_byte() {
+        assert_eq!(checksum(b"a"), 0xE8B7_BE43);
+    }
+
+    #[test]
+    fn pangram() {
+        assert_eq!(
+            checksum(b"The quick brown fox jumps over the lazy dog"),
+            0x414F_A339
+        );
+    }
+
+    #[test]
+    fn detects_a_single_flipped_bit() {
+        let mut data = b"checksummed payload".to_vec();
+        let original = checksum(&data);
+        data[5] ^= 0x01;
+        assert_ne!(checksum(&data), original);
+    }
+}
