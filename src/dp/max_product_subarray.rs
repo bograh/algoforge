@@ -17,3 +17,36 @@ pub fn max_product_subarray(values: &[i64]) -> Option<i64> {
     }
     Some(best)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn empty_has_no_product() {
+        assert_eq!(max_product_subarray(&[]), None);
+    }
+
+    #[test]
+    fn lone_negative_and_zero() {
+        assert_eq!(max_product_subarray(&[-2]), Some(-2));
+        assert_eq!(max_product_subarray(&[0, 2]), Some(2));
+        assert_eq!(max_product_subarray(&[-2, 0, -1]), Some(0));
+    }
+
+    #[test]
+    fn mixed_signs() {
+        assert_eq!(max_product_subarray(&[2, 3, -2, 4]), Some(6));
+        assert_eq!(max_product_subarray(&[-2, 3, -4]), Some(24));
+    }
+
+    #[test]
+    fn two_negatives_multiply_positive() {
+        assert_eq!(max_product_subarray(&[-2, -3, -4]), Some(12));
+    }
+
+    #[test]
+    fn all_positive_multiplies_everything() {
+        assert_eq!(max_product_subarray(&[1, 2, 3, 4]), Some(24));
+    }
+}
