@@ -94,6 +94,13 @@ impl Lca {
         }
         Some(self.up[0][a])
     }
+
+    /// Number of edges on the path between `u` and `v`, or `None` if either is
+    /// out of range.
+    pub fn distance(&self, u: usize, v: usize) -> Option<usize> {
+        let w = self.lca(u, v)?;
+        Some(self.depth[u] + self.depth[v] - 2 * self.depth[w])
+    }
 }
 
 #[cfg(test)]
@@ -167,5 +174,14 @@ mod tests {
         let split = vec![vec![1], vec![0], vec![3], vec![2]];
         assert!(Lca::new(&split, 0).is_none());
         assert!(Lca::new(&sample_tree(), 9).is_none());
+    }
+
+    #[test]
+    fn distance_counts_edges_between_nodes() {
+        let t = Lca::new(&sample_tree(), 0).unwrap();
+        assert_eq!(t.distance(3, 4), Some(2));
+        assert_eq!(t.distance(6, 0), Some(3));
+        assert_eq!(t.distance(6, 6), Some(0));
+        assert_eq!(t.distance(6, 9), None);
     }
 }
