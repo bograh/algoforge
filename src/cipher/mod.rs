@@ -14,6 +14,7 @@ pub mod crc32;
 pub mod djb2;
 pub mod fnv1a;
 pub mod hex;
+pub mod hill;
 pub mod isbn;
 pub mod luhn;
 pub mod morse;
