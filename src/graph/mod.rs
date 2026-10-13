@@ -15,6 +15,7 @@ pub mod directed_cycle_detection;
 pub mod edmonds_karp;
 pub mod floyd_warshall;
 pub mod hamiltonian_path;
+pub mod held_karp_tsp;
 pub mod hierholzer_euler_path;
 pub mod hopcroft_karp;
 pub mod hungarian;
