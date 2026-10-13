@@ -1,4 +1,14 @@
 //! Kahan compensated summation.
+//!
+//! Adding many floats to a running total loses low-order bits each time the total
+//! is large. Kahan summation keeps a separate compensation term that records the
+//! lost part and feeds it into the next addition. This version uses Neumaier's
+//! rule, which compares magnitudes so that a term larger than the running total
+//! is also compensated correctly.
+//!
+//! - Time: O(n) for n values
+//! - Space: O(1), two `f64` values for the running state
+//! - Error: roughly independent of n, versus O(n * epsilon) for naive summation
 
 /// A running sum that carries a compensation term for the low-order bits lost on each add.
 ///
@@ -35,6 +45,14 @@ impl KahanSum {
 }
 
 /// Sums `values` with Kahan compensation. Returns `0.0` for an empty slice.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::numeric::kahan_summation::sum;
+///
+/// assert_eq!(sum(&[1.0, 1e100, 1.0, -1e100]), 2.0);
+/// ```
 pub fn sum(values: &[f64]) -> f64 {
     let mut acc = KahanSum::new();
     for &v in values {
@@ -44,6 +62,14 @@ pub fn sum(values: &[f64]) -> f64 {
 }
 
 /// Returns the compensated arithmetic mean, or `None` for an empty slice.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::numeric::kahan_summation::mean;
+///
+/// assert_eq!(mean(&[1.0, 2.0, 3.0, 4.0]), Some(2.5));
+/// ```
 pub fn mean(values: &[f64]) -> Option<f64> {
     if values.is_empty() {
         return None;
