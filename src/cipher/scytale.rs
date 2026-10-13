@@ -41,6 +41,13 @@ pub fn decrypt(text: &str, columns: usize) -> Option<String> {
     Some(out)
 }
 
+/// Like [`decrypt`], but strips trailing spaces added as padding by [`encrypt`].
+///
+/// Plaintext that genuinely ends in spaces loses them too.
+pub fn decrypt_trimmed(text: &str, columns: usize) -> Option<String> {
+    decrypt(text, columns).map(|plain| plain.trim_end_matches(' ').to_string())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -82,5 +89,12 @@ mod tests {
     fn empty_text_stays_empty() {
         assert_eq!(encrypt("", 4).as_deref(), Some(""));
         assert_eq!(decrypt("", 4).as_deref(), Some(""));
+    }
+
+    #[test]
+    fn trimmed_decrypt_removes_padding() {
+        assert_eq!(decrypt_trimmed("HLEOL ", 3).as_deref(), Some("HELLO"));
+        let cipher = encrypt("HELLO", 3).unwrap();
+        assert_eq!(decrypt_trimmed(&cipher, 3).as_deref(), Some("HELLO"));
     }
 }
