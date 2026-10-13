@@ -21,3 +21,38 @@ pub fn longest_palindromic_subsequence<T: PartialEq>(items: &[T]) -> usize {
     }
     next.last().copied().unwrap_or(0)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn empty_and_single() {
+        let empty: [u8; 0] = [];
+        assert_eq!(longest_palindromic_subsequence(&empty), 0);
+        assert_eq!(longest_palindromic_subsequence(b"x"), 1);
+    }
+
+    #[test]
+    fn classic_strings() {
+        assert_eq!(longest_palindromic_subsequence(b"bbbab"), 4);
+        assert_eq!(longest_palindromic_subsequence(b"cbbd"), 2);
+        assert_eq!(longest_palindromic_subsequence(b"character"), 5);
+    }
+
+    #[test]
+    fn all_distinct_items_give_one() {
+        assert_eq!(longest_palindromic_subsequence(b"abc"), 1);
+    }
+
+    #[test]
+    fn works_on_non_byte_items() {
+        let items = [1, 2, 1, 3, 2, 1];
+        assert_eq!(longest_palindromic_subsequence(&items), 5);
+    }
+
+    #[test]
+    fn palindrome_input_is_fully_kept() {
+        assert_eq!(longest_palindromic_subsequence(b"racecar"), 7);
+    }
+}
