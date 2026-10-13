@@ -98,3 +98,94 @@ impl Search {
         self.frontier = next;
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Plain BFS distance in edges, used as the reference.
+    fn bfs_distance(adj: &[Vec<usize>], source: usize, target: usize) -> Option<usize> {
+        let mut dist = vec![usize::MAX; adj.len()];
+        dist[source] = 0;
+        let mut queue = std::collections::VecDeque::from([source]);
+        while let Some(u) = queue.pop_front() {
+            for &v in &adj[u] {
+                if dist[v] == usize::MAX {
+                    dist[v] = dist[u] + 1;
+                    queue.push_back(v);
+                }
+            }
+        }
+        (dist[target] != usize::MAX).then_some(dist[target])
+    }
+
+    fn assert_valid_path(adj: &[Vec<usize>], path: &[usize], source: usize, target: usize) {
+        assert_eq!(path.first(), Some(&source));
+        assert_eq!(path.last(), Some(&target));
+        for pair in path.windows(2) {
+            assert!(adj[pair[0]].contains(&pair[1]), "{pair:?} is not an edge");
+        }
+    }
+
+    #[test]
+    fn path_on_a_line() {
+        let adj = vec![vec![1], vec![2], vec![3], vec![]];
+        assert_eq!(bidirectional_bfs(&adj, 0, 3), Some(vec![0, 1, 2, 3]));
+        assert_eq!(bidirectional_bfs(&adj, 1, 1), Some(vec![1]));
+    }
+
+    #[test]
+    fn respects_edge_direction() {
+        let adj = vec![vec![1], vec![]];
+        assert_eq!(bidirectional_bfs(&adj, 0, 1), Some(vec![0, 1]));
+        assert_eq!(bidirectional_bfs(&adj, 1, 0), None);
+    }
+
+    #[test]
+    fn takes_the_shorter_of_two_routes() {
+        // 0 -> 1 -> 2 -> 5 is longer than 0 -> 3 -> 5.
+        let adj = vec![vec![1, 3], vec![2], vec![5], vec![5], vec![], vec![]];
+        assert_eq!(bidirectional_bfs(&adj, 0, 5), Some(vec![0, 3, 5]));
+    }
+
+    #[test]
+    fn rejects_out_of_range_indices() {
+        let adj = vec![vec![1], vec![]];
+        assert_eq!(bidirectional_bfs(&adj, 0, 2), None);
+        assert_eq!(bidirectional_bfs(&[vec![4]], 0, 0), None);
+    }
+
+    #[test]
+    fn matches_bfs_distance_on_pseudo_random_graphs() {
+        // Fixed-seed LCG keeps the graphs deterministic.
+        let mut state: u64 = 0x7ad3_1f0c_55e2_9b41;
+        let mut next = move |bound: u64| {
+            state = state
+                .wrapping_mul(6_364_136_223_846_793_005)
+                .wrapping_add(1_442_695_040_888_963_407);
+            (state >> 33) % bound
+        };
+        for n in 2..=15usize {
+            let mut adj = vec![Vec::new(); n];
+            for (u, nbrs) in adj.iter_mut().enumerate() {
+                for v in 0..n {
+                    if u != v && next(4) == 0 {
+                        nbrs.push(v);
+                    }
+                }
+            }
+            for source in 0..n {
+                for target in 0..n {
+                    let expected = bfs_distance(&adj, source, target);
+                    match bidirectional_bfs(&adj, source, target) {
+                        Some(path) => {
+                            assert_eq!(Some(path.len() - 1), expected, "n={n} {source}->{target}");
+                            assert_valid_path(&adj, &path, source, target);
+                        }
+                        None => assert_eq!(expected, None, "n={n} {source}->{target}"),
+                    }
+                }
+            }
+        }
+    }
+}
