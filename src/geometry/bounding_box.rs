@@ -33,3 +33,45 @@ pub fn bounding_box(points: &[(f64, f64)]) -> Option<BoundingBox> {
     }
     Some(bb)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn box_spans_all_points() {
+        let points = [(1.0, 5.0), (-2.0, 3.0), (4.0, -1.0), (0.5, 0.5)];
+        let bb = bounding_box(&points).unwrap();
+        assert_eq!(
+            bb,
+            BoundingBox {
+                min_x: -2.0,
+                min_y: -1.0,
+                max_x: 4.0,
+                max_y: 5.0,
+            }
+        );
+    }
+
+    #[test]
+    fn single_point_gives_degenerate_box() {
+        let bb = bounding_box(&[(3.0, 7.0)]).unwrap();
+        assert_eq!((bb.min_x, bb.max_x), (3.0, 3.0));
+        assert_eq!((bb.min_y, bb.max_y), (7.0, 7.0));
+    }
+
+    #[test]
+    fn empty_input_has_no_box() {
+        assert_eq!(bounding_box(&[]), None);
+    }
+
+    #[test]
+    fn contains_includes_border() {
+        let bb = bounding_box(&[(0.0, 0.0), (2.0, 2.0)]).unwrap();
+        assert!(bb.contains((0.0, 0.0)));
+        assert!(bb.contains((2.0, 1.0)));
+        assert!(bb.contains((1.0, 1.0)));
+        assert!(!bb.contains((2.5, 1.0)));
+        assert!(!bb.contains((1.0, -0.1)));
+    }
+}
