@@ -176,3 +176,106 @@ fn hash_of<K: Hash>(key: &K) -> u64 {
     key.hash(&mut hasher);
     hasher.finish()
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::collections::HashMap;
+
+    #[test]
+    fn new_map_is_empty() {
+        let map: OpenAddressingMap<&str, i32> = OpenAddressingMap::new();
+        assert!(map.is_empty());
+        assert_eq!(map.len(), 0);
+        assert_eq!(map.get(&"missing"), None);
+    }
+
+    #[test]
+    fn insert_returns_the_replaced_value() {
+        let mut map = OpenAddressingMap::new();
+        assert_eq!(map.insert("a", 1), None);
+        assert_eq!(map.insert("a", 2), Some(1));
+        assert_eq!(map.get(&"a"), Some(&2));
+        assert_eq!(map.len(), 1);
+    }
+
+    #[test]
+    fn remove_clears_only_its_key() {
+        let mut map = OpenAddressingMap::new();
+        map.insert(1, "one");
+        map.insert(2, "two");
+        assert_eq!(map.remove(&1), Some("one"));
+        assert_eq!(map.remove(&1), None);
+        assert!(!map.contains_key(&1));
+        assert_eq!(map.get(&2), Some(&"two"));
+        assert_eq!(map.len(), 1);
+    }
+
+    #[test]
+    fn get_mut_edits_in_place() {
+        let mut map = OpenAddressingMap::new();
+        map.insert("count", 0);
+        if let Some(count) = map.get_mut(&"count") {
+            *count += 5;
+        }
+        assert_eq!(map.get(&"count"), Some(&5));
+    }
+
+    #[test]
+    fn probing_survives_removals_and_growth() {
+        let mut map = OpenAddressingMap::new();
+        for key in 0..200 {
+            map.insert(key, key * 3);
+        }
+        for key in (0..200).step_by(2) {
+            assert_eq!(map.remove(&key), Some(key * 3));
+        }
+        for key in 0..200 {
+            if key % 2 == 0 {
+                assert_eq!(map.get(&key), None);
+            } else {
+                assert_eq!(map.get(&key), Some(&(key * 3)));
+            }
+        }
+        assert_eq!(map.len(), 100);
+        map.insert(0, 7);
+        assert_eq!(map.get(&0), Some(&7));
+    }
+
+    #[test]
+    fn matches_std_hash_map_on_random_operations() {
+        let mut map = OpenAddressingMap::new();
+        let mut reference = HashMap::new();
+        let mut state = 0x9E37_79B9_7F4A_7C15_u64;
+        for _ in 0..2000 {
+            state = state
+                .wrapping_mul(6_364_136_223_846_793_005)
+                .wrapping_add(1_442_695_040_888_963_407);
+            let key = (state >> 40) % 300;
+            let value = (state >> 33) as u32;
+            match (state >> 20) % 3 {
+                0 => assert_eq!(map.insert(key, value), reference.insert(key, value)),
+                1 => assert_eq!(map.remove(&key), reference.remove(&key)),
+                _ => assert_eq!(map.get(&key), reference.get(&key)),
+            }
+            assert_eq!(map.len(), reference.len());
+        }
+        for (key, value) in &reference {
+            assert_eq!(map.get(key), Some(value));
+        }
+    }
+
+    #[test]
+    fn iter_yields_every_live_entry_once() {
+        let mut map = OpenAddressingMap::new();
+        for key in 1..=20 {
+            map.insert(key, key * key);
+        }
+        map.remove(&5);
+        let mut pairs: Vec<(i32, i32)> = map.iter().map(|(k, v)| (*k, *v)).collect();
+        pairs.sort();
+        assert_eq!(pairs.len(), 19);
+        assert!(pairs.iter().all(|&(k, v)| v == k * k));
+        assert!(!pairs.iter().any(|&(k, _)| k == 5));
+    }
+}
