@@ -80,3 +80,60 @@ fn lookup_code(token: &str) -> Option<char> {
         .find(|(_, code)| *code == token)
         .map(|(c, _)| *c)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn encodes_sos() {
+        assert_eq!(encode("SOS").as_deref(), Some("... --- ..."));
+    }
+
+    #[test]
+    fn separates_words_with_slashes() {
+        assert_eq!(
+            encode("hello world").as_deref(),
+            Some(".... . .-.. .-.. --- / .-- --- .-. .-.. -..")
+        );
+    }
+
+    #[test]
+    fn encodes_digits() {
+        assert_eq!(encode("a1").as_deref(), Some(".- .----"));
+        assert_eq!(encode("0").as_deref(), Some("-----"));
+    }
+
+    #[test]
+    fn rejects_characters_without_morse_form() {
+        assert_eq!(encode("hi!"), None);
+    }
+
+    #[test]
+    fn decodes_words_and_digits() {
+        assert_eq!(decode("... --- ...").as_deref(), Some("SOS"));
+        assert_eq!(decode(".- .----").as_deref(), Some("A1"));
+        assert_eq!(
+            decode(".... . .-.. .-.. --- / .-- --- .-. .-.. -..").as_deref(),
+            Some("HELLO WORLD")
+        );
+    }
+
+    #[test]
+    fn rejects_unknown_codes() {
+        assert_eq!(decode("........"), None);
+        assert_eq!(decode("... ?"), None);
+    }
+
+    #[test]
+    fn empty_input_round_trips() {
+        assert_eq!(encode(""), Some(String::new()));
+        assert_eq!(decode(""), Some(String::new()));
+    }
+
+    #[test]
+    fn round_trips_uppercase_text() {
+        let text = "THE QUICK BROWN FOX 2026";
+        assert_eq!(decode(&encode(text).unwrap()).as_deref(), Some(text));
+    }
+}
