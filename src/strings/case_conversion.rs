@@ -58,6 +58,15 @@ pub fn to_pascal_case(input: &str) -> String {
     split_words(input).iter().map(|w| capitalize(w)).collect()
 }
 
+/// Converts text to `Title Case`, with each word capitalized and separated by spaces.
+pub fn to_title_case(input: &str) -> String {
+    split_words(input)
+        .iter()
+        .map(|w| capitalize(w))
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
 fn capitalize(word: &str) -> String {
     let mut chars = word.chars();
     match chars.next() {
@@ -108,5 +117,12 @@ mod tests {
     #[test]
     fn digit_then_capital_starts_word() {
         assert_eq!(to_snake_case("version2Beta"), "version2_beta");
+    }
+
+    #[test]
+    fn converts_to_title_case() {
+        assert_eq!(to_title_case("the_quick-brown fox"), "The Quick Brown Fox");
+        assert_eq!(to_title_case("parseHTTPRequest"), "Parse Http Request");
+        assert_eq!(to_title_case(""), "");
     }
 }
