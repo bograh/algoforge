@@ -12,22 +12,37 @@ fn inv_mod(a: u64, m: u64) -> Option<u64> {
     (old_r == 1).then(|| old_s.rem_euclid(i128::from(m)) as u64)
 }
 
+/// Greatest common divisor, used to detect shared factors between moduli.
+fn gcd(mut a: u64, mut b: u64) -> u64 {
+    while b != 0 {
+        (a, b) = (b, a % b);
+    }
+    a
+}
+
 /// Solves `x ≡ a (mod m)` for every `(a, m)` pair, returning `(x, M)` with `0 <= x < M`.
 ///
-/// The moduli must be pairwise coprime; otherwise, or if the product overflows
-/// `u64`, `None` is returned.
+/// Moduli need not be coprime: each new congruence is checked against the
+/// current solution modulo the gcd of the two moduli. `None` means the system is
+/// inconsistent, a modulus is zero, or the combined modulus overflows `u64`.
 pub fn chinese_remainder(congruences: &[(u64, u64)]) -> Option<(u64, u64)> {
     let (mut x, mut modulus) = (0u64, 1u64);
     for &(a, m) in congruences {
         if m == 0 {
             return None;
         }
-        // Writing x' = x + modulus * t, we need modulus * t ≡ a - x (mod m).
-        let inv = inv_mod(modulus, m)?;
+        // We need x' = x + modulus * t with modulus * t ≡ a - x (mod m).
         let diff = (u128::from(a) + u128::from(m) - u128::from(x % m)) % u128::from(m);
-        let t = diff * u128::from(inv) % u128::from(m);
+        let g = gcd(modulus, m);
+        if diff % u128::from(g) != 0 {
+            return None;
+        }
+        // Dividing by g leaves a congruence with coprime modulus m / g.
+        let reduced_m = m / g;
+        let inv = inv_mod(modulus / g, reduced_m)?;
+        let t = (diff / u128::from(g)) * u128::from(inv) % u128::from(reduced_m);
         x = (u128::from(x) + u128::from(modulus) * t) as u64;
-        modulus = modulus.checked_mul(m)?;
+        modulus = (modulus / g).checked_mul(m)?;
     }
     Some((x, modulus))
 }
@@ -60,8 +75,15 @@ mod tests {
     }
 
     #[test]
-    fn non_coprime_moduli_are_rejected() {
-        assert_eq!(chinese_remainder(&[(0, 4), (2, 6)]), None);
+    fn consistent_non_coprime_moduli_are_solved() {
+        // x ≡ 2 (mod 4) and x ≡ 4 (mod 6) share the solution x ≡ 10 (mod 12).
+        assert_eq!(chinese_remainder(&[(2, 4), (4, 6)]), Some((10, 12)));
+    }
+
+    #[test]
+    fn inconsistent_non_coprime_moduli_are_rejected() {
+        // Parity conflict: x would have to be both odd and even.
+        assert_eq!(chinese_remainder(&[(1, 4), (2, 6)]), None);
     }
 
     #[test]
