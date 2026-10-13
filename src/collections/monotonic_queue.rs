@@ -1,4 +1,21 @@
-//! Monotonic queue.
+//! A FIFO window with constant-time maximum and minimum.
+//!
+//! Values are stored in arrival order in a `VecDeque`. Alongside it, two
+//! candidate deques hold the absolute positions of values that could still be
+//! the largest or the smallest value in the window. Pushing a value drops the
+//! candidates it dominates from the back of each deque, so the max deque stays
+//! decreasing and the min deque stays increasing. The answer is always at the
+//! front of its deque. Popping the oldest value also drops it from a candidate
+//! deque when it sits at the front.
+//!
+//! Every position is pushed and popped at most once per deque, which gives
+//! amortised O(1) work per operation. The sliding window maximum and minimum
+//! use the same queue to read every window in a single pass.
+//!
+//! - Push and pop_front: O(1) amortised
+//! - Max, min, len and is_empty: O(1)
+//! - sliding_max and sliding_min: O(n) time for n values
+//! - Space: O(w) for a window of w values, plus the output vector
 
 use std::collections::VecDeque;
 
@@ -8,6 +25,20 @@ use std::collections::VecDeque;
 /// indices of values that could still be the maximum or the minimum. The max
 /// deque is decreasing in value from front to back and the min deque is
 /// increasing, so the front of each deque is the answer.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::collections::monotonic_queue::MonotonicQueue;
+///
+/// let mut queue = MonotonicQueue::new();
+/// queue.push(4);
+/// queue.push(9);
+/// queue.push(2);
+/// assert_eq!(queue.max(), Some(&9));
+/// assert_eq!(queue.pop_front(), Some(4));
+/// assert_eq!(queue.min(), Some(&2));
+/// ```
 #[derive(Debug, Clone)]
 pub struct MonotonicQueue<T> {
     window: VecDeque<T>,
@@ -97,6 +128,15 @@ impl<T: Ord> Default for MonotonicQueue<T> {
 /// Returns the maximum of every window of `k` consecutive values.
 ///
 /// Returns an empty vector when `k` is zero or larger than the slice.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::collections::monotonic_queue::sliding_max;
+///
+/// let values = [1, 3, -1, -3, 5, 3, 6, 7];
+/// assert_eq!(sliding_max(&values, 3), [3, 3, 5, 5, 6, 7]);
+/// ```
 pub fn sliding_max<T: Ord + Clone>(values: &[T], k: usize) -> Vec<T> {
     sliding_extreme(values, k, MonotonicQueue::max)
 }
