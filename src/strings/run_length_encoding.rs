@@ -45,3 +45,42 @@ pub fn decode(encoded: &str) -> Option<String> {
         None
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn encodes_documented_example() {
+        assert_eq!(encode("AAAABBBCCDAA").as_deref(), Some("4A3B2C1D2A"));
+        assert_eq!(encode("").as_deref(), Some(""));
+        assert_eq!(encode("abc").as_deref(), Some("1a1b1c"));
+    }
+
+    #[test]
+    fn rejects_input_with_digits() {
+        assert_eq!(encode("a1"), None);
+    }
+
+    #[test]
+    fn decodes_runs() {
+        assert_eq!(decode("4A3B").as_deref(), Some("AAAABBB"));
+        assert_eq!(decode("12x").map(|s| s.len()), Some(12));
+        assert_eq!(decode("").as_deref(), Some(""));
+    }
+
+    #[test]
+    fn round_trips_text() {
+        let text = "wwwwaaadexxxxxxywww";
+        let encoded = encode(text).unwrap();
+        assert_eq!(decode(&encoded).as_deref(), Some(text));
+    }
+
+    #[test]
+    fn rejects_malformed_encodings() {
+        assert_eq!(decode("A3"), None);
+        assert_eq!(decode("0A"), None);
+        assert_eq!(decode("3A2"), None);
+        assert_eq!(decode("99999999999999999999999A"), None);
+    }
+}
