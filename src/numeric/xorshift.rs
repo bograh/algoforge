@@ -1,9 +1,33 @@
 //! Xorshift pseudo-random number generator.
+//!
+//! Marsaglia's xorshift generators update a nonzero 64-bit state with three
+//! shift-and-xor steps: `x ^= x << 13; x ^= x >> 7; x ^= x << 17`. The triple
+//! (13, 7, 17) is one of the full-period choices for 64 bits, so every nonzero
+//! state is visited exactly once before the sequence repeats after `2^64 - 1`
+//! outputs.
+//!
+//! The state must never be zero, because zero maps to zero. [`XorShift64::new`]
+//! therefore replaces a zero seed with a fixed non-zero constant. The output is
+//! fast and reproducible for simulations and tests, but it is not suitable for
+//! cryptography: its outputs are linear over GF(2), so a few hundred values reveal
+//! the state.
+//!
+//! - Time: O(1) per value
+//! - Space: O(1)
 
 /// Used in place of a zero seed, because an all-zero state never changes.
 const FALLBACK_SEED: u64 = 0x9E37_79B9_7F4A_7C15;
 
 /// The 64-bit xorshift generator with shift triple (13, 7, 17).
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::numeric::xorshift::XorShift64;
+///
+/// let mut rng = XorShift64::new(1);
+/// assert_eq!(rng.next_u64(), 1_082_269_761);
+/// ```
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct XorShift64 {
     state: u64,
@@ -30,6 +54,16 @@ impl XorShift64 {
     }
 
     /// Advances the generator and returns a value uniformly distributed in `[0, 1)`.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use algoforge::numeric::xorshift::XorShift64;
+    ///
+    /// let mut rng = XorShift64::new(42);
+    /// let u = rng.next_unit();
+    /// assert!((0.0..1.0).contains(&u));
+    /// ```
     pub fn next_unit(&mut self) -> f64 {
         (self.next_u64() >> 11) as f64 / (1u64 << 53) as f64
     }
