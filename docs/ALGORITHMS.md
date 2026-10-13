@@ -160,6 +160,7 @@
 - [`djb2`](../src/cipher/djb2.rs): Daniel J. Bernstein's 32-bit string hash that computes hash * 33 + byte from seed 5381, O(n) time and O(1) state.
 - [`fnv1a`](../src/cipher/fnv1a.rs): 32-bit Fowler-Noll-Vo 1a hash: XOR each byte then multiply by the FNV prime, O(n) time and O(1) state.
 - [`hex`](../src/cipher/hex.rs): Byte to hexadecimal text conversion in both directions, linear time with a 2x size expansion.
+- [`hill`](../src/cipher/hill.rs): Block cipher over A-Z that multiplies letter blocks by an invertible key matrix mod 26.
 - [`isbn`](../src/cipher/isbn.rs): ISBN-10 and ISBN-13 check-digit validation and ISBN-10 to ISBN-13 conversion, in O(n) time.
 - [`luhn`](../src/cipher/luhn.rs): Luhn mod-10 validation and check-digit generation for card and identifier numbers, in O(n) time.
 - [`morse`](../src/cipher/morse.rs): International Morse encoding and decoding for letters and digits, with words separated by slashes, linear time in the text length.
