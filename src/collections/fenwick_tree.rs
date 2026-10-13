@@ -1,8 +1,33 @@
 //! Fenwick tree (binary indexed tree).
+//!
+//! A Fenwick tree stores prefix sums so that both point updates and prefix
+//! queries take logarithmic time. Slot `i` (1-based) holds the sum of the
+//! `lowbit(i)` values ending at position `i`, where `lowbit(i) = i & -i` is the
+//! largest power of two dividing `i`. Repeatedly subtracting `lowbit` from a
+//! prefix length visits the disjoint slots that make up that prefix, and
+//! repeatedly adding `lowbit` to a position visits every slot whose block
+//! contains it, which is what an update has to fix.
+//!
+//! - Point add: O(log n)
+//! - Prefix sum and range sum: O(log n)
+//! - Build from a slice: O(n)
+//! - Space: O(n)
 
 /// A binary indexed tree over `i64` supporting point additions and prefix sums.
 ///
 /// Slot `i` (1-based) holds the sum of the `lowbit(i)` values that end at position `i`.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::collections::fenwick_tree::FenwickTree;
+///
+/// let mut counts = FenwickTree::with_len(5);
+/// counts.add(0, 2);
+/// counts.add(3, 5);
+/// assert_eq!(counts.prefix_sum(4), Some(7));
+/// assert_eq!(counts.range_sum(1, 4), Some(5));
+/// ```
 pub struct FenwickTree {
     tree: Vec<i64>,
 }
@@ -44,6 +69,17 @@ impl FenwickTree {
     }
 
     /// Adds `delta` to the value at `index`, returning `false` if `index` is out of range.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use algoforge::collections::fenwick_tree::FenwickTree;
+    ///
+    /// let mut tree = FenwickTree::with_len(3);
+    /// assert!(tree.add(1, 4));
+    /// assert!(!tree.add(3, 1));
+    /// assert_eq!(tree.range_sum(0, 3), Some(4));
+    /// ```
     pub fn add(&mut self, index: usize, delta: i64) -> bool {
         if index >= self.len() {
             return false;
