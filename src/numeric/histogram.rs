@@ -28,3 +28,44 @@ pub fn histogram(values: &[f64], bins: usize) -> Option<Vec<usize>> {
     }
     Some(counts)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn empty_input_or_zero_bins_give_none() {
+        assert_eq!(histogram(&[], 4), None);
+        assert_eq!(histogram(&[1.0], 0), None);
+    }
+
+    #[test]
+    fn spreads_consecutive_integers_evenly() {
+        let values: Vec<f64> = (0..10).map(f64::from).collect();
+        assert_eq!(histogram(&values, 5), Some(vec![2, 2, 2, 2, 2]));
+    }
+
+    #[test]
+    fn maximum_lands_in_last_bin() {
+        assert_eq!(histogram(&[0.0, 10.0], 2), Some(vec![1, 1]));
+    }
+
+    #[test]
+    fn constant_data_fills_first_bin() {
+        assert_eq!(histogram(&[3.0, 3.0, 3.0], 4), Some(vec![3, 0, 0, 0]));
+    }
+
+    #[test]
+    fn counts_sum_to_number_of_values() {
+        let mut x: u64 = 5;
+        let values: Vec<f64> = (0..500)
+            .map(|_| {
+                x = x.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1);
+                (x >> 40) as f64
+            })
+            .collect();
+        let counts = histogram(&values, 7).unwrap();
+        assert_eq!(counts.len(), 7);
+        assert_eq!(counts.iter().sum::<usize>(), 500);
+    }
+}
