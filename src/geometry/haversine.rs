@@ -5,12 +5,16 @@ type Point = (f64, f64);
 
 /// Returns the great-circle distance between `from` and `to` on a sphere of
 /// the given `radius`.
+///
+/// Rounding can push the intermediate term slightly above 1 for antipodal
+/// points, so it is clamped to `[0, 1]` to keep the result finite.
 pub fn haversine_distance(from: Point, to: Point, radius: f64) -> f64 {
     let (lat1, lon1) = (from.0.to_radians(), from.1.to_radians());
     let (lat2, lon2) = (to.0.to_radians(), to.1.to_radians());
     let d_lat = lat2 - lat1;
     let d_lon = lon2 - lon1;
     let a = (d_lat / 2.0).sin().powi(2) + lat1.cos() * lat2.cos() * (d_lon / 2.0).sin().powi(2);
+    let a = a.clamp(0.0, 1.0);
     2.0 * radius * a.sqrt().atan2((1.0 - a).sqrt())
 }
 
@@ -54,5 +58,19 @@ mod tests {
     fn pole_to_pole_is_half_circumference() {
         let d = haversine_distance((90.0, 0.0), (-90.0, 0.0), EARTH_RADIUS_KM);
         assert!((d - std::f64::consts::PI * EARTH_RADIUS_KM).abs() < 1e-6);
+    }
+
+    #[test]
+    fn antipodal_points_stay_finite() {
+        let half_circle = std::f64::consts::PI * EARTH_RADIUS_KM;
+        for i in -8..=8 {
+            for j in -8..=8 {
+                let lat = f64::from(i) * 9.7;
+                let lon = f64::from(j) * 11.3;
+                let d = haversine_distance((lat, lon), (-lat, lon + 180.0), EARTH_RADIUS_KM);
+                assert!(d.is_finite());
+                assert!((d - half_circle).abs() < 1e-3);
+            }
+        }
     }
 }
