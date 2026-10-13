@@ -114,3 +114,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `cipher::beaufort`: Beaufort cipher
 - `collections::binary_search_tree`: Binary search tree
 - `searching::sentinel_linear_search`: Sentinel linear search
+- `bits::count_leading_zeros`: Count leading zeros
