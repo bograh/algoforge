@@ -33,3 +33,38 @@ fn nibble(c: u8) -> Option<u8> {
         _ => None,
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn encodes_known_bytes() {
+        assert_eq!(encode(b"\x00\xffAz"), "00ff417a");
+        assert_eq!(encode(b""), "");
+    }
+
+    #[test]
+    fn decodes_known_text() {
+        assert_eq!(decode("00ff417a"), Some(vec![0x00, 0xff, 0x41, 0x7a]));
+    }
+
+    #[test]
+    fn accepts_mixed_case_digits() {
+        assert_eq!(decode("DeadBEEF"), Some(vec![0xde, 0xad, 0xbe, 0xef]));
+    }
+
+    #[test]
+    fn rejects_odd_length_and_non_hex_characters() {
+        assert_eq!(decode("abc"), None);
+        assert_eq!(decode("zz"), None);
+        assert_eq!(decode("0x"), None);
+        assert_eq!(decode("a "), None);
+    }
+
+    #[test]
+    fn round_trips_every_byte_value() {
+        let data: Vec<u8> = (0..=255).collect();
+        assert_eq!(decode(&encode(&data)), Some(data));
+    }
+}
