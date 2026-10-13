@@ -31,6 +31,7 @@
 - [`next_power_of_two`](../src/bits/next_power_of_two.rs): Smallest power of two that is at least a value, found from the leading-zero count; O(1), returns None on overflow.
 - [`popcount`](../src/bits/popcount.rs): Counts set bits in a u64; Kernighan's loop runs once per set bit, and the SWAR form runs in constant time.
 - [`reverse_bits`](../src/bits/reverse_bits.rs): Reverses the bit order of a u32; bit-by-bit in O(32), then mask-and-swap in O(log 32) steps with no branches.
+- [`single_number`](../src/bits/single_number.rs): Finds the one value that is not repeated, when every other value appears twice, by XOR-ing everything; O(n) time, O(1) space.
 
 ## graph
 
