@@ -1,4 +1,12 @@
 //! Axis-aligned bounding box of a point set.
+//!
+//! The box is found in one pass by tracking the running minimum and maximum of
+//! each coordinate. Corners are inclusive, so a single point yields a zero-size
+//! box. Inputs containing NaN or infinite coordinates are rejected because
+//! `f64::min` and `f64::max` would otherwise silently ignore them.
+//!
+//! - Time: O(n)
+//! - Space: O(1) beyond the input
 
 /// An axis-aligned box with inclusive corners.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -18,6 +26,17 @@ impl BoundingBox {
 
 /// Returns the smallest box containing every point, or `None` if `points` is
 /// empty or contains a NaN or infinite coordinate.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::geometry::bounding_box::bounding_box;
+///
+/// let bb = bounding_box(&[(1.0, 5.0), (-2.0, 3.0), (4.0, -1.0)]).unwrap();
+/// assert_eq!((bb.min_x, bb.min_y, bb.max_x, bb.max_y), (-2.0, -1.0, 4.0, 5.0));
+/// assert!(bb.contains((0.0, 0.0)));
+/// assert!(!bb.contains((5.0, 0.0)));
+/// ```
 pub fn bounding_box(points: &[(f64, f64)]) -> Option<BoundingBox> {
     if points
         .iter()
