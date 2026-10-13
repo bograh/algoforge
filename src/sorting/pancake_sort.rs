@@ -1,13 +1,49 @@
 //! Pancake sort.
+//!
+//! Named after a cook who sorts a stack of pancakes by size. The only allowed
+//! operation is flipping the top `k` pancakes, which here means reversing a prefix
+//! of the slice. Each pass finds the largest unsorted element, flips it to the
+//! front if needed, and then flips it down to the end of the unsorted region. The
+//! unsorted region shrinks by one each pass.
+//!
+//! The algorithm is useful where the only available primitive is reversal, such as
+//! certain hardware or network protocols. It is not efficient for ordinary arrays,
+//! where a comparison-based sort is cheaper, but the flip count is bounded: at
+//! most two flips per element.
+//!
+//! - Time: O(n^2) comparisons and reversals
+//! - Space: O(1)
+//! - Flips: at most 2(n - 1)
+//! - Stable: no
 
 use std::cmp::Ordering;
 
 /// Sorts a slice in ascending order using only prefix reversals ("flips").
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::sorting::pancake_sort::pancake_sort;
+///
+/// let mut v = vec![3, 6, 1, 5, 2, 4];
+/// pancake_sort(&mut v);
+/// assert_eq!(v, [1, 2, 3, 4, 5, 6]);
+/// ```
 pub fn pancake_sort<T: Ord>(data: &mut [T]) {
     pancake_sort_by(data, |a, b| a.cmp(b));
 }
 
 /// Sorts a slice with a custom comparator using pancake sort.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::sorting::pancake_sort::pancake_sort_by;
+///
+/// let mut v = vec![2, 8, 4];
+/// pancake_sort_by(&mut v, |a, b| b.cmp(a));
+/// assert_eq!(v, [8, 4, 2]);
+/// ```
 pub fn pancake_sort_by<T, F>(data: &mut [T], compare: F)
 where
     F: FnMut(&T, &T) -> Ordering,
@@ -18,6 +54,15 @@ where
 /// Sorts a slice in ascending order and returns the number of flips performed.
 ///
 /// Each pass uses at most two flips, so the result is at most `2 * (len - 1)`.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::sorting::pancake_sort::pancake_sort_count_flips;
+///
+/// let mut v = vec![1, 2, 3];
+/// assert_eq!(pancake_sort_count_flips(&mut v), 0);
+/// ```
 pub fn pancake_sort_count_flips<T: Ord>(data: &mut [T]) -> usize {
     pancake_sort_core(data, |a, b| a.cmp(b))
 }
