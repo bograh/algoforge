@@ -30,6 +30,50 @@ pub fn determinant(a: &[Vec<f64>]) -> Option<f64> {
     Some(det)
 }
 
+/// Exact determinant of an integer matrix using the Bareiss algorithm.
+///
+/// Every intermediate value is an exact minor of the input, so the division
+/// in each step is exact and no rounding occurs. Arithmetic is done in `i128`
+/// with checked operations. Returns `None` if `a` is not square or an
+/// intermediate value overflows.
+pub fn determinant_exact(a: &[Vec<i64>]) -> Option<i128> {
+    let n = a.len();
+    if a.iter().any(|row| row.len() != n) {
+        return None;
+    }
+    let mut m: Vec<Vec<i128>> = a
+        .iter()
+        .map(|row| row.iter().map(|&v| i128::from(v)).collect())
+        .collect();
+    let mut sign: i128 = 1;
+    let mut prev: i128 = 1;
+    for k in 0..n {
+        if m[k][k] == 0 {
+            let swap_with = (k + 1..n).find(|&i| m[i][k] != 0);
+            match swap_with {
+                Some(i) => {
+                    m.swap(k, i);
+                    sign = -sign;
+                }
+                None => return Some(0),
+            }
+        }
+        let pivot = m[k][k];
+        let pivot_row = m[k].clone();
+        for row in m.iter_mut().skip(k + 1) {
+            let factor = row[k];
+            for (value, &p) in row[k + 1..].iter_mut().zip(&pivot_row[k + 1..]) {
+                let lhs = value.checked_mul(pivot)?;
+                let rhs = factor.checked_mul(p)?;
+                *value = lhs.checked_sub(rhs)?.checked_div(prev)?;
+            }
+        }
+        prev = pivot;
+    }
+    let last = m.last().and_then(|row| row.last()).copied().unwrap_or(1);
+    Some(sign * last)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -88,5 +132,25 @@ mod tests {
     #[test]
     fn non_square_gives_none() {
         assert_eq!(determinant(&[vec![1.0, 2.0, 3.0]]), None);
+    }
+
+    #[test]
+    fn exact_matches_float_on_integer_matrix() {
+        let a = vec![vec![6, 1, 1], vec![4, -2, 5], vec![2, 8, 7]];
+        assert_eq!(determinant_exact(&a), Some(-306));
+    }
+
+    #[test]
+    fn exact_handles_zero_leading_entry() {
+        let a = vec![vec![0, 2, 1], vec![1, 0, 3], vec![4, 5, 0]];
+        assert_eq!(determinant_exact(&a), Some(29));
+    }
+
+    #[test]
+    fn exact_detects_overflow() {
+        // The diagonal product of three i64::MAX values does not fit in i128.
+        let max = i64::MAX;
+        let a = vec![vec![max, 0, 0], vec![0, max, 0], vec![0, 0, max]];
+        assert_eq!(determinant_exact(&a), None);
     }
 }
