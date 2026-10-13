@@ -51,3 +51,49 @@ fn intersect(s: Point, e: Point, a: Point, b: Point) -> Point {
     let t = ss / (ss - se);
     (s.0 + (e.0 - s.0) * t, s.1 + (e.1 - s.1) * t)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn area(polygon: &[Point]) -> f64 {
+        let n = polygon.len();
+        let twice: f64 = (0..n)
+            .map(|i| {
+                let (x0, y0) = polygon[i];
+                let (x1, y1) = polygon[(i + 1) % n];
+                x0 * y1 - x1 * y0
+            })
+            .sum();
+        twice.abs() / 2.0
+    }
+
+    const SQUARE: [Point; 4] = [(0.0, 0.0), (2.0, 0.0), (2.0, 2.0), (0.0, 2.0)];
+
+    #[test]
+    fn overlapping_squares_share_a_unit_square() {
+        let clip = [(1.0, 1.0), (3.0, 1.0), (3.0, 3.0), (1.0, 3.0)];
+        let result = clip_polygon(&SQUARE, &clip);
+        assert!((area(&result) - 1.0).abs() < 1e-9);
+    }
+
+    #[test]
+    fn subject_inside_clip_is_unchanged() {
+        let clip = [(-1.0, -1.0), (3.0, -1.0), (3.0, 3.0), (-1.0, 3.0)];
+        let result = clip_polygon(&SQUARE, &clip);
+        assert!((area(&result) - 4.0).abs() < 1e-9);
+    }
+
+    #[test]
+    fn disjoint_subject_clips_to_nothing() {
+        let clip = [(10.0, 10.0), (11.0, 10.0), (11.0, 11.0), (10.0, 11.0)];
+        assert!(clip_polygon(&SQUARE, &clip).is_empty());
+    }
+
+    #[test]
+    fn triangle_clip_cuts_the_square() {
+        let triangle = [(0.0, 0.0), (2.0, 0.0), (0.0, 2.0)];
+        let result = clip_polygon(&SQUARE, &triangle);
+        assert!((area(&result) - 2.0).abs() < 1e-9);
+    }
+}
