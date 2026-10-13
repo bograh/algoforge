@@ -1,9 +1,33 @@
 //! Horner's rule for polynomial evaluation.
+//!
+//! A polynomial of degree `n` written in power form needs `n` powers of `x`, and
+//! evaluating each term separately costs about `2n` multiplications. Horner's rule
+//! nests the expression instead: `c0 + x (c1 + x (c2 + ...))`. That takes exactly
+//! `n` multiplications and `n` additions, and it stays stable because it never
+//! forms large powers of `x` on their own.
+//!
+//! Coefficients are given from the constant term upward. The loop walks them from
+//! the top, so each step folds the next coefficient into the running value.
+//! [`horner_with_derivative`] runs a second accumulator alongside, giving the
+//! derivative for free, which is useful in Newton-type root finders.
+//!
+//! - Time: O(n) for `n` coefficients
+//! - Space: O(1)
 
 /// Evaluates the polynomial `c0 + c1 x + c2 x^2 + ...` at `x`, where
 /// `coefficients` lists `c0, c1, ...` from the constant term upward.
 ///
 /// Returns `None` if `coefficients` is empty.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::numeric::horner::horner;
+///
+/// // 1 + 2x + 3x^2 at x = 2.
+/// assert_eq!(horner(&[1.0, 2.0, 3.0], 2.0), Some(17.0));
+/// assert_eq!(horner(&[], 2.0), None);
+/// ```
 pub fn horner(coefficients: &[f64], x: f64) -> Option<f64> {
     if coefficients.is_empty() {
         return None;
@@ -16,6 +40,16 @@ pub fn horner(coefficients: &[f64], x: f64) -> Option<f64> {
 /// Returns `(p(x), p'(x))`, or `None` if `coefficients` is empty. The derivative
 /// comes from a second Horner accumulator, so it costs one extra multiply-add per
 /// coefficient, and it is what Newton's method needs.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::numeric::horner::horner_with_derivative;
+///
+/// // p(x) = x^3 - x, so p(-2) = -6 and p'(-2) = 11.
+/// let (value, slope) = horner_with_derivative(&[0.0, -1.0, 0.0, 1.0], -2.0).unwrap();
+/// assert_eq!((value, slope), (-6.0, 11.0));
+/// ```
 pub fn horner_with_derivative(coefficients: &[f64], x: f64) -> Option<(f64, f64)> {
     if coefficients.is_empty() {
         return None;
