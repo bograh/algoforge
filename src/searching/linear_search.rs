@@ -1,8 +1,16 @@
 //! Linear search.
 
+/// Returns the index of the first element for which `pred` is true, if any.
+pub fn linear_search_by<T, F>(data: &[T], pred: F) -> Option<usize>
+where
+    F: FnMut(&T) -> bool,
+{
+    data.iter().position(pred)
+}
+
 /// Returns the index of the first element equal to `target`, if any.
 pub fn linear_search<T: PartialEq>(data: &[T], target: &T) -> Option<usize> {
-    data.iter().position(|x| x == target)
+    linear_search_by(data, |x| x == target)
 }
 
 #[cfg(test)]
@@ -29,5 +37,10 @@ mod tests {
     fn works_on_strings() {
         let words = ["ant", "bee", "cat"];
         assert_eq!(linear_search(&words, &"cat"), Some(2));
+    }
+    #[test]
+    fn by_predicate_finds_first_match() {
+        assert_eq!(linear_search_by(&[3, 8, 12, 5], |x| *x > 10), Some(2));
+        assert_eq!(linear_search_by(&[3, 8], |x| *x > 10), None);
     }
 }
