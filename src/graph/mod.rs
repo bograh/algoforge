@@ -8,6 +8,7 @@ pub mod dfs;
 pub mod dijkstra;
 pub mod floyd_warshall;
 pub mod johnson;
+pub mod kruskal_mst;
 pub mod prim_mst;
 pub mod topological_sort_dfs;
 pub mod topological_sort_kahn;
