@@ -208,6 +208,7 @@
 - [`rod_cutting`](../src/dp/rod_cutting.rs): Maximum revenue from cutting a rod into priced pieces; O(n^2) time and O(n) space.
 - [`subset_sum`](../src/dp/subset_sum.rs): Decides whether some subset of non-negative integers hits a target, O(n * target) time with an O(target) decision table.
 - [`unbounded_knapsack`](../src/dp/unbounded_knapsack.rs): Maximum value from unlimited copies of weighted items under a capacity; O(n * W) time and O(W) space.
+- [`unique_paths`](../src/dp/unique_paths.rs): Counts right-and-down routes across a grid, optionally avoiding blocked cells, in O(rows * cols) time and O(cols) space.
 - [`word_break`](../src/dp/word_break.rs): Checks whether a string splits into dictionary words and recovers a split, O(n^2) substring checks with hashed lookups.
 
 ## collections
