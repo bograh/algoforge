@@ -1,18 +1,32 @@
 //! Point-in-polygon test with ray casting.
 
-/// Returns `true` if `point` lies inside the polygon given by its vertices.
+/// Returns `true` if `point` lies on the segment from `a` to `b`, endpoints
+/// included.
+fn on_edge(point: (f64, f64), a: (f64, f64), b: (f64, f64)) -> bool {
+    let cross = (b.0 - a.0) * (point.1 - a.1) - (b.1 - a.1) * (point.0 - a.0);
+    cross == 0.0
+        && (a.0.min(b.0)..=a.0.max(b.0)).contains(&point.0)
+        && (a.1.min(b.1)..=a.1.max(b.1)).contains(&point.1)
+}
+
+/// Returns `true` if `point` lies inside the polygon or on its boundary.
 ///
 /// Casts a horizontal ray to the right of `point` and counts how many polygon
-/// edges it crosses. An odd count means the point is inside. The polygon is
-/// closed implicitly from the last vertex back to the first.
+/// edges it crosses. An odd count means the point is inside. Points on the
+/// boundary are checked first and count as inside. The polygon is closed
+/// implicitly from the last vertex back to the first.
 pub fn point_in_polygon(point: (f64, f64), polygon: &[(f64, f64)]) -> bool {
     let (x, y) = point;
     let n = polygon.len();
     if n < 3 {
         return false;
     }
+    let edges = || polygon.iter().zip(polygon.iter().cycle().skip(n - 1));
+    if edges().any(|(&a, &b)| on_edge(point, b, a)) {
+        return true;
+    }
     let mut inside = false;
-    for (&(xi, yi), &(xj, yj)) in polygon.iter().zip(polygon.iter().cycle().skip(n - 1)) {
+    for (&(xi, yi), &(xj, yj)) in edges() {
         // The edge straddles the ray's height, so the crossing x is well defined.
         if (yi > y) != (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi {
             inside = !inside;
@@ -58,5 +72,24 @@ mod tests {
     fn degenerate_polygon_contains_nothing() {
         assert!(!point_in_polygon((0.0, 0.0), &[]));
         assert!(!point_in_polygon((0.0, 0.0), &[(0.0, 0.0), (1.0, 1.0)]));
+    }
+
+    #[test]
+    fn edge_points_count_as_inside() {
+        assert!(point_in_polygon((2.0, 0.0), &SQUARE));
+        assert!(point_in_polygon((4.0, 3.0), &SQUARE));
+    }
+
+    #[test]
+    fn vertices_count_as_inside() {
+        assert!(point_in_polygon((0.0, 0.0), &SQUARE));
+        assert!(point_in_polygon((4.0, 4.0), &SQUARE));
+    }
+
+    #[test]
+    fn boundary_of_concave_notch_is_inside() {
+        let notched = [(0.0, 0.0), (4.0, 0.0), (4.0, 4.0), (2.0, 1.0), (0.0, 4.0)];
+        // Lies on the notch edge from (4, 4) to (2, 1).
+        assert!(point_in_polygon((3.0, 2.5), &notched));
     }
 }
