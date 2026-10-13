@@ -5,6 +5,7 @@ pub mod adjacency_list;
 pub mod bellman_ford;
 pub mod bfs;
 pub mod boruvka_mst;
+pub mod bridges;
 pub mod dfs;
 pub mod dijkstra;
 pub mod floyd_warshall;
