@@ -156,6 +156,7 @@
 - [`binomial`](../src/math/binomial.rs): Binomial coefficients via the multiplicative formula with exact intermediate division; O(min(k, n-k)) time, O(1) space.
 - [`catalan`](../src/math/catalan.rs): Catalan numbers via the exact recurrence C(k+1) = C(k) * 2(2k+1) / (k+2); O(n) time, O(1) space.
 - [`chinese_remainder`](../src/math/chinese_remainder.rs): Combines congruences x ≡ a (mod m) into one solution modulo their lcm, allowing non-coprime moduli; O(k log m) time for k congruences, O(1) space.
+- [`collatz`](../src/math/collatz.rs): Step count of the Collatz map until reaching 1, with overflow reported as None; O(steps) time, O(1) space.
 - [`combinations`](../src/math/combinations.rs): All k-element subsets of a slice in lexicographic order of positions, by pruned backtracking; O(k * C(n, k)) time.
 - [`euler_totient`](../src/math/euler_totient.rs): Euler's totient by trial-division factorisation in O(sqrt(n)) time, plus a sieve that tabulates phi up to a limit in O(limit log log limit).
 - [`extended_gcd`](../src/math/extended_gcd.rs): Bezout coefficients via the extended Euclidean algorithm, plus linear Diophantine solving; O(log min(a, b)) time, O(1) space.
