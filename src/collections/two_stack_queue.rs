@@ -61,3 +61,57 @@ impl<T> Default for TwoStackQueue<T> {
         Self::new()
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn empty_queue() {
+        let mut queue: TwoStackQueue<i32> = TwoStackQueue::new();
+        assert!(queue.is_empty());
+        assert_eq!(queue.dequeue(), None);
+        assert_eq!(queue.peek(), None);
+    }
+
+    #[test]
+    fn values_come_out_in_arrival_order() {
+        let mut queue = TwoStackQueue::new();
+        for value in 1..=4 {
+            queue.enqueue(value);
+        }
+        let drained: Vec<i32> = std::iter::from_fn(|| queue.dequeue()).collect();
+        assert_eq!(drained, [1, 2, 3, 4]);
+    }
+
+    #[test]
+    fn interleaved_operations_keep_fifo_order() {
+        let mut queue = TwoStackQueue::new();
+        queue.enqueue('a');
+        queue.enqueue('b');
+        assert_eq!(queue.dequeue(), Some('a'));
+        queue.enqueue('c');
+        assert_eq!(queue.dequeue(), Some('b'));
+        assert_eq!(queue.dequeue(), Some('c'));
+        assert_eq!(queue.dequeue(), None);
+    }
+
+    #[test]
+    fn peek_shows_the_front_without_removing_it() {
+        let mut queue = TwoStackQueue::new();
+        queue.enqueue(10);
+        queue.enqueue(20);
+        assert_eq!(queue.peek(), Some(&10));
+        assert_eq!(queue.len(), 2);
+    }
+
+    #[test]
+    fn len_counts_both_stacks() {
+        let mut queue = TwoStackQueue::default();
+        queue.enqueue(1);
+        queue.enqueue(2);
+        queue.dequeue();
+        queue.enqueue(3);
+        assert_eq!(queue.len(), 2);
+    }
+}
