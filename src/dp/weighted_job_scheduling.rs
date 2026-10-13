@@ -1,10 +1,33 @@
 //! Weighted job scheduling.
-
+//!
+//! Picks a set of non-overlapping jobs that maximises total weight. Jobs are sorted
+//! by finish time, so the best total for the first `k` jobs either skips job `k` or
+//! takes it together with the best total over the jobs that finish before it starts.
+//! A binary search finds that cut-off point, which is what makes the DP fast.
+//!
+//! - Time: O(n log n), dominated by the sort and the binary searches
+//! - Space: O(n)
 /// Returns the greatest total weight of pairwise non-overlapping jobs, and one set of
 /// those jobs as indices into `jobs`, in order of start time.
 ///
 /// Each job is `(start, end, weight)` and occupies the half-open interval `[start, end)`.
 /// Jobs with `start >= end` occupy no time and are ignored.
+/// Returns the greatest total weight of pairwise non-overlapping jobs, and one set of
+/// those jobs as indices into `jobs`, in order of start time.
+///
+/// Each job is `(start, end, weight)` and occupies the half-open interval `[start, end)`.
+/// Jobs with `start >= end` occupy no time and are ignored.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::dp::weighted_job_scheduling::max_weight_schedule;
+///
+/// let jobs = [(1, 4, 3), (3, 6, 4), (5, 8, 2)];
+/// let (total, chosen) = max_weight_schedule(&jobs);
+/// assert_eq!(total, 5);
+/// assert_eq!(chosen, [0, 2]);
+/// ```
 pub fn max_weight_schedule(jobs: &[(u64, u64, u64)]) -> (u64, Vec<usize>) {
     // Only jobs with a real duration take part; sort them by finish time.
     let mut order: Vec<usize> = (0..jobs.len()).filter(|&i| jobs[i].0 < jobs[i].1).collect();
@@ -49,6 +72,14 @@ pub fn max_weight_schedule(jobs: &[(u64, u64, u64)]) -> (u64, Vec<usize>) {
 ///
 /// Each job is `(start, end, weight)` and occupies the half-open interval `[start, end)`.
 /// Jobs with `start >= end` occupy no time and are ignored.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::dp::weighted_job_scheduling::max_weight;
+///
+/// assert_eq!(max_weight(&[(1, 2, 50), (2, 100, 200)]), 250);
+/// ```
 pub fn max_weight(jobs: &[(u64, u64, u64)]) -> u64 {
     max_weight_schedule(jobs).0
 }
