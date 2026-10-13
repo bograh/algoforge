@@ -93,6 +93,7 @@
 - [`longest_common_prefix`](../src/strings/longest_common_prefix.rs): Longest prefix shared by a list of strings, found by shrinking the first word, O(S) time and O(1) extra space.
 - [`longest_common_substring`](../src/strings/longest_common_substring.rs): Longest contiguous run shared by two sequences via rolling-row dynamic programming, O(n * m) time and O(m) space.
 - [`manacher`](../src/strings/manacher.rs): Linear-time longest palindromic substring using mirrored radii, O(n) time and O(n) space.
+- [`palindrome`](../src/strings/palindrome.rs): Two-pointer palindrome tests for slices and phrases, O(n) time with early exit on the first mismatch.
 - [`rabin_karp`](../src/strings/rabin_karp.rs): Substring search with a rolling polynomial hash, O(n + m) expected time and O(1) extra space.
 - [`suffix_array`](../src/strings/suffix_array.rs): Lexicographically sorted suffix start positions by prefix doubling, O(n log^2 n) time and O(n) space.
 - [`z_function`](../src/strings/z_function.rs): Linear-time Z-array construction and pattern search, O(n + m) time and O(n + m) space.

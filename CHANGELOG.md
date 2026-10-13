@@ -150,3 +150,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `searching::find_peak_element`: Find peak element
 - `graph::tarjan_scc`: Tarjan's strongly connected components
 - `geometry::point_segment_distance`: Point to segment distance
+- `strings::palindrome`: Palindrome check
