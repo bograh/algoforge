@@ -36,6 +36,26 @@ impl<T> ArenaList<T> {
         }
     }
 
+    /// Creates an empty list with room for `capacity` nodes before the arena grows.
+    pub fn with_capacity(capacity: usize) -> Self {
+        Self {
+            nodes: Vec::with_capacity(capacity),
+            head: None,
+            tail: None,
+            free: None,
+            len: 0,
+        }
+    }
+
+    /// Removes every element. Storage is kept for reuse by later pushes.
+    pub fn clear(&mut self) {
+        self.nodes.clear();
+        self.head = None;
+        self.tail = None;
+        self.free = None;
+        self.len = 0;
+    }
+
     /// Returns the number of elements.
     pub fn len(&self) -> usize {
         self.len
@@ -239,5 +259,28 @@ mod tests {
         assert_eq!(list.back(), Some(&20));
         assert_eq!(list.pop_front(), Some(20));
         assert!(list.is_empty());
+    }
+
+    #[test]
+    fn with_capacity_starts_empty() {
+        let mut list = ArenaList::with_capacity(8);
+        assert!(list.is_empty());
+        list.push_back('x');
+        assert_eq!(list.front(), Some(&'x'));
+    }
+
+    #[test]
+    fn clear_then_refill_reuses_storage() {
+        let mut list = ArenaList::new();
+        for value in 0..5 {
+            list.push_back(value);
+        }
+        list.clear();
+        assert!(list.is_empty());
+        assert_eq!(list.pop_front(), None);
+        list.push_front(9);
+        list.push_back(10);
+        assert_eq!(list.iter().copied().collect::<Vec<_>>(), [9, 10]);
+        assert_eq!(list.len(), 2);
     }
 }
