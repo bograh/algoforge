@@ -1,9 +1,30 @@
 //! Simple moving average of a series.
+//!
+//! A simple moving average (SMA) replaces each point with the mean of the last `w`
+//! values, which smooths short-term noise while keeping the overall trend. The
+//! output has `n - w + 1` values, one per full window, so no padding is invented.
+//!
+//! Averaging each window from scratch costs O(n w). The implementation keeps a
+//! rolling sum instead: each new window adds the entering value and subtracts the
+//! leaving one, giving O(n) overall with a single running total.
+//!
+//! - Time: O(n)
+//! - Space: O(n) for the output
 
 /// Returns the simple moving average of `data` over windows of length `window`.
 ///
 /// The result has `data.len() - window + 1` values. Returns `None` if `window` is
 /// zero or longer than `data`.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::numeric::moving_average::simple_moving_average;
+///
+/// let sma = simple_moving_average(&[1.0, 2.0, 3.0, 4.0, 5.0], 2).unwrap();
+/// assert_eq!(sma, vec![1.5, 2.5, 3.5, 4.5]);
+/// assert_eq!(simple_moving_average(&[1.0], 2), None);
+/// ```
 pub fn simple_moving_average(data: &[f64], window: usize) -> Option<Vec<f64>> {
     if window == 0 || window > data.len() {
         return None;
