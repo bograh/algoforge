@@ -1,7 +1,41 @@
 //! Burrows-Wheeler transform over bytes.
+//!
+//! The transform writes out every cyclic rotation of the input in sorted
+//! order and keeps the last byte of each row. Rotations that share a long
+//! prefix sort next to each other, and their preceding bytes often match, so
+//! the output tends to contain long runs of equal bytes. That makes it a good
+//! front end for run-length or move-to-front coding, as in bzip2.
+//!
+//! No end-of-text marker is needed. The encoder returns the row where the
+//! original text ended up, and the decoder needs that row to start walking
+//! the LF mapping backwards.
+//!
+//! How it works:
+//!
+//! - Encode: sort the rotations by prefix doubling. Each round doubles the
+//!   number of bytes the ranks describe, so the sort finishes in O(log n)
+//!   rounds.
+//! - Decode: build the first column with a counting sort, map each row to the
+//!   row of the preceding character (the LF mapping), and follow that mapping
+//!   from the primary row.
+//!
+//! - Time: O(n log^2 n) to encode, O(n + 256) to decode
+//! - Space: O(n) for both directions
 
 /// Returns the last column of the sorted rotations of `input`, together with
 /// the row index of the original text among those rotations.
+///
+/// Empty input gives an empty column and index `0`.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::strings::burrows_wheeler::bwt_encode;
+///
+/// let (last, primary) = bwt_encode(b"banana");
+/// assert_eq!(last, b"nnbaaa");
+/// assert_eq!(primary, 3);
+/// ```
 pub fn bwt_encode(input: &[u8]) -> (Vec<u8>, usize) {
     let n = input.len();
     if n == 0 {
@@ -17,6 +51,16 @@ pub fn bwt_encode(input: &[u8]) -> (Vec<u8>, usize) {
 }
 
 /// Inverts [`bwt_encode`]. Returns `None` if `primary` is not a valid row index.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::strings::burrows_wheeler::{bwt_decode, bwt_encode};
+///
+/// let (last, primary) = bwt_encode(b"mississippi");
+/// assert_eq!(bwt_decode(&last, primary).unwrap(), b"mississippi");
+/// assert_eq!(bwt_decode(&last, last.len()), None);
+/// ```
 pub fn bwt_decode(last: &[u8], primary: usize) -> Option<Vec<u8>> {
     if last.is_empty() {
         return (primary == 0).then(Vec::new);
