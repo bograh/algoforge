@@ -1,4 +1,19 @@
 //! Persistent stack.
+//!
+//! A stack that is never changed in place. `push` returns a new stack whose
+//! first node points at the old head, so the two versions share every node
+//! below the new top. Nodes are reference counted with `Rc`, and a node is
+//! freed once no stack refers to it.
+//!
+//! Dropping is iterative. A long chain is unlinked one node at a time, so
+//! dropping a stack of hundreds of thousands of values cannot overflow the
+//! call stack.
+//!
+//! - Push, pop, peek, len, is_empty and clone: O(1)
+//! - Iterating over every value: O(n)
+//! - Dropping the last reference to a chain of n nodes: O(n)
+//! - Space: O(1) extra per push, and versions share their common tail
+//! - Not `Send` or `Sync`, because `Rc` is not thread-safe
 
 use std::fmt;
 use std::rc::Rc;
@@ -11,6 +26,18 @@ struct Node<T> {
 }
 
 /// An immutable last-in, first-out stack that shares structure between versions.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::collections::persistent_stack::PersistentStack;
+///
+/// let base = PersistentStack::new().push(1).push(2);
+/// let extended = base.push(3);
+/// assert_eq!(base.peek(), Some(&2));
+/// assert_eq!(extended.peek(), Some(&3));
+/// assert_eq!(extended.len(), 3);
+/// ```
 pub struct PersistentStack<T> {
     head: Option<Rc<Node<T>>>,
 }
@@ -29,6 +56,17 @@ impl<T> PersistentStack<T> {
     /// Returns a new stack with `value` on top.
     ///
     /// `self` is not changed, and the new stack shares its nodes with it.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use algoforge::collections::persistent_stack::PersistentStack;
+    ///
+    /// let stack = PersistentStack::new().push("a");
+    /// let newer = stack.push("b");
+    /// assert_eq!(stack.len(), 1);
+    /// assert_eq!(newer.peek(), Some(&"b"));
+    /// ```
     pub fn push(&self, value: T) -> Self {
         let node = Node {
             value,
@@ -41,6 +79,17 @@ impl<T> PersistentStack<T> {
     }
 
     /// Returns the top value and the stack below it, or `None` if the stack is empty.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use algoforge::collections::persistent_stack::PersistentStack;
+    ///
+    /// let stack = PersistentStack::new().push('a').push('b');
+    /// let (top, rest) = stack.pop().unwrap();
+    /// assert_eq!(*top, 'b');
+    /// assert_eq!(rest.peek(), Some(&'a'));
+    /// ```
     pub fn pop(&self) -> Option<(&T, Self)> {
         let node = self.head.as_ref()?;
         let rest = Self {
