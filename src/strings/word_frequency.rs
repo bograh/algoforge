@@ -1,9 +1,24 @@
 //! Word frequency counting.
+//!
+//! Text is split on every non-alphabetic character, so punctuation and digits
+//! separate words. Counts go into a `BTreeMap`, which keeps the output in
+//! alphabetical order and makes results reproducible.
+//!
+//! - Time: O(n log w) for n characters and w distinct words
+//! - Space: O(w) for the counts
 
 use std::collections::BTreeMap;
 
 /// Counts how often each word occurs in `text`. Words are maximal runs of
 /// alphabetic characters, compared case-insensitively and stored lowercase.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::strings::word_frequency::count_words;
+///
+/// assert_eq!(count_words("the cat and the hat")["the"], 2);
+/// ```
 pub fn count_words(text: &str) -> BTreeMap<String, usize> {
     let mut counts = BTreeMap::new();
     for word in text.split(|c: char| !c.is_alphabetic()) {
@@ -17,6 +32,14 @@ pub fn count_words(text: &str) -> BTreeMap<String, usize> {
 
 /// Returns the `n` most frequent words, most frequent first. Ties are broken
 /// alphabetically so the order is deterministic.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::strings::word_frequency::top_words;
+///
+/// assert_eq!(top_words("b a b", 1), [("b".to_string(), 2)]);
+/// ```
 pub fn top_words(text: &str, n: usize) -> Vec<(String, usize)> {
     let mut ranked: Vec<(String, usize)> = count_words(text).into_iter().collect();
     ranked.sort_by(|(wa, ca), (wb, cb)| cb.cmp(ca).then_with(|| wa.cmp(wb)));
