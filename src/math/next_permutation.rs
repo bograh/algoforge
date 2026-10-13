@@ -1,8 +1,42 @@
 //! Next lexicographic permutation.
+//!
+//! Advances a slice to its successor in lexicographic order, in place. The
+//! algorithm works in three steps:
+//!
+//! 1. Find the rightmost *pivot*: the last position `i` with
+//!    `items[i] < items[i + 1]`. Everything to its right is in non-increasing
+//!    order.
+//! 2. Find the rightmost *successor* of the pivot value, which must be greater
+//!    than it, and swap the two.
+//! 3. Reverse the suffix after the pivot. That suffix was in non-increasing
+//!    order, so reversing gives the smallest arrangement for the new prefix.
+//!
+//! If no pivot exists, the slice is already the largest permutation. Repeated
+//! values are handled by the same rules, so each distinct arrangement is
+//! produced exactly once.
+//!
+//! - Time: O(n) per call
+//! - Space: O(1)
+//!
+//! Starting from the sorted slice and calling this repeatedly walks every
+//! distinct permutation in order.
 
 /// Rearranges `items` into the next permutation in lexicographic order.
 ///
 /// Returns `false` and leaves the slice unchanged if it is already the last permutation.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::math::next_permutation::next_permutation;
+///
+/// let mut v = [1, 2, 3];
+/// assert!(next_permutation(&mut v));
+/// assert_eq!(v, [1, 3, 2]);
+///
+/// let mut last = [3, 2, 1];
+/// assert!(!next_permutation(&mut last));
+/// ```
 pub fn next_permutation<T: Ord>(items: &mut [T]) -> bool {
     let len = items.len();
     if len < 2 {
