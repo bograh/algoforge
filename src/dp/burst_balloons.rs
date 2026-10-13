@@ -26,3 +26,61 @@ pub fn max_coins(balloons: &[u64]) -> u64 {
     }
     best[0][m - 1]
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Tries every burst order, which is exponential but fine for tiny inputs.
+    fn brute(balloons: &[u64]) -> u64 {
+        if balloons.is_empty() {
+            return 0;
+        }
+        let mut best = 0;
+        for i in 0..balloons.len() {
+            let left = if i == 0 { 1 } else { balloons[i - 1] };
+            let right = balloons.get(i + 1).copied().unwrap_or(1);
+            let mut rest = balloons.to_vec();
+            rest.remove(i);
+            best = best.max(left * balloons[i] * right + brute(&rest));
+        }
+        best
+    }
+
+    #[test]
+    fn empty_and_single() {
+        assert_eq!(max_coins(&[]), 0);
+        assert_eq!(max_coins(&[7]), 7);
+    }
+
+    #[test]
+    fn two_balloons() {
+        assert_eq!(max_coins(&[1, 5]), 10);
+    }
+
+    #[test]
+    fn classic_example() {
+        assert_eq!(max_coins(&[3, 1, 5, 8]), 167);
+    }
+
+    #[test]
+    fn zeros_earn_nothing() {
+        assert_eq!(max_coins(&[0, 0, 0]), 0);
+    }
+
+    #[test]
+    fn matches_brute_force_on_small_inputs() {
+        let mut state: u64 = 42;
+        for len in 0..=6 {
+            let balloons: Vec<u64> = (0..len)
+                .map(|_| {
+                    state = state
+                        .wrapping_mul(6_364_136_223_846_793_005)
+                        .wrapping_add(1_442_695_040_888_963_407);
+                    (state >> 33) % 10
+                })
+                .collect();
+            assert_eq!(max_coins(&balloons), brute(&balloons), "{balloons:?}");
+        }
+    }
+}
