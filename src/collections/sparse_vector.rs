@@ -146,3 +146,85 @@ impl SparseVector {
         self.entries.binary_search_by_key(&index, |&(i, _)| i)
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn vector(dimension: usize, pairs: &[(usize, i64)]) -> SparseVector {
+        let mut v = SparseVector::with_dimension(dimension);
+        for &(index, value) in pairs {
+            assert!(v.set(index, value));
+        }
+        v
+    }
+
+    #[test]
+    fn new_vector_is_all_zero() {
+        let v = SparseVector::with_dimension(5);
+        assert_eq!(v.len(), 5);
+        assert!(!v.is_empty());
+        assert_eq!(v.nnz(), 0);
+        assert_eq!(v.get(3), Some(0));
+        assert_eq!(v.get(5), None);
+        assert!(SparseVector::with_dimension(0).is_empty());
+    }
+
+    #[test]
+    fn set_and_get_round_trip() {
+        let mut v = SparseVector::with_dimension(10);
+        assert!(v.set(2, 7));
+        assert!(v.set(9, -1));
+        assert_eq!(v.get(2), Some(7));
+        assert_eq!(v.get(9), Some(-1));
+        assert_eq!(v.nnz(), 2);
+        assert!(!v.set(10, 4));
+        assert_eq!(v.nnz(), 2);
+        assert!(v.set(2, 0));
+        assert_eq!(v.get(2), Some(0));
+        assert_eq!(v.nnz(), 1);
+    }
+
+    #[test]
+    fn iter_yields_non_zero_entries_in_index_order() {
+        let v = vector(8, &[(6, 1), (0, 4), (3, -2)]);
+        let items: Vec<(usize, i64)> = v.iter().map(|(i, &x)| (i, x)).collect();
+        assert_eq!(items, [(0, 4), (3, -2), (6, 1)]);
+    }
+
+    #[test]
+    fn dot_product_matches_the_dense_result() {
+        let a = vector(6, &[(0, 2), (3, -1), (5, 4)]);
+        let b = vector(6, &[(3, 5), (4, 9), (5, -2)]);
+        // -1 * 5 + 4 * -2
+        assert_eq!(a.dot(&b), Some(-13));
+        assert_eq!(a.dot(&SparseVector::with_dimension(6)), Some(0));
+    }
+
+    #[test]
+    fn add_merges_entries_and_drops_cancelled_ones() {
+        let a = vector(5, &[(1, 3), (4, 2)]);
+        let b = vector(5, &[(1, -3), (2, 5), (4, 1)]);
+        let sum = a.add(&b).unwrap();
+        assert_eq!(sum.get(1), Some(0));
+        assert_eq!(sum.get(2), Some(5));
+        assert_eq!(sum.get(4), Some(3));
+        assert_eq!(sum.nnz(), 2);
+    }
+
+    #[test]
+    fn mismatched_dimensions_are_rejected() {
+        let a = SparseVector::with_dimension(3);
+        let b = SparseVector::with_dimension(4);
+        assert_eq!(a.add(&b), None);
+        assert_eq!(a.dot(&b), None);
+    }
+
+    #[test]
+    fn overflow_is_reported_as_none() {
+        let big = vector(2, &[(0, i64::MAX)]);
+        let one = vector(2, &[(0, 1)]);
+        assert_eq!(big.add(&one), None);
+        assert_eq!(big.dot(&big), None);
+    }
+}
