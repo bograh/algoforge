@@ -1,9 +1,33 @@
 //! Linear congruential pseudo-random number generator.
+//!
+//! An LCG advances a 64-bit state by `state = a * state + c (mod 2^64)` and returns
+//! the new state. Because the modulus is a power of two, the low bits of the state
+//! repeat with short periods, so this generator uses the high bits for output. The
+//! constants `a = 6364136223846793005` and `c = 1442695040888963407` are Knuth's
+//! MMIX multiplier and increment, which give the full period of `2^64` for the
+//! state.
+//!
+//! This generator is fast and reproducible, which suits simulations and tests. It
+//! is not suitable for cryptography, because the sequence is fully determined by
+//! the seed and a few outputs reveal the state.
+//!
+//! - Time: O(1) per value, [`Lcg::next_below`] O(1) expected
+//! - Space: O(1)
 
 const MULTIPLIER: u64 = 6_364_136_223_846_793_005;
 const INCREMENT: u64 = 1_442_695_040_888_963_407;
 
 /// A 64-bit linear congruential generator with the MMIX constants.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::numeric::lcg::Lcg;
+///
+/// let mut rng = Lcg::new(42);
+/// let first = rng.next_u64();
+/// assert_eq!(Lcg::new(42).next_u64(), first);
+/// ```
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Lcg {
     state: u64,
@@ -24,6 +48,16 @@ impl Lcg {
     /// Advances the generator and returns a value uniformly distributed in `[0, 1)`.
     ///
     /// The top 53 bits are used so every result is exactly representable as an `f64`.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use algoforge::numeric::lcg::Lcg;
+    ///
+    /// let mut rng = Lcg::new(1);
+    /// let u = rng.next_unit();
+    /// assert!((0.0..1.0).contains(&u));
+    /// ```
     pub fn next_unit(&mut self) -> f64 {
         (self.next_u64() >> 11) as f64 / (1u64 << 53) as f64
     }
@@ -32,6 +66,16 @@ impl Lcg {
     ///
     /// Draws that fall in the incomplete final block of the 64-bit range are
     /// rejected and redrawn. Returns `None` if `bound` is zero.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use algoforge::numeric::lcg::Lcg;
+    ///
+    /// let mut rng = Lcg::new(9);
+    /// assert!(rng.next_below(6).unwrap() < 6);
+    /// assert_eq!(rng.next_below(0), None);
+    /// ```
     pub fn next_below(&mut self, bound: u64) -> Option<u64> {
         if bound == 0 {
             return None;
