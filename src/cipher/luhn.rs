@@ -1,9 +1,27 @@
 //! Luhn (mod 10) checksum validation.
+//!
+//! The Luhn algorithm detects single-digit typos and most adjacent transpositions
+//! in identification numbers such as credit card numbers. Reading the digits from
+//! the right, every second digit is doubled (subtracting 9 when the result is
+//! above 9), and the total must be a multiple of 10. The check digit is the
+//! value that makes the total a multiple of 10.
+//!
+//! - Time: O(n) for a number of n digits
+//! - Space: O(n) for the parsed digits
 
 /// Returns `true` if `number` passes the Luhn check.
 ///
 /// Spaces and dashes are ignored. Any other non-digit character, or an empty
 /// number, makes the input invalid.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::cipher::luhn::is_valid;
+///
+/// assert!(is_valid("4111 1111 1111 1111"));
+/// assert!(!is_valid("4111 1111 1111 1112"));
+/// ```
 pub fn is_valid(number: &str) -> bool {
     match parse_digits(number) {
         Some(digits) if !digits.is_empty() => luhn_sum(&digits, 1) % 10 == 0,
@@ -14,7 +32,15 @@ pub fn is_valid(number: &str) -> bool {
 /// Returns the Luhn check digit to append to `payload`, or `None` if `payload`
 /// is empty or contains anything other than digits, spaces and dashes.
 ///
-/// `check_digit("7992739871")` is `Some('3')`, so `79927398713` is valid.
+/// # Examples
+///
+/// ```
+/// use algoforge::cipher::luhn::{check_digit, is_valid};
+///
+/// let full = format!("7992739871{}", check_digit("7992739871").unwrap());
+/// assert_eq!(full, "79927398713");
+/// assert!(is_valid(&full));
+/// ```
 pub fn check_digit(payload: &str) -> Option<char> {
     let digits = parse_digits(payload)?;
     if digits.is_empty() {
