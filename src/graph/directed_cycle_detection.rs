@@ -1,4 +1,12 @@
 //! Cycle detection in directed graphs.
+//!
+//! A directed graph has a cycle exactly when a depth-first search finds a back
+//! edge: an edge to a vertex still on the current DFS path. Vertices are coloured
+//! white (unseen), grey (on the path) and black (finished). An edge into a grey
+//! vertex closes a cycle. The search is iterative, so deep graphs are safe.
+//!
+//! - Time: O(V + E)
+//! - Space: O(V)
 
 /// Vertex colouring used by the depth-first search.
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -10,6 +18,16 @@ enum Colour {
 
 /// Returns `Some(true)` if the directed graph contains a cycle, `Some(false)`
 /// if it is acyclic, and `None` if an edge points outside the graph.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::graph::directed_cycle_detection::has_directed_cycle;
+///
+/// assert_eq!(has_directed_cycle(&[vec![1], vec![2], vec![0]]), Some(true));
+/// assert_eq!(has_directed_cycle(&[vec![1], vec![]]), Some(false));
+/// assert_eq!(has_directed_cycle(&[vec![5]]), None);
+/// ```
 pub fn has_directed_cycle(adj: &[Vec<usize>]) -> Option<bool> {
     search(adj).map(|result| result.is_err())
 }
@@ -56,6 +74,15 @@ fn search(adj: &[Vec<usize>]) -> Option<Result<(), Vec<usize>>> {
 /// `None` if there is no cycle or an edge is out of range.
 ///
 /// For `[1, 2, 3]` the cycle is `1 -> 2 -> 3 -> 1`.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::graph::directed_cycle_detection::find_directed_cycle;
+///
+/// let adj = vec![vec![1], vec![2], vec![1]];
+/// assert_eq!(find_directed_cycle(&adj), Some(vec![1, 2]));
+/// ```
 pub fn find_directed_cycle(adj: &[Vec<usize>]) -> Option<Vec<usize>> {
     search(adj)?.err()
 }
