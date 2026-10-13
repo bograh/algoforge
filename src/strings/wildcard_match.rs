@@ -28,3 +28,44 @@ pub fn is_match(pattern: &str, text: &str) -> bool {
     }
     p[pi..].iter().all(|&c| c == '*')
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn question_mark_matches_one_character() {
+        assert!(is_match("h?llo", "hello"));
+        assert!(!is_match("h?llo", "hllo"));
+        assert!(!is_match("?", ""));
+    }
+
+    #[test]
+    fn star_matches_any_run() {
+        assert!(is_match("h*o", "hello"));
+        assert!(is_match("*", ""));
+        assert!(is_match("*", "anything"));
+        assert!(!is_match("a*", "b"));
+    }
+
+    #[test]
+    fn stars_backtrack_correctly() {
+        assert!(is_match("a*b*c", "aXXbYYc"));
+        assert!(is_match("*a*b*", "xaybz"));
+        assert!(!is_match("*x", "xxxy"));
+        assert!(is_match("*ab", "aabab"));
+    }
+
+    #[test]
+    fn literal_patterns_must_match_exactly() {
+        assert!(is_match("", ""));
+        assert!(is_match("ab", "ab"));
+        assert!(!is_match("ab", "abc"));
+        assert!(!is_match("", "a"));
+    }
+
+    #[test]
+    fn non_ascii_characters_count_as_one() {
+        assert!(is_match("caf?", "café"));
+    }
+}
