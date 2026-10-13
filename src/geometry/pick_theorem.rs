@@ -12,16 +12,20 @@ pub struct LatticeCounts {
 /// Counts the lattice points of the simple polygon `polygon` (vertices in order).
 ///
 /// Returns `None` for fewer than three vertices, zero area, or input that
-/// cannot describe a simple lattice polygon.
+/// cannot describe a simple lattice polygon, including counts that do not fit
+/// in `i64`.
 pub fn lattice_counts(polygon: &[(i64, i64)]) -> Option<LatticeCounts> {
     let n = polygon.len();
     if n < 3 {
         return None;
     }
-    let mut twice_area = 0;
-    let mut boundary = 0;
+    // Intermediate products of large coordinates overflow i64, so use i128.
+    let mut twice_area: i128 = 0;
+    let mut boundary: i128 = 0;
     for (i, &(x0, y0)) in polygon.iter().enumerate() {
         let (x1, y1) = polygon[(i + 1) % n];
+        let (x0, y0) = (i128::from(x0), i128::from(y0));
+        let (x1, y1) = (i128::from(x1), i128::from(y1));
         twice_area += x0 * y1 - x1 * y0;
         boundary += gcd((x1 - x0).abs(), (y1 - y0).abs());
     }
@@ -35,13 +39,13 @@ pub fn lattice_counts(polygon: &[(i64, i64)]) -> Option<LatticeCounts> {
         return None;
     }
     Some(LatticeCounts {
-        boundary,
-        interior: interior2 / 2,
+        boundary: i64::try_from(boundary).ok()?,
+        interior: i64::try_from(interior2 / 2).ok()?,
     })
 }
 
 /// Greatest common divisor of two non-negative integers.
-fn gcd(mut a: i64, mut b: i64) -> i64 {
+fn gcd(mut a: i128, mut b: i128) -> i128 {
     while b != 0 {
         (a, b) = (b, a % b);
     }
@@ -94,5 +98,20 @@ mod tests {
     fn degenerate_inputs_return_none() {
         assert_eq!(lattice_counts(&[(0, 0), (1, 1)]), None);
         assert_eq!(lattice_counts(&[(0, 0), (1, 1), (2, 2)]), None);
+    }
+
+    #[test]
+    fn huge_coordinates_do_not_overflow() {
+        // Unit-area-scale square placed far from the origin: the shoelace terms
+        // reach about 2^124, which overflows i64 but not i128.
+        let big = i64::MAX / 4;
+        let square = [
+            (big, big),
+            (big + 1, big),
+            (big + 1, big + 1),
+            (big, big + 1),
+        ];
+        let counts = lattice_counts(&square).unwrap();
+        assert_eq!((counts.boundary, counts.interior), (4, 0));
     }
 }
