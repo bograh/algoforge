@@ -301,3 +301,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `numeric::histogram`: Histogram
 - `dp::weighted_job_scheduling`: Weighted job scheduling
 - `collections::min_stack`: Min stack
+- `graph::tree_diameter`: Tree diameter

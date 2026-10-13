@@ -29,4 +29,5 @@ pub mod prim_mst;
 pub mod tarjan_scc;
 pub mod topological_sort_dfs;
 pub mod topological_sort_kahn;
+pub mod tree_diameter;
 pub mod undirected_cycle_detection;
