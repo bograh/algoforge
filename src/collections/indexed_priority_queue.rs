@@ -77,6 +77,35 @@ impl<P: Ord> IndexedPriorityQueue<P> {
         Some((key, priority))
     }
 
+    /// Changes the priority of a key that is already present, moving it to its new
+    /// place in the heap. Returns `false` if the key is not present.
+    pub fn update(&mut self, key: usize, priority: P) -> bool {
+        let Some(index) = self.positions.get(key).copied().flatten() else {
+            return false;
+        };
+        self.priorities[key] = Some(priority);
+        // Only one of these moves the key; the other finds it already in order.
+        let index = self.sift_up(index);
+        self.sift_down(index);
+        true
+    }
+
+    /// Removes `key` and returns its priority, or `None` if the key is not present.
+    pub fn remove(&mut self, key: usize) -> Option<P> {
+        let index = self.positions.get(key).copied().flatten()?;
+        let last = self.heap.len() - 1;
+        self.swap_slots(index, last);
+        self.heap.pop();
+        self.positions[key] = None;
+        let priority = self.priorities[key].take();
+        // The key that moved into `index` may need to go either way.
+        if index < self.heap.len() {
+            let index = self.sift_up(index);
+            self.sift_down(index);
+        }
+        priority
+    }
+
     /// Compares the keys stored at two heap slots by their priorities.
     fn less(&self, a: usize, b: usize) -> bool {
         self.priorities[self.heap[a]] < self.priorities[self.heap[b]]
@@ -203,5 +232,39 @@ mod tests {
             assert_eq!(queue.pop_min(), Some((key, priority)));
         }
         assert!(queue.is_empty());
+    }
+
+    #[test]
+    fn update_moves_a_key_in_either_direction() {
+        let mut queue = IndexedPriorityQueue::new(3);
+        queue.insert(0, 10);
+        queue.insert(1, 20);
+        queue.insert(2, 30);
+        assert!(queue.update(2, 5));
+        assert_eq!(queue.peek_min(), Some((2, &5)));
+        assert!(queue.update(2, 50));
+        assert_eq!(queue.pop_min(), Some((0, 10)));
+        assert_eq!(queue.pop_min(), Some((1, 20)));
+        assert_eq!(queue.pop_min(), Some((2, 50)));
+    }
+
+    #[test]
+    fn update_of_absent_key_is_rejected() {
+        let mut queue = IndexedPriorityQueue::new(2);
+        assert!(!queue.update(0, 1));
+        assert!(!queue.update(9, 1));
+    }
+
+    #[test]
+    fn remove_takes_out_an_arbitrary_key() {
+        let mut queue = IndexedPriorityQueue::new(4);
+        for (key, priority) in [(0, 4), (1, 1), (2, 3), (3, 2)] {
+            queue.insert(key, priority);
+        }
+        assert_eq!(queue.remove(2), Some(3));
+        assert_eq!(queue.remove(2), None);
+        assert!(!queue.contains(2));
+        let rest: Vec<(usize, i32)> = std::iter::from_fn(|| queue.pop_min()).collect();
+        assert_eq!(rest, [(1, 1), (3, 2), (0, 4)]);
     }
 }
