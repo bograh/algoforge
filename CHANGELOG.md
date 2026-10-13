@@ -156,3 +156,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `numeric::horner`: Horner's method
 - `dp::word_break`: Word break
 - `collections::segment_tree`: Segment tree
+- `sorting::bucket_sort`: Bucket sort
