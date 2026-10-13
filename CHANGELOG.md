@@ -193,3 +193,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `strings::reverse_words`: Reverse words
 - `cipher::adler32`: Adler-32 checksum
 - `math::integer_sqrt`: Integer square root
+- `numeric::monte_carlo_pi`: Monte Carlo pi estimation
