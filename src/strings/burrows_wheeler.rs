@@ -66,3 +66,48 @@ fn sorted_rotations(input: &[u8]) -> Vec<usize> {
     });
     rotations
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn encodes_banana() {
+        assert_eq!(bwt_encode(b"banana"), (b"nnbaaa".to_vec(), 3));
+    }
+
+    #[test]
+    fn decodes_banana() {
+        assert_eq!(bwt_decode(b"nnbaaa", 3), Some(b"banana".to_vec()));
+    }
+
+    #[test]
+    fn round_trips_various_inputs() {
+        for input in [&b"mississippi"[..], b"a", b"abracadabra", b"zyx"] {
+            let (last, primary) = bwt_encode(input);
+            assert_eq!(bwt_decode(&last, primary).as_deref(), Some(input));
+        }
+    }
+
+    #[test]
+    fn handles_empty_input() {
+        assert_eq!(bwt_encode(b""), (Vec::new(), 0));
+        assert_eq!(bwt_decode(&[], 0), Some(Vec::new()));
+        assert_eq!(bwt_decode(&[], 1), None);
+    }
+
+    #[test]
+    fn rejects_out_of_range_primary() {
+        assert_eq!(bwt_decode(b"nnbaaa", 6), None);
+    }
+
+    #[test]
+    fn output_is_a_permutation_of_input() {
+        let input = b"mississippi";
+        let (mut last, _) = bwt_encode(input);
+        let mut sorted = input.to_vec();
+        last.sort_unstable();
+        sorted.sort_unstable();
+        assert_eq!(last, sorted);
+    }
+}
