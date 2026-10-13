@@ -2,19 +2,28 @@
 
 use std::cmp::Ordering;
 
-/// Returns the index of an element equal to `target` in a slice sorted ascending.
-pub fn binary_search<T: Ord>(data: &[T], target: &T) -> Option<usize> {
+/// Binary searches a slice ordered by `cmp`. `cmp(x)` reports how the element
+/// `x` compares with the target, so the slice must be sorted to match it.
+pub fn binary_search_by<T, F>(data: &[T], mut cmp: F) -> Option<usize>
+where
+    F: FnMut(&T) -> Ordering,
+{
     let mut lo = 0;
     let mut hi = data.len();
     while lo < hi {
         let mid = lo + (hi - lo) / 2;
-        match data[mid].cmp(target) {
+        match cmp(&data[mid]) {
             Ordering::Less => lo = mid + 1,
             Ordering::Greater => hi = mid,
             Ordering::Equal => return Some(mid),
         }
     }
     None
+}
+
+/// Returns the index of an element equal to `target` in a slice sorted ascending.
+pub fn binary_search<T: Ord>(data: &[T], target: &T) -> Option<usize> {
+    binary_search_by(data, |x| x.cmp(target))
 }
 
 #[cfg(test)]
@@ -66,5 +75,11 @@ mod tests {
                 None => assert!(!v.contains(&t)),
             }
         }
+    }
+    #[test]
+    fn by_comparator_handles_descending_order() {
+        let desc = [9, 7, 5, 3];
+        assert_eq!(binary_search_by(&desc, |x| 5.cmp(x)), Some(2));
+        assert_eq!(binary_search_by(&desc, |x| 4.cmp(x)), None);
     }
 }
