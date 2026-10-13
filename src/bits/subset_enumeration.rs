@@ -1,9 +1,26 @@
 //! Subset enumeration.
-
+//!
+//! A set of `n` items has `2^n` subsets, one for each bitmask in `0..2^n`: bit `i`
+//! says whether item `i` is included. Enumerating masks in order is the simplest
+//! complete enumeration. Within one mask, the submasks of a fixed mask can be
+//! walked with `s = (s - 1) & mask`, which is handy in dynamic programming over
+//! subsets.
+//!
+//! - Time: O(n 2^n) to build all subsets with cloning; O(2^popcount) for submasks
+//! - Space: O(n 2^n) for the returned subsets
 /// Largest input accepted, which bounds the output to about a million subsets.
 const MAX_ITEMS: usize = 20;
 
 /// Returns every subset of `items`, or `None` for more than 20 items.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::bits::subset_enumeration::subsets;
+///
+/// let s = subsets(&['x', 'y']).unwrap();
+/// assert_eq!(s, vec![vec![], vec!['x'], vec!['y'], vec!['x', 'y']]);
+/// ```
 pub fn subsets<T: Clone>(items: &[T]) -> Option<Vec<Vec<T>>> {
     if items.len() > MAX_ITEMS {
         return None;
@@ -24,6 +41,15 @@ pub fn subsets<T: Clone>(items: &[T]) -> Option<Vec<Vec<T>>> {
 
 /// Yields every submask of `mask`, including `0` and `mask` itself, in decreasing
 /// order. There are `2^popcount(mask)` of them.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::bits::subset_enumeration::submasks;
+///
+/// let v: Vec<u64> = submasks(0b110).collect();
+/// assert_eq!(v, [0b110, 0b100, 0b010, 0b000]);
+/// ```
 pub fn submasks(mask: u64) -> impl Iterator<Item = u64> {
     std::iter::successors(
         Some(mask),
