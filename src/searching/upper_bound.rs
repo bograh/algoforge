@@ -14,3 +14,34 @@ pub fn upper_bound<T: Ord>(data: &[T], target: &T) -> usize {
     }
     lo
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn position_after_duplicates() {
+        let v = [1, 2, 2, 2, 5];
+        assert_eq!(upper_bound(&v, &2), 4);
+        assert_eq!(upper_bound(&v, &5), 5);
+    }
+
+    #[test]
+    fn values_outside_the_range() {
+        let v = [10, 20, 30];
+        assert_eq!(upper_bound(&v, &5), 0);
+        assert_eq!(upper_bound(&v, &35), 3);
+    }
+
+    #[test]
+    fn missing_value_between_elements() {
+        let v = [10, 20, 30];
+        assert_eq!(upper_bound(&v, &25), 2);
+    }
+
+    #[test]
+    fn empty_slice_gives_zero() {
+        let empty: [i32; 0] = [];
+        assert_eq!(upper_bound(&empty, &1), 0);
+    }
+}
