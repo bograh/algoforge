@@ -1,4 +1,14 @@
 //! Jaro and Jaro-Winkler string similarity.
+//!
+//! Jaro counts characters that match within a sliding window of
+//! `max(|a|, |b|) / 2 - 1` positions. Matched characters that appear in a
+//! different order count as half-transpositions. With `m` matches and `t`
+//! transpositions, `jaro = (m / |a| + m / |b| + (m - t) / m) / 3`. Jaro-Winkler
+//! then rewards a shared prefix of up to four characters with a bonus of
+//! `0.1 * prefix * (1 - jaro)`, applied only when the Jaro score exceeds 0.7.
+//!
+//! - Time: O(|a| * w + |b|) for window size w, usually O(|a| * |b|) worst case
+//! - Space: O(|a| + |b|)
 
 /// Jaro-Winkler applies its prefix bonus only above this Jaro score.
 const BOOST_THRESHOLD: f64 = 0.7;
@@ -10,6 +20,14 @@ const PREFIX_SCALE: f64 = 0.1;
 ///
 /// Two empty strings are identical (1.0). An empty string and a non-empty one
 /// have no similarity (0.0).
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::strings::jaro_winkler::jaro_similarity;
+///
+/// assert!((jaro_similarity("MARTHA", "MARHTA") - 0.944).abs() < 1e-3);
+/// ```
 pub fn jaro_similarity(a: &str, b: &str) -> f64 {
     let a: Vec<char> = a.chars().collect();
     let b: Vec<char> = b.chars().collect();
@@ -54,6 +72,15 @@ pub fn jaro_similarity(a: &str, b: &str) -> f64 {
 ///
 /// Adds a bonus for up to four characters of common prefix, but only when the
 /// Jaro score is already above 0.7, so weakly similar strings are not inflated.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::strings::jaro_winkler::jaro_winkler_similarity;
+///
+/// let s = jaro_winkler_similarity("MARTHA", "MARHTA");
+/// assert!((s - 0.961).abs() < 1e-3);
+/// ```
 pub fn jaro_winkler_similarity(a: &str, b: &str) -> f64 {
     let j = jaro_similarity(a, b);
     if j <= BOOST_THRESHOLD {
