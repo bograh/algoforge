@@ -56,3 +56,41 @@ pub fn encrypt(text: &str, key: &str) -> Option<String> {
 pub fn decrypt(text: &str, key: &str) -> Option<String> {
     parse_key(key).map(|map| apply(text, &invert(&map)))
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const ATBASH: &str = "ZYXWVUTSRQPONMLKJIHGFEDCBA";
+
+    #[test]
+    fn rejects_invalid_keys() {
+        assert_eq!(encrypt("A", "SHORT"), None);
+        assert_eq!(encrypt("A", "AAAAAAAAAAAAAAAAAAAAAAAAAA"), None);
+        assert_eq!(encrypt("A", "1BCDEFGHIJKLMNOPQRSTUVWXYZ"), None);
+    }
+
+    #[test]
+    fn empty_text_gives_empty_output() {
+        assert_eq!(encrypt("", ATBASH), Some(String::new()));
+        assert_eq!(decrypt("", ATBASH), Some(String::new()));
+    }
+
+    #[test]
+    fn atbash_reverses_the_alphabet_and_keeps_case() {
+        assert_eq!(
+            encrypt("Hello, World!", ATBASH).as_deref(),
+            Some("Svool, Dliow!")
+        );
+    }
+
+    #[test]
+    fn round_trips_with_shuffled_key() {
+        let key = "QWERTYUIOPASDFGHJKLZXCVBNM";
+        let cipher = encrypt("The quick brown fox", key).unwrap();
+        assert_eq!(
+            decrypt(&cipher, key).as_deref(),
+            Some("The quick brown fox")
+        );
+    }
+}
