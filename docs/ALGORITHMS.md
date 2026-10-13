@@ -125,6 +125,7 @@
 - [`caesar`](../src/cipher/caesar.rs): Shifts ASCII letters by a fixed amount modulo 26, with decryption and brute-force search, in O(n) time.
 - [`columnar_transposition`](../src/cipher/columnar_transposition.rs): Keyed transposition that writes text in rows under a key and reads the columns in alphabetical key order, O(n) time for a key of length k.
 - [`hex`](../src/cipher/hex.rs): Byte to hexadecimal text conversion in both directions, linear time with a 2x size expansion.
+- [`morse`](../src/cipher/morse.rs): International Morse encoding and decoding for letters and digits, with words separated by slashes, linear time in the text length.
 - [`playfair`](../src/cipher/playfair.rs): Digraph substitution over a 5x5 key square with J folded into I, encrypt and decrypt in O(n) time for a 25-letter square.
 - [`polybius`](../src/cipher/polybius.rs): Encodes letters as row and column digit pairs on a 5x5 grid with J folded into I, linear time in the text length.
 - [`rail_fence`](../src/cipher/rail_fence.rs): Zig-zag transposition across a number of rails, encrypted by reading rails in turn, in O(n) time and space.
