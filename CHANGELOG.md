@@ -143,3 +143,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `strings::longest_common_prefix`: Longest common prefix
 - `cipher::base32`: Base32 encoding
 - `math::binomial`: Binomial coefficients
+- `numeric::linear_regression`: Linear regression
