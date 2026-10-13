@@ -1,8 +1,23 @@
 //! Percentiles with linear interpolation.
+//!
+//! The `p`-th percentile sits at rank `p / 100 * (n - 1)` in the sorted data. When
+//! the rank falls between two samples, the result is interpolated linearly between
+//! them. This matches the default method of NumPy and R type 7.
+//!
+//! - Time: O(n log n) for the sort, shared by `quartiles`
+//! - Space: O(n) for the sorted copy
 
 /// Returns the `p`-th percentile (0 to 100) of `data` using linear interpolation.
 ///
 /// Returns `None` for empty input or when `p` is outside `0..=100`.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::numeric::percentile::percentile;
+///
+/// assert_eq!(percentile(&[1.0, 2.0, 3.0, 4.0], 50.0), Some(2.5));
+/// ```
 pub fn percentile(data: &[f64], p: f64) -> Option<f64> {
     if data.is_empty() || !(0.0..=100.0).contains(&p) {
         return None;
@@ -24,6 +39,14 @@ fn percentile_sorted(sorted: &[f64], p: f64) -> f64 {
 /// Returns the first, second and third quartiles (25th, 50th and 75th percentiles).
 ///
 /// The data is sorted once and shared by all three lookups. Returns `None` for empty input.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::numeric::percentile::quartiles;
+///
+/// assert_eq!(quartiles(&[1.0, 2.0, 3.0, 4.0, 5.0]), Some([2.0, 3.0, 4.0]));
+/// ```
 pub fn quartiles(data: &[f64]) -> Option<[f64; 3]> {
     if data.is_empty() {
         return None;
