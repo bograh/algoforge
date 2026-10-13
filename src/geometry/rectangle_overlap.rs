@@ -45,3 +45,49 @@ pub fn intersection(a: &Rect, b: &Rect) -> Option<Rect> {
 pub fn overlaps(a: &Rect, b: &Rect) -> bool {
     intersection(a, b).is_some()
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn partial_overlap_gives_shared_region() {
+        let a = Rect::new(0.0, 0.0, 2.0, 2.0);
+        let b = Rect::new(1.0, 1.0, 3.0, 3.0);
+        assert_eq!(intersection(&a, &b), Some(Rect::new(1.0, 1.0, 2.0, 2.0)));
+    }
+
+    #[test]
+    fn contained_rectangle_is_the_intersection() {
+        let outer = Rect::new(0.0, 0.0, 10.0, 10.0);
+        let inner = Rect::new(2.0, 3.0, 4.0, 5.0);
+        assert_eq!(intersection(&outer, &inner), Some(inner));
+        assert_eq!(intersection(&inner, &outer), Some(inner));
+    }
+
+    #[test]
+    fn touching_edges_do_not_overlap() {
+        let a = Rect::new(0.0, 0.0, 1.0, 1.0);
+        let right = Rect::new(1.0, 0.0, 2.0, 1.0);
+        let corner = Rect::new(1.0, 1.0, 2.0, 2.0);
+        assert!(!overlaps(&a, &right));
+        assert!(!overlaps(&a, &corner));
+        assert_eq!(intersection(&a, &right), None);
+    }
+
+    #[test]
+    fn disjoint_rectangles_do_not_overlap() {
+        let a = Rect::new(0.0, 0.0, 1.0, 1.0);
+        let far = Rect::new(5.0, 5.0, 6.0, 6.0);
+        assert!(!overlaps(&a, &far));
+    }
+
+    #[test]
+    fn overlap_is_symmetric() {
+        let a = Rect::new(-1.0, -1.0, 0.5, 0.5);
+        let b = Rect::new(0.0, 0.0, 2.0, 2.0);
+        assert!(overlaps(&a, &b));
+        assert!(overlaps(&b, &a));
+        assert_eq!(intersection(&a, &b), intersection(&b, &a));
+    }
+}
