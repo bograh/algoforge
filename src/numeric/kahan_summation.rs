@@ -1,6 +1,9 @@
 //! Kahan compensated summation.
 
 /// A running sum that carries a compensation term for the low-order bits lost on each add.
+///
+/// This is Neumaier's variant of Kahan summation, which also handles an added term that is
+/// larger than the running total.
 #[derive(Debug, Clone, Default)]
 pub struct KahanSum {
     sum: f64,
@@ -15,16 +18,19 @@ impl KahanSum {
 
     /// Adds `value` to the running total.
     pub fn push(&mut self, value: f64) {
-        // The compensation holds what the previous add lost; feed it back in first.
-        let y = value - self.compensation;
-        let t = self.sum + y;
-        self.compensation = (t - self.sum) - y;
+        let t = self.sum + value;
+        // Whichever operand is smaller lost its low bits; recover them from the difference.
+        if self.sum.abs() >= value.abs() {
+            self.compensation += (self.sum - t) + value;
+        } else {
+            self.compensation += (value - t) + self.sum;
+        }
         self.sum = t;
     }
 
-    /// Returns the current total.
+    /// Returns the current total, including the accumulated compensation.
     pub fn value(&self) -> f64 {
-        self.sum
+        self.sum + self.compensation
     }
 }
 
@@ -70,6 +76,12 @@ mod tests {
         // Plain left-to-right summation drifts visibly over a million additions.
         let values = vec![0.1; 1_000_000];
         assert!(close(sum(&values), 100_000.0));
+    }
+
+    #[test]
+    fn keeps_small_terms_next_to_huge_ones() {
+        // Classic Kahan returns 0 here; the compensated total is exactly 2.
+        assert_eq!(sum(&[1.0, 1e100, 1.0, -1e100]), 2.0);
     }
 
     #[test]
