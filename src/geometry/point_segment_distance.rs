@@ -18,3 +18,52 @@ pub fn point_segment_distance(point: (f64, f64), start: (f64, f64), end: (f64, f
     let py = start.1 + t * dy;
     ((point.0 - px).powi(2) + (point.1 - py).powi(2)).sqrt()
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn assert_close(a: f64, b: f64) {
+        assert!((a - b).abs() < 1e-9, "{a} != {b}");
+    }
+
+    #[test]
+    fn perpendicular_foot_inside_segment() {
+        let d = point_segment_distance((4.0, 3.0), (0.0, 0.0), (10.0, 0.0));
+        assert_close(d, 3.0);
+    }
+
+    #[test]
+    fn projection_clamps_to_endpoints() {
+        assert_close(
+            point_segment_distance((-3.0, 4.0), (0.0, 0.0), (10.0, 0.0)),
+            5.0,
+        );
+        assert_close(
+            point_segment_distance((13.0, 4.0), (0.0, 0.0), (10.0, 0.0)),
+            5.0,
+        );
+    }
+
+    #[test]
+    fn point_on_segment_has_zero_distance() {
+        assert_close(
+            point_segment_distance((2.5, 0.0), (0.0, 0.0), (10.0, 0.0)),
+            0.0,
+        );
+    }
+
+    #[test]
+    fn zero_length_segment_is_a_point() {
+        assert_close(
+            point_segment_distance((4.0, 5.0), (1.0, 1.0), (1.0, 1.0)),
+            5.0,
+        );
+    }
+
+    #[test]
+    fn diagonal_segment() {
+        let d = point_segment_distance((2.0, 0.0), (0.0, 0.0), (2.0, 2.0));
+        assert_close(d, 2.0_f64.sqrt());
+    }
+}
