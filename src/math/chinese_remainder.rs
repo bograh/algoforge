@@ -31,3 +31,41 @@ pub fn chinese_remainder(congruences: &[(u64, u64)]) -> Option<(u64, u64)> {
     }
     Some((x, modulus))
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn sun_zi_example() {
+        assert_eq!(
+            chinese_remainder(&[(2, 3), (3, 5), (2, 7)]),
+            Some((23, 105))
+        );
+    }
+
+    #[test]
+    fn empty_system_has_every_residue() {
+        assert_eq!(chinese_remainder(&[]), Some((0, 1)));
+    }
+
+    #[test]
+    fn solution_satisfies_every_congruence() {
+        let system = [(1, 4), (2, 9), (3, 25), (4, 49)];
+        let (x, m) = chinese_remainder(&system).unwrap();
+        assert_eq!(m, 4 * 9 * 25 * 49);
+        for (a, modulus) in system {
+            assert_eq!(x % modulus, a);
+        }
+    }
+
+    #[test]
+    fn non_coprime_moduli_are_rejected() {
+        assert_eq!(chinese_remainder(&[(0, 4), (2, 6)]), None);
+    }
+
+    #[test]
+    fn zero_modulus_is_rejected() {
+        assert_eq!(chinese_remainder(&[(1, 0)]), None);
+    }
+}
