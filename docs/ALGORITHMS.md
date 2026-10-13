@@ -39,6 +39,8 @@
 
 ## geometry
 
+- [`point`](../src/geometry/point.rs): 2D point and vector type with arithmetic, dot and cross products, and distances in O(1).
+
 ## strings
 
 - [`aho_corasick`](../src/strings/aho_corasick.rs): Multi-pattern substring search over a trie with failure links, O(n + z) search after O(total pattern length) build.
