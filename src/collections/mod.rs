@@ -16,6 +16,7 @@ pub mod kd_tree;
 pub mod lazy_segment_tree;
 pub mod lfu_cache;
 pub mod lru_cache;
+pub mod min_stack;
 pub mod monotonic_queue;
 pub mod open_addressing_map;
 pub mod persistent_stack;

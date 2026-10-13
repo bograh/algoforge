@@ -313,6 +313,7 @@
 - [`lazy_segment_tree`](../src/collections/lazy_segment_tree.rs): Segment tree over i64 with range add and range sum via lazy propagation, O(log n) per operation.
 - [`lfu_cache`](../src/collections/lfu_cache.rs): Least-frequently-used cache with frequency buckets, O(1) expected get and put, LRU ties.
 - [`lru_cache`](../src/collections/lru_cache.rs): Least-recently-used cache on an index-linked list with O(1) expected get, put and eviction.
+- [`min_stack`](../src/collections/min_stack.rs): Last-in, first-out stack that reports its minimum in O(1) using a stack of running-minimum positions.
 - [`monotonic_queue`](../src/collections/monotonic_queue.rs): FIFO window with amortised O(1) push and pop, O(1) max and min, and O(n) sliding window extremes.
 - [`open_addressing_map`](../src/collections/open_addressing_map.rs): Hash map with linear probing and tombstones over a Vec of slots, O(1) expected operations.
 - [`persistent_stack`](../src/collections/persistent_stack.rs): Immutable LIFO stack of shared Rc nodes with O(1) push, pop and peek; old versions stay valid.
