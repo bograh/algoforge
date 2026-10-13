@@ -18,6 +18,7 @@ pub mod open_addressing_map;
 pub mod segment_tree;
 pub mod singly_linked_list;
 pub mod skip_list;
+pub mod sorted_vec_set;
 pub mod sparse_table;
 pub mod stack;
 pub mod treap;
