@@ -51,6 +51,21 @@ impl BitSet {
     pub fn count_ones(&self) -> usize {
         self.words.iter().map(|w| w.count_ones() as usize).sum()
     }
+
+    /// Iterates over the indices in the set, in increasing order.
+    pub fn iter_ones(&self) -> impl Iterator<Item = usize> + '_ {
+        self.words.iter().enumerate().flat_map(|(w, &word)| {
+            let mut bits = word;
+            std::iter::from_fn(move || {
+                if bits == 0 {
+                    return None;
+                }
+                let b = bits.trailing_zeros() as usize;
+                bits &= bits - 1;
+                Some(w * 64 + b)
+            })
+        })
+    }
 }
 
 #[cfg(test)]
@@ -93,5 +108,15 @@ mod tests {
         let s = BitSet::new(0);
         assert_eq!(s.count_ones(), 0);
         assert_eq!(s.get(0), None);
+    }
+    #[test]
+    fn iter_ones_lists_set_indices_in_order() {
+        let mut s = BitSet::new(200);
+        for i in [199, 0, 64, 5, 128] {
+            s.set(i);
+        }
+        let got: Vec<usize> = s.iter_ones().collect();
+        assert_eq!(got, [0, 5, 64, 128, 199]);
+        assert_eq!(got.len(), s.count_ones());
     }
 }
