@@ -86,6 +86,12 @@ impl<K: Ord, V> AvlTree<K, V> {
         removed
     }
 
+    /// Returns `true` if every stored height matches its subtree and no node's two
+    /// subtrees differ in height by more than one. Intended for checks and tests.
+    pub fn is_balanced(&self) -> bool {
+        balanced_height(&self.root).is_some()
+    }
+
     /// Iterates over the entries in ascending key order.
     pub fn iter(&self) -> Iter<'_, K, V> {
         let mut iter = Iter { stack: Vec::new() };
@@ -117,6 +123,19 @@ impl<'a, K, V> Iterator for Iter<'a, K, V> {
         let node = self.stack.pop()?;
         self.push_left_spine(node.right.as_deref());
         Some((&node.key, &node.value))
+    }
+}
+
+/// Returns the height of a subtree if it satisfies the AVL invariants, else `None`.
+fn balanced_height<K, V>(link: &Link<K, V>) -> Option<usize> {
+    match link {
+        None => Some(0),
+        Some(node) => {
+            let left = balanced_height(&node.left)?;
+            let right = balanced_height(&node.right)?;
+            let height = 1 + left.max(right);
+            (left.abs_diff(right) <= 1 && node.height == height).then_some(height)
+        }
     }
 }
 
@@ -384,5 +403,19 @@ mod tests {
         let ours: Vec<(u64, u32)> = tree.iter().map(|(k, v)| (*k, *v)).collect();
         let theirs: Vec<(u64, u32)> = model.into_iter().collect();
         assert_eq!(ours, theirs);
+    }
+
+    #[test]
+    fn is_balanced_holds_after_mixed_operations() {
+        let mut tree = AvlTree::new();
+        assert!(tree.is_balanced());
+        for key in 0..300 {
+            tree.insert((key * 37) % 300, key);
+            assert!(tree.is_balanced());
+        }
+        for key in (0..300).step_by(3) {
+            tree.remove(&key);
+            assert!(tree.is_balanced());
+        }
     }
 }
