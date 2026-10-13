@@ -1,4 +1,18 @@
 //! 2-SAT: satisfiability of CNF formulas with two literals per clause.
+//!
+//! Every clause `a OR b` gives two implications, `NOT a -> b` and
+//! `NOT b -> a`. Build a directed graph with a node for each literal, then find
+//! its strongly connected components. The formula is unsatisfiable exactly when
+//! some variable shares a component with its negation. Otherwise, setting each
+//! variable to whichever literal comes later in topological order gives a
+//! model.
+//!
+//! - Time: O(n + m), where `n` is the number of variables and `m` the number of
+//!   clauses
+//! - Space: O(n + m) for the implication graph and its reverse
+//!
+//! Strongly connected components are found by Kosaraju's algorithm with
+//! explicit stacks, so large formulas do not overflow the call stack.
 
 /// Returned when a clause refers to a literal that is not a variable of the formula.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -16,6 +30,25 @@ pub enum TwoSatError {
 /// Returns `Ok(Some(assignment))` where `assignment[i]` is the value of variable
 /// `i + 1`, `Ok(None)` if the formula is unsatisfiable, and an error for an
 /// invalid literal.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::graph::two_sat::two_sat;
+///
+/// // (x1 or x2) and (not x2 or x3) and (not x1 or x3)
+/// let clauses = [(1, 2), (-2, 3), (-1, 3)];
+/// let a = two_sat(3, &clauses).unwrap().unwrap();
+/// assert!(a[2], "x3 is forced by the last two clauses");
+/// ```
+///
+/// A contradiction has no model:
+///
+/// ```
+/// use algoforge::graph::two_sat::two_sat;
+///
+/// assert_eq!(two_sat(1, &[(1, 1), (-1, -1)]), Ok(None));
+/// ```
 pub fn two_sat(num_vars: usize, clauses: &[(i64, i64)]) -> Result<Option<Vec<bool>>, TwoSatError> {
     let nodes = 2 * num_vars;
     let mut graph = vec![Vec::new(); nodes];
@@ -45,6 +78,16 @@ pub fn two_sat(num_vars: usize, clauses: &[(i64, i64)]) -> Result<Option<Vec<boo
 ///
 /// Literals outside `1..=assignment.len()` never satisfy a clause, so a clause
 /// that uses one is only satisfied by its other literal.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::graph::two_sat::satisfies;
+///
+/// let clauses = [(1, -2), (2, 3)];
+/// assert!(satisfies(&clauses, &[true, false, true]));
+/// assert!(!satisfies(&clauses, &[false, true, false]));
+/// ```
 pub fn satisfies(clauses: &[(i64, i64)], assignment: &[bool]) -> bool {
     clauses
         .iter()
