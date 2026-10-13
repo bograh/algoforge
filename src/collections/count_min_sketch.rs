@@ -29,6 +29,22 @@ impl CountMinSketch {
         })
     }
 
+    /// Sizes a sketch from an error bound and a failure probability.
+    ///
+    /// With `width = ceil(e / epsilon)` and `depth = ceil(ln(1 / delta))`, an
+    /// estimate exceeds the true count by at most `epsilon * total()` with
+    /// probability at least `1 - delta`. Returns `None` unless `epsilon` and
+    /// `delta` are both in the open interval `(0, 1)`.
+    pub fn with_error_bounds(epsilon: f64, delta: f64) -> Option<Self> {
+        let valid = epsilon > 0.0 && epsilon < 1.0 && delta > 0.0 && delta < 1.0;
+        if !valid {
+            return None;
+        }
+        let width = (std::f64::consts::E / epsilon).ceil() as usize;
+        let depth = (1.0 / delta).ln().ceil() as usize;
+        Self::new(width, depth)
+    }
+
     /// Adds `count` occurrences of `item`.
     pub fn add<T: Hash + ?Sized>(&mut self, item: &T, count: u64) {
         for row in 0..self.depth {
@@ -146,5 +162,21 @@ mod tests {
         sketch.add("x", 0);
         assert!(sketch.is_empty());
         assert_eq!(sketch.estimate("x"), 0);
+    }
+
+    #[test]
+    fn error_bounds_pick_standard_dimensions() {
+        let sketch = CountMinSketch::with_error_bounds(0.01, 0.01).unwrap();
+        assert_eq!(sketch.width(), 272);
+        assert_eq!(sketch.depth(), 5);
+    }
+
+    #[test]
+    fn error_bounds_reject_values_outside_the_open_interval() {
+        assert!(CountMinSketch::with_error_bounds(0.0, 0.1).is_none());
+        assert!(CountMinSketch::with_error_bounds(1.0, 0.1).is_none());
+        assert!(CountMinSketch::with_error_bounds(0.1, 0.0).is_none());
+        assert!(CountMinSketch::with_error_bounds(0.1, 1.5).is_none());
+        assert!(CountMinSketch::with_error_bounds(f64::NAN, 0.1).is_none());
     }
 }
