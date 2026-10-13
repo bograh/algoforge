@@ -6,16 +6,30 @@ fn cross(p: (f64, f64), q: (f64, f64), r: (f64, f64)) -> f64 {
     (q.0 - p.0) * (r.1 - p.1) - (q.1 - p.1) * (r.0 - p.0)
 }
 
+/// Returns `true` if `r` lies within the bounding box of `p` and `q`.
+///
+/// Only meaningful when `r` is already known to be collinear with `p -> q`.
+fn on_segment(p: (f64, f64), q: (f64, f64), r: (f64, f64)) -> bool {
+    (p.0.min(q.0)..=p.0.max(q.0)).contains(&r.0) && (p.1.min(q.1)..=p.1.max(q.1)).contains(&r.1)
+}
+
 /// Returns `true` if segment `p1 -> p2` and segment `q1 -> q2` intersect.
 ///
-/// Only proper crossings are detected: each segment's endpoints must lie
-/// strictly on opposite sides of the other segment's line.
+/// Proper crossings, shared endpoints, endpoints touching the other segment
+/// and collinear overlaps all count as intersections.
 pub fn segments_intersect(p1: (f64, f64), p2: (f64, f64), q1: (f64, f64), q2: (f64, f64)) -> bool {
     let d1 = cross(q1, q2, p1);
     let d2 = cross(q1, q2, p2);
     let d3 = cross(p1, p2, q1);
     let d4 = cross(p1, p2, q2);
-    d1 * d2 < 0.0 && d3 * d4 < 0.0
+
+    if d1 * d2 < 0.0 && d3 * d4 < 0.0 {
+        return true;
+    }
+    (d1 == 0.0 && on_segment(q1, q2, p1))
+        || (d2 == 0.0 && on_segment(q1, q2, p2))
+        || (d3 == 0.0 && on_segment(p1, p2, q1))
+        || (d4 == 0.0 && on_segment(p1, p2, q2))
 }
 
 #[cfg(test)]
@@ -68,6 +82,47 @@ mod tests {
             (2.0, 0.0),
             (5.0, -1.0),
             (5.0, 1.0)
+        ));
+    }
+
+    #[test]
+    fn shared_endpoint_counts_as_intersection() {
+        assert!(segments_intersect(
+            (0.0, 0.0),
+            (2.0, 0.0),
+            (2.0, 0.0),
+            (2.0, 3.0)
+        ));
+    }
+
+    #[test]
+    fn endpoint_touching_interior_counts() {
+        // The end of the second segment lands on the middle of the first.
+        assert!(segments_intersect(
+            (0.0, 0.0),
+            (4.0, 0.0),
+            (2.0, 2.0),
+            (2.0, 0.0)
+        ));
+    }
+
+    #[test]
+    fn collinear_overlap_intersects() {
+        assert!(segments_intersect(
+            (0.0, 0.0),
+            (3.0, 0.0),
+            (2.0, 0.0),
+            (5.0, 0.0)
+        ));
+    }
+
+    #[test]
+    fn collinear_gap_does_not_intersect() {
+        assert!(!segments_intersect(
+            (0.0, 0.0),
+            (1.0, 0.0),
+            (2.0, 0.0),
+            (3.0, 0.0)
         ));
     }
 }
