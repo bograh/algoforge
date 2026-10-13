@@ -2,18 +2,22 @@
 
 /// Returns `S(n, k)`, the number of ways to partition `n` items into `k` non-empty sets.
 ///
-/// Uses `S(i, j) = j * S(i - 1, j) + S(i - 1, j - 1)`, keeping one row of the table.
+/// Only columns up to `k` are computed, and every step is checked. Returns
+/// `None` if an entry in those columns overflows `u64`.
 pub fn stirling2(n: usize, k: usize) -> Option<u64> {
-    // row[j] holds S(i, j) for the current i.
-    let mut row = vec![0u64; n + 1];
+    if k > n {
+        return Some(0);
+    }
+    // row[j] holds S(i, j) for the current i; columns beyond k are never needed.
+    let mut row = vec![0u64; k + 1];
     row[0] = 1;
     for i in 1..=n {
-        for j in (1..=i).rev() {
-            row[j] = j as u64 * row[j] + row[j - 1];
+        for j in (1..=i.min(k)).rev() {
+            row[j] = (j as u64).checked_mul(row[j])?.checked_add(row[j - 1])?;
         }
         row[0] = 0;
     }
-    row.get(k).copied()
+    Some(row[k])
 }
 
 #[cfg(test)]
@@ -38,6 +42,12 @@ mod tests {
     #[test]
     fn zero_when_k_exceeds_n() {
         assert_eq!(stirling2(3, 5), Some(0));
+    }
+
+    #[test]
+    fn overflow_is_reported_as_none() {
+        assert_eq!(stirling2(60, 1), Some(1));
+        assert_eq!(stirling2(40, 20), None);
     }
 
     #[test]
