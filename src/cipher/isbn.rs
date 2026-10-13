@@ -13,6 +13,28 @@ pub fn is_valid(isbn: &str) -> bool {
     }
 }
 
+/// Converts a valid ISBN-10 to an ISBN-13 without hyphens.
+///
+/// The ISBN-13 is `978` followed by the first nine ISBN-10 digits and a new
+/// check digit. Returns `None` if `isbn10` is not a valid ISBN-10.
+pub fn to_isbn13(isbn10: &str) -> Option<String> {
+    let cleaned: String = isbn10.chars().filter(|&c| c != '-' && c != ' ').collect();
+    if cleaned.len() != 10 || !is_valid_isbn10(&cleaned) {
+        return None;
+    }
+    let body = format!("978{}", &cleaned[..9]);
+    let sum: u32 = body
+        .chars()
+        .enumerate()
+        .map(|(i, c)| {
+            let weight = if i % 2 == 0 { 1 } else { 3 };
+            c.to_digit(10).unwrap_or(0) * weight
+        })
+        .sum();
+    let check = (10 - sum % 10) % 10;
+    Some(format!("{body}{check}"))
+}
+
 /// Checks that the sum of digits weighted 10 down to 1 is a multiple of 11.
 fn is_valid_isbn10(s: &str) -> bool {
     let mut sum = 0;
@@ -70,5 +92,23 @@ mod tests {
         assert!(!is_valid("123"));
         assert!(!is_valid("0-30X-40615-2"));
         assert!(!is_valid(""));
+    }
+
+    #[test]
+    fn converts_isbn10_to_isbn13() {
+        assert_eq!(to_isbn13("0-306-40615-2").as_deref(), Some("9780306406157"));
+        assert_eq!(to_isbn13("0-8044-2957-X").as_deref(), Some("9780804429573"));
+    }
+
+    #[test]
+    fn conversion_rejects_invalid_input() {
+        assert_eq!(to_isbn13("0-306-40615-3"), None);
+        assert_eq!(to_isbn13("9780306406157"), None);
+    }
+
+    #[test]
+    fn converted_numbers_are_valid_isbn13() {
+        let converted = to_isbn13("0-306-40615-2").unwrap();
+        assert!(is_valid(&converted));
     }
 }
