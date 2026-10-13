@@ -172,3 +172,108 @@ fn split_min<K, V>(mut node: Box<Node<K, V>>) -> (Box<Node<K, V>>, Link<K, V>) {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn keys(tree: &BinarySearchTree<i32, i32>) -> Vec<i32> {
+        tree.iter().map(|(key, _)| *key).collect()
+    }
+
+    fn sample() -> BinarySearchTree<i32, i32> {
+        let mut tree = BinarySearchTree::new();
+        for key in [50, 30, 70, 20, 40, 60, 80] {
+            tree.insert(key, key * 10);
+        }
+        tree
+    }
+
+    #[test]
+    fn empty_tree() {
+        let mut tree: BinarySearchTree<i32, i32> = BinarySearchTree::default();
+        assert!(tree.is_empty());
+        assert_eq!(tree.len(), 0);
+        assert_eq!(tree.get(&1), None);
+        assert_eq!(tree.remove(&1), None);
+        assert!(keys(&tree).is_empty());
+    }
+
+    #[test]
+    fn insert_replaces_and_returns_old_value() {
+        let mut tree = BinarySearchTree::new();
+        assert_eq!(tree.insert("a", 1), None);
+        assert_eq!(tree.insert("a", 2), Some(1));
+        assert_eq!(tree.len(), 1);
+        assert_eq!(tree.get(&"a"), Some(&2));
+        assert!(tree.contains_key(&"a"));
+        assert!(!tree.contains_key(&"b"));
+    }
+
+    #[test]
+    fn iter_is_in_key_order() {
+        let tree = sample();
+        assert_eq!(keys(&tree), [20, 30, 40, 50, 60, 70, 80]);
+        assert_eq!(tree.len(), 7);
+    }
+
+    #[test]
+    fn remove_leaf_one_child_and_two_children() {
+        let mut tree = sample();
+        assert_eq!(tree.remove(&20), Some(200));
+        assert_eq!(keys(&tree), [30, 40, 50, 60, 70, 80]);
+
+        assert_eq!(tree.remove(&70), Some(700));
+        assert_eq!(keys(&tree), [30, 40, 50, 60, 80]);
+
+        assert_eq!(tree.remove(&30), Some(300));
+        assert_eq!(keys(&tree), [40, 50, 60, 80]);
+
+        assert_eq!(tree.remove(&50), Some(500));
+        assert_eq!(keys(&tree), [40, 60, 80]);
+        assert_eq!(tree.len(), 3);
+        assert_eq!(tree.get(&50), None);
+        assert_eq!(tree.get(&60), Some(&600));
+    }
+
+    #[test]
+    fn removing_missing_key_changes_nothing() {
+        let mut tree = sample();
+        assert_eq!(tree.remove(&99), None);
+        assert_eq!(tree.len(), 7);
+        assert_eq!(keys(&tree), [20, 30, 40, 50, 60, 70, 80]);
+    }
+
+    #[test]
+    fn removing_everything_empties_the_tree() {
+        let mut tree = sample();
+        for key in [50, 20, 80, 30, 40, 60, 70] {
+            assert!(tree.remove(&key).is_some());
+        }
+        assert!(tree.is_empty());
+        assert!(keys(&tree).is_empty());
+    }
+
+    #[test]
+    fn matches_btreemap_under_random_operations() {
+        let mut state: u64 = 99;
+        let mut tree = BinarySearchTree::new();
+        let mut model = std::collections::BTreeMap::new();
+        for _ in 0..2000 {
+            state = state
+                .wrapping_mul(6364136223846793005)
+                .wrapping_add(1442695040888963407);
+            let key = (state >> 33) % 200;
+            let value = (state >> 20) as u32;
+            match (state >> 60) % 3 {
+                0 => assert_eq!(tree.insert(key, value), model.insert(key, value)),
+                1 => assert_eq!(tree.remove(&key), model.remove(&key)),
+                _ => assert_eq!(tree.get(&key), model.get(&key)),
+            }
+            assert_eq!(tree.len(), model.len());
+        }
+        let ours: Vec<(u64, u32)> = tree.iter().map(|(k, v)| (*k, *v)).collect();
+        let theirs: Vec<(u64, u32)> = model.into_iter().collect();
+        assert_eq!(ours, theirs);
+    }
+}
