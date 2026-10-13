@@ -186,3 +186,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `numeric::euler_method`: Euler method
 - `dp::house_robber`: House robber
 - `collections::sparse_table`: Sparse table
+- `sorting::gnome_sort`: Gnome sort

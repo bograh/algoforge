@@ -10,6 +10,7 @@
 - [`comb_sort`](../src/sorting/comb_sort.rs): Bubble sort variant comparing elements across a gap that shrinks by about 1.3; O(n^2) worst case, fast in practice.
 - [`counting_sort`](../src/sorting/counting_sort.rs): Non-comparison sort for bounded integer keys; O(n + k) time and space, stable for keyed elements.
 - [`dual_pivot_quick_sort`](../src/sorting/dual_pivot_quick_sort.rs): Quicksort that partitions around two pivots into three ranges; O(n log n) average, O(n^2) worst case, O(log n) stack.
+- [`gnome_sort`](../src/sorting/gnome_sort.rs): Stable exchange sort that steps forward and swaps backward; O(n^2) worst case, O(n) on sorted input.
 - [`heap_sort`](../src/sorting/heap_sort.rs): In-place sort that builds a binary max-heap and drains it; O(n log n) worst case with O(1) extra space.
 - [`insertion_sort`](../src/sorting/insertion_sort.rs): Stable in-place sort that grows a sorted prefix; O(n^2) worst case and O(n) on nearly sorted input.
 - [`merge_sort`](../src/sorting/merge_sort.rs): Stable divide-and-conquer sort with guaranteed O(n log n) time and O(n) auxiliary space.
