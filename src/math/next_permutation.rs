@@ -21,3 +21,53 @@ pub fn next_permutation<T: Ord>(items: &mut [T]) -> bool {
     items[pivot + 1..].reverse();
     true
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn walks_all_permutations_of_three() {
+        let mut v = [1, 2, 3];
+        let mut seen = vec![v.to_vec()];
+        while next_permutation(&mut v) {
+            seen.push(v.to_vec());
+        }
+        assert_eq!(
+            seen,
+            [
+                vec![1, 2, 3],
+                vec![1, 3, 2],
+                vec![2, 1, 3],
+                vec![2, 3, 1],
+                vec![3, 1, 2],
+                vec![3, 2, 1],
+            ]
+        );
+    }
+
+    #[test]
+    fn last_permutation_is_unchanged() {
+        let mut v = [3, 2, 1];
+        assert!(!next_permutation(&mut v));
+        assert_eq!(v, [3, 2, 1]);
+    }
+
+    #[test]
+    fn short_slices() {
+        let mut empty: [i32; 0] = [];
+        assert!(!next_permutation(&mut empty));
+        let mut one = [9];
+        assert!(!next_permutation(&mut one));
+    }
+
+    #[test]
+    fn duplicates_produce_each_arrangement_once() {
+        let mut v = [1, 1, 2];
+        let mut count = 1;
+        while next_permutation(&mut v) {
+            count += 1;
+        }
+        assert_eq!(count, 3);
+    }
+}
