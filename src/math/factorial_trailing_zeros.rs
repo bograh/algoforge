@@ -1,4 +1,12 @@
 //! Trailing zeros of factorials.
+//!
+//! The number of trailing zeros of `n!` in base `b` is the largest `z` with `b^z`
+//! dividing `n!`. For a prime `p`, the exponent of `p` in `n!` is given by
+//! Legendre's formula: the sum of `floor(n / p^i)`. For a composite base the
+//! answer is limited by the prime that runs out first.
+//!
+//! - Time: O(log_p n) per prime, plus O(sqrt(b)) trial division for the base
+//! - Space: O(log b) for the list of prime factors
 
 /// Returns the exponent of the prime `p` in `n!` (Legendre's formula).
 fn legendre(n: u64, p: u64) -> u64 {
@@ -42,6 +50,14 @@ fn prime_factors(mut base: u64) -> Vec<(u64, u64)> {
 }
 
 /// Returns the number of trailing decimal zeros of `n!`.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::math::factorial_trailing_zeros::trailing_zeros;
+///
+/// assert_eq!(trailing_zeros(100), 24);
+/// ```
 pub fn trailing_zeros(n: u64) -> u64 {
     // Each zero needs a factor 2 and a factor 5, and factors of 5 are the scarcer ones.
     legendre(n, 5)
@@ -50,6 +66,14 @@ pub fn trailing_zeros(n: u64) -> u64 {
 /// Returns the number of trailing zeros of `n!` written in `base`.
 ///
 /// Returns `None` if `base` is less than 2.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::math::factorial_trailing_zeros::trailing_zeros_in_base;
+///
+/// assert_eq!(trailing_zeros_in_base(10, 2), Some(8));
+/// ```
 pub fn trailing_zeros_in_base(n: u64, base: u64) -> Option<u64> {
     if base < 2 {
         return None;
