@@ -14,6 +14,17 @@ pub fn is_palindrome<T: PartialEq>(s: &[T]) -> bool {
     true
 }
 
+/// Returns `true` when `text` is a palindrome once case and every character that
+/// is not alphanumeric are ignored, e.g. `"A man, a plan, a canal: Panama"`.
+pub fn is_phrase_palindrome(text: &str) -> bool {
+    let normalised: Vec<char> = text
+        .chars()
+        .filter(|c| c.is_alphanumeric())
+        .flat_map(char::to_lowercase)
+        .collect();
+    normalised.iter().eq(normalised.iter().rev())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -46,5 +57,13 @@ mod tests {
     fn works_on_generic_elements() {
         assert!(is_palindrome(&[1, 2, 1]));
         assert!(!is_palindrome(&[1, 2, 3]));
+    }
+
+    #[test]
+    fn phrase_palindromes_ignore_case_and_punctuation() {
+        assert!(is_phrase_palindrome("A man, a plan, a canal: Panama"));
+        assert!(is_phrase_palindrome("No 'x' in Nixon"));
+        assert!(is_phrase_palindrome(""));
+        assert!(!is_phrase_palindrome("race a car"));
     }
 }
