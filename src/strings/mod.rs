@@ -14,6 +14,7 @@ pub mod longest_unique_substring;
 pub mod manacher;
 pub mod minimum_window_substring;
 pub mod palindrome;
+pub mod polynomial_hash;
 pub mod rabin_karp;
 pub mod regex_match;
 pub mod reverse_words;
