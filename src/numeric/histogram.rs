@@ -7,18 +7,26 @@ const EPSILON: f64 = 1e-12;
 ///
 /// The maximum falls into the last bin. Returns `None` for empty input or zero bins.
 pub fn histogram(values: &[f64], bins: usize) -> Option<Vec<usize>> {
-    if bins == 0 {
-        return None;
-    }
     let mut lo = *values.first()?;
     let mut hi = lo;
     for &x in values {
         lo = lo.min(x);
         hi = hi.max(x);
     }
+    histogram_in_range(values, lo, hi, bins)
+}
+
+/// Counts the values in `[lo, hi]` into `bins` equal-width bins. Values outside the range
+/// are ignored.
+///
+/// Returns `None` if `bins` is zero, `lo` is greater than `hi`, or either bound is NaN.
+pub fn histogram_in_range(values: &[f64], lo: f64, hi: f64, bins: usize) -> Option<Vec<usize>> {
+    if bins == 0 || lo.is_nan() || hi.is_nan() || lo > hi {
+        return None;
+    }
     let span = hi - lo;
     let mut counts = vec![0; bins];
-    for &x in values {
+    for &x in values.iter().filter(|&&x| (lo..=hi).contains(&x)) {
         let index = if span < EPSILON {
             0
         } else {
@@ -53,6 +61,14 @@ mod tests {
     #[test]
     fn constant_data_fills_first_bin() {
         assert_eq!(histogram(&[3.0, 3.0, 3.0], 4), Some(vec![3, 0, 0, 0]));
+    }
+
+    #[test]
+    fn range_version_ignores_values_outside() {
+        let values = [-5.0, 0.0, 5.0, 10.0, 15.0];
+        assert_eq!(histogram_in_range(&values, 0.0, 10.0, 2), Some(vec![1, 2]));
+        assert_eq!(histogram_in_range(&values, 10.0, 0.0, 2), None);
+        assert_eq!(histogram_in_range(&values, f64::NAN, 1.0, 2), None);
     }
 
     #[test]
