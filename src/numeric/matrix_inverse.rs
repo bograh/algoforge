@@ -42,3 +42,73 @@ pub fn inverse(a: &[Vec<f64>]) -> Option<Vec<Vec<f64>>> {
     }
     Some(m.into_iter().map(|row| row[n..].to_vec()).collect())
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn assert_matrix_close(actual: &[Vec<f64>], expected: &[Vec<f64>]) {
+        assert_eq!(actual.len(), expected.len());
+        for (ra, re) in actual.iter().zip(expected) {
+            assert_eq!(ra.len(), re.len());
+            for (x, y) in ra.iter().zip(re) {
+                assert!((x - y).abs() < 1e-9, "{x} != {y}");
+            }
+        }
+    }
+
+    fn product(a: &[Vec<f64>], b: &[Vec<f64>]) -> Vec<Vec<f64>> {
+        (0..a.len())
+            .map(|i| {
+                (0..b[0].len())
+                    .map(|j| (0..b.len()).map(|k| a[i][k] * b[k][j]).sum())
+                    .collect()
+            })
+            .collect()
+    }
+
+    #[test]
+    fn inverts_two_by_two() {
+        // A = [[4, 7], [2, 6]] has det 10, so A^-1 = [[0.6, -0.7], [-0.2, 0.4]].
+        let a = vec![vec![4.0, 7.0], vec![2.0, 6.0]];
+        let inv = inverse(&a).unwrap();
+        assert_matrix_close(&inv, &[vec![0.6, -0.7], vec![-0.2, 0.4]]);
+    }
+
+    #[test]
+    fn product_with_original_is_identity() {
+        let a = vec![
+            vec![2.0, -1.0, 0.0],
+            vec![-1.0, 2.0, -1.0],
+            vec![0.0, -1.0, 2.0],
+        ];
+        let inv = inverse(&a).unwrap();
+        let identity: Vec<Vec<f64>> = (0..3)
+            .map(|i| (0..3).map(|j| if i == j { 1.0 } else { 0.0 }).collect())
+            .collect();
+        assert_matrix_close(&product(&a, &inv), &identity);
+    }
+
+    #[test]
+    fn inverse_of_inverse_is_original() {
+        let a = vec![vec![0.0, 2.0], vec![1.0, 1.0]];
+        let back = inverse(&inverse(&a).unwrap()).unwrap();
+        assert_matrix_close(&back, &a);
+    }
+
+    #[test]
+    fn singular_matrix_gives_none() {
+        let a = vec![vec![1.0, 2.0], vec![2.0, 4.0]];
+        assert_eq!(inverse(&a), None);
+    }
+
+    #[test]
+    fn non_square_gives_none() {
+        assert_eq!(inverse(&[vec![1.0, 2.0]]), None);
+    }
+
+    #[test]
+    fn empty_matrix_inverts_to_empty() {
+        assert_eq!(inverse(&[]), Some(vec![]));
+    }
+}
