@@ -23,3 +23,4 @@ pub mod selection_sort;
 pub mod shell_sort;
 pub mod stooge_sort;
 pub mod three_way_quick_sort;
+pub mod tim_sort;
