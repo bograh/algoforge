@@ -1,6 +1,7 @@
 //! Dynamic programming problems.
 
 pub mod boolean_parenthesization;
+pub mod box_stacking;
 pub mod burst_balloons;
 pub mod climbing_stairs;
 pub mod coin_change_min;
