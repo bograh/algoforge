@@ -1,6 +1,33 @@
 //! Lazy segment tree.
+//!
+//! Supports adding a value to every element of a range and summing a range,
+//! both in logarithmic time. Each node caches the sum of its range. An addition
+//! that covers a whole node updates that cached sum and is recorded as a lazy
+//! tag. Tags move down to the children only when an operation has to look
+//! inside the node. A sum does not move tags at all: while descending it adds
+//! each partly covered node's tag, multiplied by the overlap, to the result.
+//!
+//! The tree is an implicit binary tree held in two `Vec<i64>`s and indexed from
+//! 1, with children `2i` and `2i + 1`. It needs 4n slots for n values.
+//!
+//! - Range add and range sum: O(log n)
+//! - Point get: O(log n)
+//! - Build from a slice: O(n)
+//! - Space: O(n)
 
 /// A segment tree over `i64` supporting range addition and range sum.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::collections::lazy_segment_tree::LazySegmentTree;
+///
+/// let mut tree = LazySegmentTree::with_len(5);
+/// assert!(tree.range_add(1, 4, 3));
+/// assert!(tree.range_add(2, 5, -1));
+/// assert_eq!(tree.range_sum(0, 5), Some(6));
+/// assert_eq!(tree.point_get(2), Some(2));
+/// ```
 ///
 /// Node `i` caches the sum of its range. Its children are `2i` and `2i + 1`, and the
 /// root is node 1. `lazy[i]` is an addition that applies to every value under `i` but
@@ -22,6 +49,15 @@ impl LazySegmentTree {
     }
 
     /// Builds a tree holding the values of `values`, in O(n) time.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use algoforge::collections::lazy_segment_tree::LazySegmentTree;
+    ///
+    /// let tree = LazySegmentTree::from_slice(&[1, 2, 3, 4]);
+    /// assert_eq!(tree.range_sum(1, 3), Some(5));
+    /// ```
     pub fn from_slice(values: &[i64]) -> Self {
         let mut tree = Self::with_len(values.len());
         if !values.is_empty() {
