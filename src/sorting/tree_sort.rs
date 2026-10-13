@@ -1,6 +1,25 @@
 //! Tree sort.
+//!
+//! Every element is inserted into an unbalanced binary search tree, then an
+//! in-order traversal reads the elements back in ascending order. Nodes live in
+//! a single `Vec` and refer to each other by index, so the input is never cloned.
+//! Equal elements are inserted to the right, which keeps the sort stable.
+//!
+//! - Time: O(n log n) average, O(n^2) worst (for example on sorted input)
+//! - Space: O(n) for the tree
+//! - Stable: yes
 
 /// Sorts a slice in ascending order by inserting it into a binary search tree.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::sorting::tree_sort::tree_sort;
+///
+/// let mut v = vec![4, 1, 3, 2];
+/// tree_sort(&mut v);
+/// assert_eq!(v, [1, 2, 3, 4]);
+/// ```
 pub fn tree_sort<T: Ord>(data: &mut [T]) {
     let order = tree_order(data.len(), |a, b| data[a] < data[b]);
     apply_order(data, &order);
@@ -9,6 +28,16 @@ pub fn tree_sort<T: Ord>(data: &mut [T]) {
 /// Sorts a slice in ascending order by a key extracted from each element.
 ///
 /// Keys are computed once per element. Elements with equal keys keep their order.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::sorting::tree_sort::tree_sort_by_key;
+///
+/// let mut words = vec!["pear", "fig", "banana"];
+/// tree_sort_by_key(&mut words, |w| w.len());
+/// assert_eq!(words, ["fig", "pear", "banana"]);
+/// ```
 pub fn tree_sort_by_key<T, K, F>(data: &mut [T], mut key: F)
 where
     K: Ord,
