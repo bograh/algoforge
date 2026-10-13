@@ -13,3 +13,35 @@ pub fn max_loot(values: &[u64]) -> u64 {
     }
     taken.max(skipped)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn empty_street_yields_nothing() {
+        assert_eq!(max_loot(&[]), 0);
+    }
+
+    #[test]
+    fn single_house() {
+        assert_eq!(max_loot(&[5]), 5);
+    }
+
+    #[test]
+    fn classic_examples() {
+        assert_eq!(max_loot(&[1, 2, 3, 1]), 4);
+        assert_eq!(max_loot(&[2, 7, 9, 3, 1]), 12);
+    }
+
+    #[test]
+    fn two_houses_take_the_larger() {
+        assert_eq!(max_loot(&[9, 4]), 9);
+        assert_eq!(max_loot(&[4, 9]), 9);
+    }
+
+    #[test]
+    fn equal_values_take_every_other_house() {
+        assert_eq!(max_loot(&[4, 4, 4, 4, 4]), 12);
+    }
+}
