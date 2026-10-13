@@ -1,8 +1,29 @@
 //! Maximum product subarray.
+//!
+//! A plain running maximum is not enough here, because two negative numbers
+//! multiply into a large positive one. The scan therefore keeps both the largest
+//! and the smallest product of subarrays ending at the current position. Each
+//! new value can flip the two, so both are recomputed from the same pair of
+//! candidates before the best answer is updated.
+//!
+//! - Time: O(n)
+//! - Space: O(1)
+//! - Empty input yields `None`
+//! - Products use checked multiplication, so overflow yields `None`
 
 /// Returns the largest product of a non-empty contiguous run of `values`.
 ///
 /// Returns `None` for empty input, or if an intermediate product overflows `i64`.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::dp::max_product_subarray::max_product_subarray;
+///
+/// assert_eq!(max_product_subarray(&[2, 3, -2, 4]), Some(6));
+/// assert_eq!(max_product_subarray(&[-2, 3, -4]), Some(24));
+/// assert_eq!(max_product_subarray(&[]), None);
+/// ```
 pub fn max_product_subarray(values: &[i64]) -> Option<i64> {
     let (&first, rest) = values.split_first()?;
     // Track the largest and smallest products of subarrays ending here: a negative
