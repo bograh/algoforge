@@ -236,3 +236,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `collections::bloom_filter`: Bloom filter
 - `sorting::bitonic_sort`: Bitonic sort
 - `graph::hopcroft_karp`: Hopcroft-Karp bipartite matching
+- `geometry::sutherland_hodgman`: Sutherland-Hodgman clipping
