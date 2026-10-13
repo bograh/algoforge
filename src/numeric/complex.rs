@@ -92,3 +92,49 @@ impl Neg for Complex {
         Complex::new(-self.re, -self.im)
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::f64::consts::PI;
+
+    fn close(a: Complex, b: Complex) -> bool {
+        (a.re - b.re).abs() < 1e-9 && (a.im - b.im).abs() < 1e-9
+    }
+
+    #[test]
+    fn multiplies_and_subtracts() {
+        let product = Complex::new(1.0, 2.0) * Complex::new(3.0, -1.0);
+        assert!(close(product, Complex::new(5.0, 5.0)));
+        assert!(close(
+            Complex::new(5.0, 5.0) - Complex::new(1.0, 2.0),
+            Complex::new(4.0, 3.0)
+        ));
+        assert!(close(-Complex::new(1.0, -2.0), Complex::new(-1.0, 2.0)));
+    }
+
+    #[test]
+    fn divides_by_inverse_of_product() {
+        let q = Complex::new(5.0, 5.0).checked_div(Complex::new(1.0, 2.0));
+        assert!(close(q.unwrap(), Complex::new(3.0, -1.0)));
+        assert_eq!(
+            Complex::new(1.0, 1.0).checked_div(Complex::new(0.0, 0.0)),
+            None
+        );
+    }
+
+    #[test]
+    fn magnitude_argument_and_conjugate() {
+        let z = Complex::new(3.0, 4.0);
+        assert!((z.abs() - 5.0).abs() < 1e-9);
+        assert!(close(z.conj(), Complex::new(3.0, -4.0)));
+        assert!((Complex::new(0.0, 1.0).arg() - PI / 2.0).abs() < 1e-9);
+    }
+
+    #[test]
+    fn exp_of_i_pi_is_minus_one() {
+        let e = Complex::new(0.0, PI).exp();
+        assert!(close(e, Complex::new(-1.0, 0.0)));
+        assert!(close(Complex::from_polar(2.0, 0.0), Complex::new(2.0, 0.0)));
+    }
+}
