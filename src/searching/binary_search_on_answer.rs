@@ -21,6 +21,28 @@ where
     Some(lo)
 }
 
+/// Returns the largest `x` in `lo..=hi` for which `pred` is true. `pred` must be
+/// true for a prefix of the range and false afterwards.
+pub fn max_satisfying<F>(lo: u64, hi: u64, mut pred: F) -> Option<u64>
+where
+    F: FnMut(u64) -> bool,
+{
+    if lo > hi || !pred(lo) {
+        return None;
+    }
+    let (mut lo, mut hi) = (lo, hi);
+    while lo < hi {
+        // Round up so that the loop always makes progress when lo + 1 == hi.
+        let mid = lo + (hi - lo) / 2 + 1;
+        if pred(mid) {
+            lo = mid;
+        } else {
+            hi = mid - 1;
+        }
+    }
+    Some(lo)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -51,5 +73,14 @@ mod tests {
             min_satisfying(0, u64::MAX, |x| x >= u64::MAX / 3),
             Some(u64::MAX / 3)
         );
+    }
+    #[test]
+    fn max_satisfying_finds_the_last_true_value() {
+        // Largest x whose square is at most 50 is 7.
+        assert_eq!(max_satisfying(0, 100, |x| x * x <= 50), Some(7));
+        assert_eq!(max_satisfying(0, 100, |x| x * x <= 49), Some(7));
+        assert_eq!(max_satisfying(0, 100, |_| true), Some(100));
+        assert_eq!(max_satisfying(0, 100, |x| x == 0), Some(0));
+        assert_eq!(max_satisfying(1, 100, |_| false), None);
     }
 }
