@@ -1,9 +1,32 @@
 //! Stirling numbers of the second kind.
+//!
+//! `S(n, k)` counts the ways to split `n` distinguishable items into `k`
+//! non-empty unlabelled groups. Each item either starts a new group, which
+//! contributes `S(n - 1, k - 1)`, or joins one of the `k` existing groups,
+//! which contributes `k * S(n - 1, k)`. This gives
+//! `S(n, k) = k * S(n - 1, k) + S(n - 1, k - 1)`. Summing a row over `k` gives
+//! the Bell numbers.
+//!
+//! The recurrence fills a single row in place. Each entry depends only on the
+//! entry above it and the one above-left, so updating from high `j` down to low
+//! `j` reuses one buffer.
+//!
+//! - Time: O(n * k)
+//! - Space: O(k)
 
 /// Returns `S(n, k)`, the number of ways to partition `n` items into `k` non-empty sets.
 ///
 /// Only columns up to `k` are computed, and every step is checked. Returns
 /// `None` if an entry in those columns overflows `u64`.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::math::stirling::stirling2;
+///
+/// assert_eq!(stirling2(4, 2), Some(7));
+/// assert_eq!(stirling2(40, 20), None);
+/// ```
 pub fn stirling2(n: usize, k: usize) -> Option<u64> {
     if k > n {
         return Some(0);
