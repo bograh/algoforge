@@ -1,5 +1,7 @@
 //! Anagram detection.
 
+use std::collections::BTreeMap;
+
 /// Returns `true` when `a` and `b` contain exactly the same characters with the
 /// same multiplicities, in any order. Comparison is case-sensitive.
 pub fn are_anagrams(a: &str, b: &str) -> bool {
@@ -11,6 +13,18 @@ pub fn are_anagrams(a: &str, b: &str) -> bool {
     left.sort_unstable();
     right.sort_unstable();
     left == right
+}
+
+/// Groups `words` so that each group holds mutual anagrams. Groups are ordered by
+/// their canonical letter key, and words keep their input order inside a group.
+pub fn group_anagrams<'a>(words: &[&'a str]) -> Vec<Vec<&'a str>> {
+    let mut groups: BTreeMap<Vec<char>, Vec<&'a str>> = BTreeMap::new();
+    for &word in words {
+        let mut key: Vec<char> = word.chars().collect();
+        key.sort_unstable();
+        groups.entry(key).or_default().push(word);
+    }
+    groups.into_values().collect()
 }
 
 #[cfg(test)]
@@ -44,5 +58,19 @@ mod tests {
     #[test]
     fn handles_non_ascii_characters() {
         assert!(are_anagrams("éa", "aé"));
+    }
+
+    #[test]
+    fn groups_words_by_letter_multiset() {
+        let words = ["eat", "tea", "tan", "ate", "nat", "bat"];
+        assert_eq!(
+            group_anagrams(&words),
+            [vec!["bat"], vec!["eat", "tea", "ate"], vec!["tan", "nat"]]
+        );
+    }
+
+    #[test]
+    fn grouping_empty_input_gives_no_groups() {
+        assert!(group_anagrams(&[]).is_empty());
     }
 }
