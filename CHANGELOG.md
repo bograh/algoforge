@@ -165,3 +165,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `math::permutations`: Permutations
 - `numeric::lagrange_interpolation`: Lagrange interpolation
 - `dp::kadane`: Kadane's algorithm
+- `collections::lazy_segment_tree`: Lazy segment tree
