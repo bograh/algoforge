@@ -64,3 +64,68 @@ pub fn flash_sort(data: &mut [f64]) {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const EPS: f64 = 1e-12;
+
+    fn lcg(seed: &mut u64) -> u64 {
+        *seed = seed
+            .wrapping_mul(6_364_136_223_846_793_005)
+            .wrapping_add(1_442_695_040_888_963_407);
+        *seed >> 33
+    }
+
+    fn assert_close(actual: &[f64], expected: &[f64]) {
+        assert_eq!(actual.len(), expected.len());
+        for (a, e) in actual.iter().zip(expected) {
+            assert!((a - e).abs() < EPS, "{a} != {e}");
+        }
+    }
+
+    #[test]
+    fn sorts_empty_and_single() {
+        let mut empty: Vec<f64> = vec![];
+        flash_sort(&mut empty);
+        assert!(empty.is_empty());
+        let mut one = vec![2.5];
+        flash_sort(&mut one);
+        assert_close(&one, &[2.5]);
+    }
+
+    #[test]
+    fn sorts_mixed_signs_and_duplicates() {
+        let mut v = vec![3.5, -1.25, 0.0, 3.5, -7.0, 2.0];
+        flash_sort(&mut v);
+        assert_close(&v, &[-7.0, -1.25, 0.0, 2.0, 3.5, 3.5]);
+    }
+
+    #[test]
+    fn all_equal_values_are_unchanged() {
+        let mut v = vec![1.0; 10];
+        flash_sort(&mut v);
+        assert_close(&v, &[1.0; 10]);
+    }
+
+    #[test]
+    fn sorts_reversed_input() {
+        let mut v: Vec<f64> = (0..100).rev().map(|i| i as f64 * 0.5).collect();
+        flash_sort(&mut v);
+        let expected: Vec<f64> = (0..100).map(|i| i as f64 * 0.5).collect();
+        assert_close(&v, &expected);
+    }
+
+    #[test]
+    fn matches_std_sort_on_pseudo_random_data() {
+        let mut seed = 2024;
+        let mut v: Vec<f64> = (0..400)
+            .map(|_| (lcg(&mut seed) % 2_000_000) as f64 / 1000.0 - 1000.0)
+            .collect();
+        let mut expected = v.clone();
+        expected.sort_by(|a, b| a.partial_cmp(b).expect("no NaN"));
+        flash_sort(&mut v);
+        assert_close(&v, &expected);
+    }
+}
