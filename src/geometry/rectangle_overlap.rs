@@ -10,14 +10,13 @@ pub struct Rect {
 }
 
 impl Rect {
-    /// Creates a rectangle from its lower-left and upper-right corners, which
-    /// must already be ordered.
+    /// Creates a rectangle from two opposite corners, in any order.
     pub fn new(x1: f64, y1: f64, x2: f64, y2: f64) -> Self {
         Self {
-            min_x: x1,
-            min_y: y1,
-            max_x: x2,
-            max_y: y2,
+            min_x: x1.min(x2),
+            min_y: y1.min(y2),
+            max_x: x1.max(x2),
+            max_y: y1.max(y2),
         }
     }
 }
@@ -89,5 +88,16 @@ mod tests {
         assert!(overlaps(&a, &b));
         assert!(overlaps(&b, &a));
         assert_eq!(intersection(&a, &b), intersection(&b, &a));
+    }
+
+    #[test]
+    fn inverted_corners_are_normalised() {
+        assert_eq!(Rect::new(3.0, 3.0, 1.0, 1.0), Rect::new(1.0, 1.0, 3.0, 3.0));
+        let inverted = Rect::new(2.0, 2.0, 0.0, 0.0);
+        let b = Rect::new(1.0, 1.0, 3.0, 3.0);
+        assert_eq!(
+            intersection(&inverted, &b),
+            Some(Rect::new(1.0, 1.0, 2.0, 2.0))
+        );
     }
 }
