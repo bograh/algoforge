@@ -1,6 +1,28 @@
 //! Integer square root.
+//!
+//! Computes `floor(sqrt(n))` with integer arithmetic only, so there is no
+//! rounding error from floating point. Newton's method refines an estimate
+//! `x` by replacing it with `(x + n / x) / 2`. Starting above the root, the
+//! estimate decreases monotonically until it reaches `floor(sqrt(n))`, and the
+//! loop stops at the first step that no longer decreases.
+//!
+//! The arithmetic is done in `u128`, so the update `x + n / x` cannot overflow
+//! even for `n` near `u64::MAX`.
+//!
+//! - Time: O(log log n) iterations after a good start, O(log n) in the worst case
+//! - Space: O(1)
 
 /// Returns the largest `r` with `r * r <= n`.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::math::integer_sqrt::isqrt;
+///
+/// assert_eq!(isqrt(15), 3);
+/// assert_eq!(isqrt(16), 4);
+/// assert_eq!(isqrt(u64::MAX), 4_294_967_295);
+/// ```
 pub fn isqrt(n: u64) -> u64 {
     if n < 2 {
         return n;
