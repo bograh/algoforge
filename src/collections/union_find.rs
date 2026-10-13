@@ -79,6 +79,12 @@ impl UnionFind {
         Some(root_a == root_b)
     }
 
+    /// Returns the number of elements in the set containing `x`, or `None` if `x` is out of range.
+    pub fn component_size(&mut self, x: usize) -> Option<usize> {
+        let root = self.find(x)?;
+        Some(self.size[root])
+    }
+
     /// Returns the number of disjoint sets.
     pub fn component_count(&self) -> usize {
         self.components
@@ -194,5 +200,30 @@ mod tests {
         distinct.sort_unstable();
         distinct.dedup();
         assert_eq!(uf.component_count(), distinct.len());
+    }
+}
+
+#[cfg(test)]
+mod size_tests {
+    use super::*;
+
+    #[test]
+    fn component_size_counts_members() {
+        let mut uf = UnionFind::with_len(5);
+        uf.union(0, 1);
+        uf.union(2, 3);
+        uf.union(1, 2);
+        assert_eq!(uf.component_size(3), Some(4));
+        assert_eq!(uf.component_size(4), Some(1));
+        assert_eq!(uf.component_size(7), None);
+    }
+
+    #[test]
+    fn component_size_follows_merges_of_equal_sets() {
+        let mut uf = UnionFind::with_len(4);
+        uf.union(0, 1);
+        uf.union(0, 1);
+        assert_eq!(uf.component_size(1), Some(2));
+        assert_eq!(uf.component_size(2), Some(1));
     }
 }
