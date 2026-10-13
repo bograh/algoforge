@@ -1,4 +1,14 @@
 //! Polynomial rolling hash with O(1) substring hashes.
+//!
+//! A string `s` of length `n` hashes to `sum (s[i] + 1) * base^(n - 1 - i)`
+//! modulo a prime-like `modulus`. Prefix hashes are stored once, so the hash of
+//! any substring `s[l..r]` is `prefix[r] - prefix[l] * base^(r - l)` in O(1).
+//! Products go through `u128`, so moduli up to `u64::MAX` are safe. Hash
+//! equality is probabilistic: unequal strings can collide, so use it as a fast
+//! filter and confirm matches when correctness matters.
+//!
+//! - Preprocessing: O(n) time and space
+//! - Each substring hash query: O(1) time
 
 /// Prefix hashes of a byte string under a polynomial hash modulo `modulus`.
 #[derive(Debug, Clone)]
@@ -12,6 +22,15 @@ impl PolynomialHash {
     /// Hashes every prefix of `data` with `base` modulo `modulus`.
     ///
     /// Returns `None` unless `modulus >= 2` and `base < modulus`.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use algoforge::strings::polynomial_hash::PolynomialHash;
+    ///
+    /// let h = PolynomialHash::new(b"banana", 131, 1_000_000_007).unwrap();
+    /// assert_eq!(h.substrings_equal((1, 3), (3, 5)), Some(true));
+    /// ```
     pub fn new(data: &[u8], base: u64, modulus: u64) -> Option<Self> {
         if modulus < 2 || base >= modulus {
             return None;
