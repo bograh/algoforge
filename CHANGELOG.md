@@ -262,3 +262,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `dp::interleaving_strings`: Interleaving strings
 - `collections::monotonic_queue`: Monotonic queue
 - `sorting::strand_sort`: Strand sort
+- `graph::hamiltonian_path`: Hamiltonian path
