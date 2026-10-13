@@ -1,4 +1,12 @@
 //! Minimum spanning tree with Borůvka's algorithm.
+//!
+//! Works in rounds. Every component picks its cheapest edge to another
+//! component, and all picked edges are added at once. Each round at least
+//! halves the number of components, so there are O(log V) rounds. Ties are
+//! broken by edge index, which keeps picks consistent and cycle-free.
+//!
+//! - Time: O(E log V)
+//! - Space: O(V + E)
 
 /// Total weight and edges `(u, v, weight)` of a spanning tree or forest.
 pub type Mst = (u64, Vec<(usize, usize, u64)>);
@@ -6,6 +14,17 @@ pub type Mst = (u64, Vec<(usize, usize, u64)>);
 /// Returns a minimum spanning tree over `n` vertices from an undirected edge list.
 ///
 /// Returns `None` if the graph is disconnected or an endpoint is out of range.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::graph::boruvka_mst::boruvka_mst;
+///
+/// let edges = [(0, 1, 1), (1, 2, 2), (0, 2, 3)];
+/// let (total, tree) = boruvka_mst(3, &edges).unwrap();
+/// assert_eq!(total, 3);
+/// assert_eq!(tree.len(), 2);
+/// ```
 pub fn boruvka_mst(n: usize, edges: &[(usize, usize, u64)]) -> Option<Mst> {
     let (total, chosen) = boruvka(n, edges)?;
     (chosen.len() + 1 >= n).then_some((total, chosen))
@@ -96,6 +115,15 @@ impl DisjointSet {
 /// Returns a minimum spanning forest: a spanning tree for every component.
 ///
 /// Accepts disconnected inputs. Returns `None` only for an out-of-range endpoint.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::graph::boruvka_mst::boruvka_forest;
+///
+/// let edges = [(0, 1, 2), (2, 3, 5)];
+/// assert_eq!(boruvka_forest(4, &edges).unwrap().0, 7);
+/// ```
 pub fn boruvka_forest(n: usize, edges: &[(usize, usize, u64)]) -> Option<Mst> {
     boruvka(n, edges)
 }
