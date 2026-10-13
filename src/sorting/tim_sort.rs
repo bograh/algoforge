@@ -1,4 +1,19 @@
 //! Tim sort.
+//!
+//! The hybrid sort used by Python and Java for objects. Real-world data often
+//! contains long already-ordered stretches, so Tim sort first looks for natural
+//! runs: non-decreasing stretches are kept and strictly descending ones are
+//! reversed. Short runs are extended to `MIN_RUN` elements with stable insertion
+//! sort, and the resulting runs are merged in pairs until one run remains. The
+//! merge is skipped when two neighbouring runs are already in order.
+//!
+//! This version merges pairwise rather than maintaining Tim sort's run-stack
+//! invariants and galloping mode, so it captures the main benefit (linear time on
+//! presorted input) with much less machinery.
+//!
+//! - Time: O(n log n) worst case; O(n) when the input is already ordered
+//! - Space: O(n) for merge buffers
+//! - Stable: yes, runs are only reversed when strictly descending and every merge prefers the left run on ties
 
 use std::cmp::Ordering;
 
@@ -6,6 +21,16 @@ use std::cmp::Ordering;
 const MIN_RUN: usize = 32;
 
 /// Sorts a slice in ascending order with a hybrid of insertion sort and merging.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::sorting::tim_sort::tim_sort;
+///
+/// let mut v = vec![1, 2, 3, 9, 4, 5, 0];
+/// tim_sort(&mut v);
+/// assert_eq!(v, [0, 1, 2, 3, 4, 5, 9]);
+/// ```
 pub fn tim_sort<T: Ord + Clone>(data: &mut [T]) {
     tim_sort_by(data, |a, b| a.cmp(b));
 }
@@ -15,6 +40,16 @@ pub fn tim_sort<T: Ord + Clone>(data: &mut [T]) {
 /// Natural runs are detected first: a non-decreasing run is kept as is, and a
 /// strictly descending run is reversed. Runs shorter than `MIN_RUN` are extended
 /// with insertion sort. The runs are then merged pairwise until one remains.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::sorting::tim_sort::tim_sort_by;
+///
+/// let mut v = vec![3, 1, 2];
+/// tim_sort_by(&mut v, |a, b| b.cmp(a));
+/// assert_eq!(v, [3, 2, 1]);
+/// ```
 pub fn tim_sort_by<T, F>(data: &mut [T], mut compare: F)
 where
     T: Clone,
