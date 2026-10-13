@@ -4,37 +4,26 @@
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct MinStack<T> {
     items: Vec<T>,
-    /// Running minimums, bottom to top. The last entry is the minimum of `items`.
-    mins: Vec<T>,
+    /// Indices into `items` of the running minimums, bottom to top.
+    /// The last entry points at the smallest value on the stack.
+    min_positions: Vec<usize>,
 }
 
-impl<T: Ord + Clone> MinStack<T> {
+impl<T> MinStack<T> {
     /// Creates an empty stack.
     pub fn new() -> Self {
         Self {
             items: Vec::new(),
-            mins: Vec::new(),
+            min_positions: Vec::new(),
         }
-    }
-
-    /// Pushes `value` onto the top of the stack.
-    pub fn push(&mut self, value: T) {
-        let is_min = match self.mins.last() {
-            Some(current) => value <= *current,
-            None => true,
-        };
-        if is_min {
-            self.mins.push(value.clone());
-        }
-        self.items.push(value);
     }
 
     /// Removes and returns the top value, or `None` if the stack is empty.
     pub fn pop(&mut self) -> Option<T> {
         let value = self.items.pop()?;
-        // A value equal to the current minimum has a matching entry in `mins`.
-        if self.mins.last() == Some(&value) {
-            self.mins.pop();
+        // The popped value sat at the old last index, which is `items.len()` now.
+        if self.min_positions.last() == Some(&self.items.len()) {
+            self.min_positions.pop();
         }
         Some(value)
     }
@@ -46,7 +35,9 @@ impl<T: Ord + Clone> MinStack<T> {
 
     /// Returns a reference to the smallest value on the stack, in O(1).
     pub fn min(&self) -> Option<&T> {
-        self.mins.last()
+        self.min_positions
+            .last()
+            .map(|&position| &self.items[position])
     }
 
     /// Returns the number of values on the stack.
@@ -60,7 +51,21 @@ impl<T: Ord + Clone> MinStack<T> {
     }
 }
 
-impl<T: Ord + Clone> Default for MinStack<T> {
+impl<T: Ord> MinStack<T> {
+    /// Pushes `value` onto the top of the stack.
+    pub fn push(&mut self, value: T) {
+        let is_min = match self.min_positions.last() {
+            Some(&current) => value <= self.items[current],
+            None => true,
+        };
+        if is_min {
+            self.min_positions.push(self.items.len());
+        }
+        self.items.push(value);
+    }
+}
+
+impl<T> Default for MinStack<T> {
     fn default() -> Self {
         Self::new()
     }
@@ -153,5 +158,20 @@ mod tests {
             assert_eq!(stack.min(), reference.iter().min());
             assert_eq!(stack.len(), reference.len());
         }
+    }
+
+    #[derive(Debug, PartialEq, Eq, PartialOrd, Ord)]
+    struct Weight(u32);
+
+    #[test]
+    fn works_with_values_that_are_not_clone() {
+        let mut stack = MinStack::new();
+        stack.push(Weight(4));
+        stack.push(Weight(2));
+        stack.push(Weight(6));
+        assert_eq!(stack.min(), Some(&Weight(2)));
+        assert_eq!(stack.pop(), Some(Weight(6)));
+        assert_eq!(stack.pop(), Some(Weight(2)));
+        assert_eq!(stack.min(), Some(&Weight(4)));
     }
 }
