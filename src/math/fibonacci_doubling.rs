@@ -1,8 +1,29 @@
 //! Fibonacci numbers by fast doubling.
+//!
+//! Uses the doubling identities for consecutive values `(a, b) = (F(k), F(k+1))`:
+//!
+//! - `F(2k) = F(k) * (2 F(k+1) - F(k))`
+//! - `F(2k+1) = F(k)^2 + F(k+1)^2`
+//!
+//! The bits of `n` are read from the most significant end. Each bit doubles the
+//! prefix `k`, and a set bit also advances it by one. Leading zero bits leave
+//! `(F(0), F(1))` unchanged, so the loop needs no bit scan.
+//!
+//! - Time: O(log n) arithmetic operations
+//! - Space: O(1)
 
 /// Returns the `n`-th Fibonacci number, with `F(0) = 0` and `F(1) = 1`.
 ///
 /// Returns `None` when `F(n)` does not fit in a `u64`, i.e. for `n > 93`.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::math::fibonacci_doubling::fibonacci;
+///
+/// assert_eq!(fibonacci(10), Some(55));
+/// assert_eq!(fibonacci(94), None);
+/// ```
 pub fn fibonacci(n: u64) -> Option<u64> {
     // Invariant: (a, b) = (F(k), F(k+1)) for the prefix k of n's bits read so far.
     // All arithmetic is checked, so an overflow of any intermediate reports None.
