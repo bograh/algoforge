@@ -65,3 +65,48 @@ fn capitalize(word: &str) -> String {
         None => String::new(),
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn splits_on_separators() {
+        assert_eq!(
+            split_words("  hello--world_now "),
+            ["hello", "world", "now"]
+        );
+        assert!(split_words("").is_empty());
+        assert!(split_words("---").is_empty());
+    }
+
+    #[test]
+    fn splits_camel_and_acronyms() {
+        assert_eq!(split_words("fooBar"), ["foo", "bar"]);
+        assert_eq!(
+            split_words("parseHTTPRequest"),
+            ["parse", "http", "request"]
+        );
+        assert_eq!(split_words("XMLHttp"), ["xml", "http"]);
+    }
+
+    #[test]
+    fn converts_to_snake_and_kebab() {
+        assert_eq!(to_snake_case("Hello World"), "hello_world");
+        assert_eq!(to_snake_case("parseHTTPRequest"), "parse_http_request");
+        assert_eq!(to_kebab_case("some_var name"), "some-var-name");
+    }
+
+    #[test]
+    fn converts_to_camel_and_pascal() {
+        assert_eq!(to_camel_case("user_id-token"), "userIdToken");
+        assert_eq!(to_pascal_case("user_id-token"), "UserIdToken");
+        assert_eq!(to_camel_case(""), "");
+        assert_eq!(to_pascal_case("ABC"), "Abc");
+    }
+
+    #[test]
+    fn digit_then_capital_starts_word() {
+        assert_eq!(to_snake_case("version2Beta"), "version2_beta");
+    }
+}
