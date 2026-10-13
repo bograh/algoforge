@@ -27,6 +27,16 @@ impl<T> Stack<T> {
         self.items.last()
     }
 
+    /// Returns a mutable reference to the top value without removing it.
+    pub fn peek_mut(&mut self) -> Option<&mut T> {
+        self.items.last_mut()
+    }
+
+    /// Iterates over the values from top to bottom, without removing them.
+    pub fn iter(&self) -> impl Iterator<Item = &T> {
+        self.items.iter().rev()
+    }
+
     /// Returns the number of values on the stack.
     pub fn len(&self) -> usize {
         self.items.len()
@@ -41,6 +51,15 @@ impl<T> Stack<T> {
 impl<T> Default for Stack<T> {
     fn default() -> Self {
         Self::new()
+    }
+}
+
+impl<T> FromIterator<T> for Stack<T> {
+    /// Builds a stack in which the last item yielded is on top.
+    fn from_iter<I: IntoIterator<Item = T>>(iter: I) -> Self {
+        Self {
+            items: iter.into_iter().collect(),
+        }
     }
 }
 
@@ -96,5 +115,22 @@ mod tests {
         stack.push(String::from("first"));
         stack.push(String::from("second"));
         assert_eq!(stack.pop().as_deref(), Some("second"));
+    }
+
+    #[test]
+    fn peek_mut_edits_the_top_in_place() {
+        let mut stack: Stack<i32> = [1, 2].into_iter().collect();
+        if let Some(top) = stack.peek_mut() {
+            *top *= 10;
+        }
+        assert_eq!(stack.pop(), Some(20));
+    }
+
+    #[test]
+    fn iter_goes_from_top_to_bottom() {
+        let stack: Stack<char> = "abc".chars().collect();
+        let order: String = stack.iter().collect();
+        assert_eq!(order, "cba");
+        assert_eq!(stack.len(), 3);
     }
 }
