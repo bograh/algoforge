@@ -10,6 +10,7 @@ pub mod derangements;
 pub mod digital_root;
 pub mod euler_totient;
 pub mod extended_gcd;
+pub mod factorial_trailing_zeros;
 pub mod fibonacci_doubling;
 pub mod gcd_lcm;
 pub mod integer_partitions;
