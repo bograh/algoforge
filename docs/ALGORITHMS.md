@@ -208,6 +208,7 @@
 - [`digital_root`](../src/math/digital_root.rs): Repeated digit sum of an integer, computed in closed form as 1 + (n - 1) mod 9; O(1) time and space.
 - [`euler_totient`](../src/math/euler_totient.rs): Euler's totient by trial-division factorisation in O(sqrt(n)) time, plus a sieve that tabulates phi up to a limit in O(limit log log limit).
 - [`extended_gcd`](../src/math/extended_gcd.rs): Bezout coefficients via the extended Euclidean algorithm, plus linear Diophantine solving; O(log min(a, b)) time, O(1) space.
+- [`factorial_trailing_zeros`](../src/math/factorial_trailing_zeros.rs): Counts trailing zeros of n! in any base using Legendre's formula; O(log n) time.
 - [`fibonacci_doubling`](../src/math/fibonacci_doubling.rs): Fibonacci numbers via the fast-doubling identities; O(log n) arithmetic operations, O(1) space, with overflow reported as None.
 - [`gcd_lcm`](../src/math/gcd_lcm.rs): Euclidean algorithm for gcd, with lcm derived from it; O(log min(a, b)) time, O(1) space.
 - [`integer_partitions`](../src/math/integer_partitions.rs): Counts and lists the ways to write n as an unordered sum of positive integers; O(n^2) count.
