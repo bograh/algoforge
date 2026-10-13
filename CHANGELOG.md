@@ -219,3 +219,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `sorting::pancake_sort`: Pancake sort
 - `graph::edmonds_karp`: Edmonds-Karp maximum flow
 - `geometry::rectangle_overlap`: Rectangle overlap
+- `strings::wildcard_match`: Wildcard matching
