@@ -3,6 +3,7 @@
 pub mod bisection;
 pub mod central_tendency;
 pub mod determinant;
+pub mod euler_method;
 pub mod gaussian_elimination;
 pub mod horner;
 pub mod lagrange_interpolation;

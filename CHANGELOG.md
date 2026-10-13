@@ -183,3 +183,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `strings::rotation_check`: Rotation check
 - `cipher::morse`: Morse code
 - `math::next_permutation`: Next lexicographic permutation
+- `numeric::euler_method`: Euler method
