@@ -16,6 +16,7 @@
 
 ## searching
 
+- [`binary_search`](../src/searching/binary_search.rs): Finds a target in a sorted slice by halving the range each step; O(log n) time, O(1) space.
 - [`linear_search`](../src/searching/linear_search.rs): Scans a slice front to back until an element matches; O(n) time, O(1) space, works on unsorted data.
 - [`quickselect`](../src/searching/quickselect.rs): Finds the k-th smallest element by partitioning around pivots and recursing into one side; O(n) expected, O(n^2) worst.
 
