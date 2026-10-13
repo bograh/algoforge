@@ -66,3 +66,91 @@ impl FenwickTree {
 fn lowbit(i: usize) -> usize {
     i & i.wrapping_neg()
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Deterministic pseudo-random values, so the randomised test is repeatable.
+    fn xorshift(state: &mut u64) -> u64 {
+        let mut x = *state;
+        x ^= x << 13;
+        x ^= x >> 7;
+        x ^= x << 17;
+        *state = x;
+        x
+    }
+
+    #[test]
+    fn empty_tree_has_only_the_empty_prefix() {
+        let mut tree = FenwickTree::with_len(0);
+        assert!(tree.is_empty());
+        assert_eq!(tree.len(), 0);
+        assert_eq!(tree.prefix_sum(0), Some(0));
+        assert_eq!(tree.prefix_sum(1), None);
+        assert_eq!(tree.range_sum(0, 0), Some(0));
+        assert!(!tree.add(0, 1));
+    }
+
+    #[test]
+    fn prefix_sums_of_increasing_values() {
+        let mut tree = FenwickTree::with_len(8);
+        for i in 0..8 {
+            assert!(tree.add(i, i as i64 + 1));
+        }
+        assert_eq!(tree.prefix_sum(0), Some(0));
+        assert_eq!(tree.prefix_sum(3), Some(6));
+        assert_eq!(tree.prefix_sum(8), Some(36));
+    }
+
+    #[test]
+    fn range_sums_use_prefix_differences() {
+        let mut tree = FenwickTree::with_len(8);
+        for i in 0..8 {
+            tree.add(i, i as i64 + 1);
+        }
+        assert_eq!(tree.range_sum(2, 5), Some(12));
+        assert_eq!(tree.range_sum(4, 4), Some(0));
+        assert_eq!(tree.range_sum(5, 2), None);
+        assert_eq!(tree.range_sum(0, 9), None);
+    }
+
+    #[test]
+    fn negative_deltas_reduce_the_sums() {
+        let mut tree = FenwickTree::with_len(4);
+        tree.add(1, 10);
+        tree.add(1, -4);
+        tree.add(3, -1);
+        assert_eq!(tree.range_sum(0, 4), Some(5));
+        assert_eq!(tree.range_sum(1, 2), Some(6));
+        assert_eq!(tree.range_sum(2, 3), Some(0));
+    }
+
+    #[test]
+    fn out_of_range_add_changes_nothing() {
+        let mut tree = FenwickTree::with_len(3);
+        assert!(!tree.add(3, 1));
+        assert_eq!(tree.prefix_sum(4), None);
+        assert_eq!(tree.range_sum(0, 3), Some(0));
+    }
+
+    #[test]
+    fn matches_plain_array_under_random_updates() {
+        let n = 37;
+        let mut tree = FenwickTree::with_len(n);
+        let mut naive = vec![0i64; n];
+        let mut state = 2024u64;
+        for _ in 0..500 {
+            let index = xorshift(&mut state) as usize % n;
+            let delta = (xorshift(&mut state) % 201) as i64 - 100;
+            assert!(tree.add(index, delta));
+            naive[index] += delta;
+
+            let a = xorshift(&mut state) as usize % (n + 1);
+            let b = xorshift(&mut state) as usize % (n + 1);
+            let (start, end) = (a.min(b), a.max(b));
+            let expected: i64 = naive[start..end].iter().sum();
+            assert_eq!(tree.range_sum(start, end), Some(expected));
+        }
+    }
+}
