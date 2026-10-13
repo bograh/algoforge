@@ -81,6 +81,22 @@ fn lookup_code(token: &str) -> Option<char> {
         .map(|(c, _)| *c)
 }
 
+/// Like [`encode`], but skips characters without a Morse form and drops words
+/// that end up empty.
+pub fn encode_lossy(text: &str) -> String {
+    let words: Vec<String> = text
+        .split_whitespace()
+        .map(|word| {
+            word.chars()
+                .filter_map(lookup_char)
+                .collect::<Vec<_>>()
+                .join(" ")
+        })
+        .filter(|codes| !codes.is_empty())
+        .collect();
+    words.join(" / ")
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -135,5 +151,12 @@ mod tests {
     fn round_trips_uppercase_text() {
         let text = "THE QUICK BROWN FOX 2026";
         assert_eq!(decode(&encode(text).unwrap()).as_deref(), Some(text));
+    }
+
+    #[test]
+    fn lossy_encoding_skips_unknown_characters() {
+        assert_eq!(encode_lossy("hi!"), ".... ..");
+        assert_eq!(encode_lossy("?? ok"), "--- -.-");
+        assert_eq!(encode_lossy("!!! ?"), "");
     }
 }
