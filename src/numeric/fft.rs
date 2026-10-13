@@ -110,3 +110,67 @@ fn bit_reverse_copy(input: &[Complex]) -> Vec<Complex> {
     }
     out
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn close(a: Complex, b: Complex) -> bool {
+        (a.re - b.re).abs() < 1e-9 && (a.im - b.im).abs() < 1e-9
+    }
+
+    fn real(values: &[f64]) -> Vec<Complex> {
+        values.iter().map(|&x| Complex::new(x, 0.0)).collect()
+    }
+
+    #[test]
+    fn rejects_empty_and_non_power_of_two_lengths() {
+        assert_eq!(fft(&[]), None);
+        assert_eq!(fft(&real(&[1.0, 2.0, 3.0])), None);
+        assert_eq!(ifft(&real(&[1.0; 6])), None);
+    }
+
+    #[test]
+    fn single_sample_is_unchanged() {
+        let z = Complex::new(2.0, -3.0);
+        assert_eq!(fft(&[z]), Some(vec![z]));
+    }
+
+    #[test]
+    fn impulse_has_flat_spectrum() {
+        let spectrum = fft(&real(&[1.0, 0.0, 0.0, 0.0])).unwrap();
+        assert!(spectrum.iter().all(|&z| close(z, Complex::new(1.0, 0.0))));
+    }
+
+    #[test]
+    fn constant_signal_has_only_dc_term() {
+        let spectrum = fft(&real(&[1.0; 4])).unwrap();
+        assert!(close(spectrum[0], Complex::new(4.0, 0.0)));
+        assert!(spectrum[1..]
+            .iter()
+            .all(|&z| close(z, Complex::new(0.0, 0.0))));
+    }
+
+    #[test]
+    fn cosine_concentrates_in_two_bins() {
+        let n = 8;
+        let samples: Vec<f64> = (0..n)
+            .map(|k| (2.0 * PI * k as f64 / n as f64).cos())
+            .collect();
+        let spectrum = fft(&real(&samples)).unwrap();
+        assert!(close(spectrum[1], Complex::new(4.0, 0.0)));
+        assert!(close(spectrum[7], Complex::new(4.0, 0.0)));
+        for (k, &z) in spectrum.iter().enumerate() {
+            if k != 1 && k != 7 {
+                assert!(close(z, Complex::new(0.0, 0.0)), "bin {k}");
+            }
+        }
+    }
+
+    #[test]
+    fn inverse_recovers_the_input() {
+        let x = real(&[1.0, 2.0, 3.0, 4.0, 0.0, -1.0, 2.0, 5.0]);
+        let back = ifft(&fft(&x).unwrap()).unwrap();
+        assert!(x.iter().zip(&back).all(|(&a, &b)| close(a, b)));
+    }
+}
