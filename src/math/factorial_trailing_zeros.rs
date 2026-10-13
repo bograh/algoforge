@@ -14,9 +14,18 @@ fn legendre(n: u64, p: u64) -> u64 {
 /// Splits `base` into prime powers `(p, e)` by trial division.
 fn prime_factors(mut base: u64) -> Vec<(u64, u64)> {
     let mut factors = Vec::new();
-    let mut p = 2;
+    let mut exponent = 0;
+    while base % 2 == 0 {
+        base /= 2;
+        exponent += 1;
+    }
+    if exponent > 0 {
+        factors.push((2, exponent));
+    }
+    // Only odd candidates need checking once 2 is removed.
+    let mut p = 3;
     while p <= base / p {
-        let mut exponent = 0;
+        exponent = 0;
         while base % p == 0 {
             base /= p;
             exponent += 1;
@@ -24,7 +33,7 @@ fn prime_factors(mut base: u64) -> Vec<(u64, u64)> {
         if exponent > 0 {
             factors.push((p, exponent));
         }
-        p += 1;
+        p += 2;
     }
     if base > 1 {
         factors.push((base, 1));
@@ -76,6 +85,12 @@ mod tests {
         // 10! = 3628800 = 2^8 * 3^4 * 5^2 * 7
         assert_eq!(trailing_zeros_in_base(10, 2), Some(8));
         assert_eq!(trailing_zeros_in_base(10, 12), Some(4));
+    }
+
+    #[test]
+    fn large_power_of_two_base() {
+        // v_2(100!) = 97, and 97 / 20 = 4.
+        assert_eq!(trailing_zeros_in_base(100, 1 << 20), Some(4));
     }
 
     #[test]
