@@ -15,6 +15,7 @@ pub mod longest_palindromic_subsequence;
 pub mod matrix_chain;
 pub mod max_product_subarray;
 pub mod min_path_sum;
+pub mod optimal_bst;
 pub mod palindrome_partitioning;
 pub mod partition_equal_subset;
 pub mod rod_cutting;
