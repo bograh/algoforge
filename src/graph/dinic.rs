@@ -96,3 +96,71 @@ impl Dinic {
         0
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Builds the four-vertex network used in several tests.
+    fn simple() -> Dinic {
+        let mut g = Dinic::new(4);
+        g.add_edge(0, 1, 3);
+        g.add_edge(0, 2, 2);
+        g.add_edge(1, 2, 1);
+        g.add_edge(1, 3, 2);
+        g.add_edge(2, 3, 3);
+        g
+    }
+
+    #[test]
+    fn simple_network_flow() {
+        assert_eq!(simple().max_flow(0, 3), 5);
+    }
+
+    #[test]
+    fn clrs_network_flow() {
+        let mut g = Dinic::new(6);
+        for (u, v, c) in [
+            (0, 1, 16),
+            (0, 2, 13),
+            (1, 2, 10),
+            (2, 1, 4),
+            (1, 3, 12),
+            (3, 2, 9),
+            (2, 4, 14),
+            (4, 3, 7),
+            (3, 5, 20),
+            (4, 5, 4),
+        ] {
+            g.add_edge(u, v, c);
+        }
+        assert_eq!(g.max_flow(0, 5), 23);
+    }
+
+    #[test]
+    fn unreachable_sink_has_zero_flow() {
+        let mut g = Dinic::new(3);
+        g.add_edge(0, 1, 5);
+        assert_eq!(g.max_flow(0, 2), 0);
+    }
+
+    #[test]
+    fn repeated_call_returns_only_new_flow() {
+        let mut g = simple();
+        assert_eq!(g.max_flow(0, 3), 5);
+        assert_eq!(g.max_flow(0, 3), 0);
+    }
+
+    #[test]
+    fn source_equal_to_sink_has_zero_flow() {
+        assert_eq!(simple().max_flow(1, 1), 0);
+    }
+
+    #[test]
+    fn parallel_edges_add_up() {
+        let mut g = Dinic::new(2);
+        g.add_edge(0, 1, 4);
+        g.add_edge(0, 1, 6);
+        assert_eq!(g.max_flow(0, 1), 10);
+    }
+}
