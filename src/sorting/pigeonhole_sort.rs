@@ -1,16 +1,40 @@
 //! Pigeonhole sort.
 
+/// Error returned when the key range is too wide for pigeonhole sort to pay off.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct SpanTooLarge {
+    /// Number of distinct keys between the smallest and largest value.
+    pub span: u128,
+    /// Largest span accepted for the given input length.
+    pub limit: u128,
+}
+
+impl std::fmt::Display for SpanTooLarge {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "key span {} exceeds the limit {}", self.span, self.limit)
+    }
+}
+
+impl std::error::Error for SpanTooLarge {}
+
 /// Sorts a slice of integers in ascending order using pigeonhole sort.
-pub fn pigeonhole_sort<T: Copy + Into<i64>>(data: &mut [T]) {
+///
+/// Returns [`SpanTooLarge`] and leaves `data` untouched when the spread between
+/// the smallest and largest value exceeds `4 * data.len() + 16`.
+pub fn pigeonhole_sort<T: Copy + Into<i64>>(data: &mut [T]) -> Result<(), SpanTooLarge> {
     let keys: Vec<i64> = data.iter().map(|&x| x.into()).collect();
     let (Some(&min), Some(&max)) = (keys.iter().min(), keys.iter().max()) else {
-        return;
+        return Ok(());
     };
-    let span = (i128::from(max) - i128::from(min)) as usize + 1;
+    let span = (i128::from(max) - i128::from(min)) as u128 + 1;
+    let limit = 4 * data.len() as u128 + 16;
+    if span > limit {
+        return Err(SpanTooLarge { span, limit });
+    }
 
     // One hole per possible key. Each hole counts its values and keeps one copy.
-    let mut counts = vec![0usize; span];
-    let mut value: Vec<Option<T>> = vec![None; span];
+    let mut counts = vec![0usize; span as usize];
+    let mut value: Vec<Option<T>> = vec![None; span as usize];
     for (&x, &key) in data.iter().zip(&keys) {
         let hole = (i128::from(key) - i128::from(min)) as usize;
         counts[hole] += 1;
@@ -25,8 +49,8 @@ pub fn pigeonhole_sort<T: Copy + Into<i64>>(data: &mut [T]) {
             next += count;
         }
     }
+    Ok(())
 }
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -41,24 +65,24 @@ mod tests {
     #[test]
     fn sorts_empty_and_single() {
         let mut empty: Vec<u8> = vec![];
-        pigeonhole_sort(&mut empty);
+        pigeonhole_sort(&mut empty).unwrap();
         assert!(empty.is_empty());
         let mut one = vec![5i32];
-        pigeonhole_sort(&mut one);
+        pigeonhole_sort(&mut one).unwrap();
         assert_eq!(one, [5]);
     }
 
     #[test]
     fn sorts_negative_and_duplicate_values() {
         let mut v = vec![3, -2, 0, -2, 7, 3];
-        pigeonhole_sort(&mut v);
+        pigeonhole_sort(&mut v).unwrap();
         assert_eq!(v, [-2, -2, 0, 3, 3, 7]);
     }
 
     #[test]
     fn sorts_all_byte_values_reversed() {
         let mut v: Vec<u8> = (0..=255).rev().collect();
-        pigeonhole_sort(&mut v);
+        pigeonhole_sort(&mut v).unwrap();
         assert_eq!(v, (0..=255).collect::<Vec<u8>>());
     }
 
@@ -67,7 +91,7 @@ mod tests {
         let mut v: Vec<i16> = (0..200).map(|i| (i * 7 % 5) as i16 - 2).collect();
         let mut expected = v.clone();
         expected.sort();
-        pigeonhole_sort(&mut v);
+        pigeonhole_sort(&mut v).unwrap();
         assert_eq!(v, expected);
     }
 
@@ -79,7 +103,24 @@ mod tests {
             .collect();
         let mut expected = v.clone();
         expected.sort();
-        pigeonhole_sort(&mut v);
+        pigeonhole_sort(&mut v).unwrap();
         assert_eq!(v, expected);
+    }
+
+    #[test]
+    fn rejects_wide_spans_without_touching_data() {
+        let mut v = vec![i64::MIN, 0, i64::MAX];
+        let before = v.clone();
+        let err = pigeonhole_sort(&mut v).unwrap_err();
+        assert_eq!(v, before);
+        assert!(err.span > err.limit);
+    }
+
+    #[test]
+    fn accepts_span_at_limit() {
+        // For len 2 the limit is 24, so a span of exactly 24 values is accepted.
+        let mut v = vec![0i32, 23];
+        assert!(pigeonhole_sort(&mut v).is_ok());
+        assert_eq!(v, [0, 23]);
     }
 }
