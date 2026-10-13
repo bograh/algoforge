@@ -1,10 +1,28 @@
 //! Boolean parenthesization.
-
+//!
+//! Given a boolean expression with no fixed grouping, count the parenthesizations
+//! that evaluate to `true`. For every sub-range of operands the table stores how
+//! many groupings give `true` and how many give `false`. Splitting a range at each
+//! operator combines the two halves, and the operator decides which combinations
+//! are true. Each pair of counts sums to the total number of groupings.
+//!
+//! - Time: O(n^3) for `n` operands
+//! - Space: O(n^2)
 /// Returns how many ways the expression `expr` can be parenthesized so it evaluates to `true`.
 ///
 /// `expr` alternates operands (`T` or `F`) and operators (`&`, `|` or `^`), starting and
 /// ending with an operand. Returns `None` if the expression is malformed, or if an
 /// intermediate count does not fit in a `u64`.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::dp::boolean_parenthesization::count_true;
+///
+/// // (T^F)|F and T^(F|F) are both true.
+/// assert_eq!(count_true("T^F|F"), Some(2));
+/// assert_eq!(count_true("T&F"), Some(0));
+/// ```
 pub fn count_true(expr: &str) -> Option<u64> {
     let (operands, operators) = parse(expr)?;
     let n = operands.len();
