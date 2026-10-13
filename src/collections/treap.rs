@@ -260,3 +260,127 @@ fn merge<K, V>(left: Link<K, V>, right: Link<K, V>) -> Link<K, V> {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn keys(treap: &Treap<i32, i32>) -> Vec<i32> {
+        treap.iter().map(|(key, _)| *key).collect()
+    }
+
+    fn child_ok<K, V>(child: &Link<K, V>, parent: u64) -> bool {
+        match child {
+            Some(node) => node.priority <= parent,
+            None => true,
+        }
+    }
+
+    fn heap_ordered<K, V>(link: &Link<K, V>) -> bool {
+        match link {
+            None => true,
+            Some(node) => {
+                child_ok(&node.left, node.priority)
+                    && child_ok(&node.right, node.priority)
+                    && heap_ordered(&node.left)
+                    && heap_ordered(&node.right)
+            }
+        }
+    }
+
+    #[test]
+    fn empty_treap() {
+        let mut treap: Treap<i32, i32> = Treap::default();
+        assert!(treap.is_empty());
+        assert_eq!(treap.len(), 0);
+        assert_eq!(treap.get(&1), None);
+        assert_eq!(treap.remove(&1), None);
+        assert!(keys(&treap).is_empty());
+    }
+
+    #[test]
+    fn insert_replaces_and_returns_old_value() {
+        let mut treap = Treap::new();
+        assert_eq!(treap.insert("a", 1), None);
+        assert_eq!(treap.insert("a", 2), Some(1));
+        assert_eq!(treap.len(), 1);
+        assert_eq!(treap.get(&"a"), Some(&2));
+        assert!(treap.contains_key(&"a"));
+        assert!(!treap.contains_key(&"b"));
+    }
+
+    #[test]
+    fn iter_is_sorted_for_shuffled_keys() {
+        let mut treap = Treap::new();
+        for key in [5, 1, 9, 3, 7, 2, 8, 4, 6, 0] {
+            treap.insert(key, key * 2);
+        }
+        assert_eq!(keys(&treap), (0..10).collect::<Vec<_>>());
+        assert_eq!(treap.len(), 10);
+        assert_eq!(treap.get(&7), Some(&14));
+    }
+
+    #[test]
+    fn removing_each_kind_of_node_keeps_the_rest() {
+        let mut treap = Treap::new();
+        for key in [50, 30, 70, 20, 40, 60, 80] {
+            treap.insert(key, key * 10);
+        }
+        assert_eq!(treap.remove(&20), Some(200));
+        assert_eq!(treap.remove(&70), Some(700));
+        assert_eq!(treap.remove(&50), Some(500));
+        assert_eq!(keys(&treap), [30, 40, 60, 80]);
+        assert_eq!(treap.remove(&99), None);
+        assert_eq!(treap.len(), 4);
+        assert!(heap_ordered(&treap.root));
+    }
+
+    #[test]
+    fn removal_keeps_order_and_heap_property() {
+        let mut treap = Treap::new();
+        for key in 0..50 {
+            treap.insert(key, key);
+        }
+        for key in (0..50).filter(|key| key % 3 == 0) {
+            assert_eq!(treap.remove(&key), Some(key));
+        }
+        assert!(heap_ordered(&treap.root));
+        let expected: Vec<i32> = (0..50).filter(|key| key % 3 != 0).collect();
+        assert_eq!(keys(&treap), expected);
+        assert_eq!(treap.len(), expected.len());
+    }
+
+    #[test]
+    fn sorted_input_is_handled() {
+        let mut treap = Treap::new();
+        for key in 0..500 {
+            treap.insert(key, key);
+        }
+        assert!(heap_ordered(&treap.root));
+        assert_eq!(keys(&treap), (0..500).collect::<Vec<_>>());
+    }
+
+    #[test]
+    fn matches_btreemap_under_random_operations() {
+        let mut state: u64 = 11;
+        let mut treap = Treap::new();
+        let mut model = std::collections::BTreeMap::new();
+        for _ in 0..2000 {
+            state = state
+                .wrapping_mul(6364136223846793005)
+                .wrapping_add(1442695040888963407);
+            let key = (state >> 33) % 150;
+            let value = (state >> 20) as u32;
+            match (state >> 60) % 3 {
+                0 => assert_eq!(treap.remove(&key), model.remove(&key)),
+                1 => assert_eq!(treap.insert(key, value), model.insert(key, value)),
+                _ => assert_eq!(treap.get(&key), model.get(&key)),
+            }
+            assert_eq!(treap.len(), model.len());
+        }
+        assert!(heap_ordered(&treap.root));
+        let ours: Vec<(u64, u32)> = treap.iter().map(|(k, v)| (*k, *v)).collect();
+        let theirs: Vec<(u64, u32)> = model.into_iter().collect();
+        assert_eq!(ours, theirs);
+    }
+}
