@@ -1,4 +1,14 @@
 //! Diameter of an unweighted tree.
+//!
+//! The diameter is the longest shortest path between any two vertices. It is
+//! found with two breadth-first searches. The first BFS from any vertex ends
+//! at a vertex `a` that is an endpoint of some diameter. A second BFS from `a`
+//! finds the farthest vertex `b`, and the path from `b` back to `a` through the
+//! BFS parents is a diameter path.
+//!
+//! - Time: O(n), since each BFS visits every vertex and edge once
+//! - Space: O(n) for the distance and parent arrays
+//! - Input: an adjacency list for a tree. Each edge appears in both lists.
 
 use std::collections::VecDeque;
 
@@ -7,6 +17,18 @@ use std::collections::VecDeque;
 ///
 /// Returns `None` if `adj` is empty, is not a tree, or contains an out-of-range
 /// neighbour index.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::graph::tree_diameter::tree_diameter;
+///
+/// // A path 0 - 1 - 2 - 3 has diameter 3.
+/// let adj = vec![vec![1], vec![0, 2], vec![1, 3], vec![2]];
+/// let (len, path) = tree_diameter(&adj).unwrap();
+/// assert_eq!(len, 3);
+/// assert_eq!(path.len(), 4);
+/// ```
 pub fn tree_diameter(adj: &[Vec<usize>]) -> Option<(usize, Vec<usize>)> {
     let (a, b, len, parent) = diameter_ends(adj)?;
 
@@ -23,6 +45,16 @@ pub fn tree_diameter(adj: &[Vec<usize>]) -> Option<(usize, Vec<usize>)> {
 /// Length in edges of the longest path in a tree, without building the path.
 ///
 /// Returns `None` under the same conditions as [`tree_diameter`].
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::graph::tree_diameter::tree_diameter_length;
+///
+/// // A star with three leaves has diameter 2.
+/// let adj = vec![vec![1, 2, 3], vec![0], vec![0], vec![0]];
+/// assert_eq!(tree_diameter_length(&adj), Some(2));
+/// ```
 pub fn tree_diameter_length(adj: &[Vec<usize>]) -> Option<usize> {
     diameter_ends(adj).map(|(_, _, len, _)| len)
 }
