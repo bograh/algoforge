@@ -1,10 +1,88 @@
 //! Articulation points (cut vertices) of an undirected graph.
 
+/// Marks a vertex that has not been discovered yet, or a missing parent edge.
+const UNSEEN: usize = usize::MAX;
+
 /// Returns the vertices whose removal increases the number of connected
 /// components, in increasing order.
 ///
 /// `edges` lists undirected `(u, v)` pairs. Returns `None` if an endpoint is
 /// out of range.
-pub fn articulation_points(_n: usize, _edges: &[(usize, usize)]) -> Option<Vec<usize>> {
-    todo!()
+pub fn articulation_points(n: usize, edges: &[(usize, usize)]) -> Option<Vec<usize>> {
+    analyse(n, edges).map(|analysis| analysis.points)
+}
+
+/// Result of the low-link pass.
+struct Analysis {
+    points: Vec<usize>,
+    components: usize,
+}
+
+/// Runs an iterative DFS from every unvisited vertex and records cut vertices.
+fn analyse(n: usize, edges: &[(usize, usize)]) -> Option<Analysis> {
+    let adj = incidence(n, edges)?;
+    let mut disc = vec![UNSEEN; n];
+    let mut low = vec![0; n];
+    let mut parent_edge = vec![UNSEEN; n];
+    let mut children = vec![0usize; n];
+    let mut is_cut = vec![false; n];
+    let mut timer = 0;
+    let mut components = 0;
+
+    for root in 0..n {
+        if disc[root] != UNSEEN {
+            continue;
+        }
+        components += 1;
+        disc[root] = timer;
+        low[root] = timer;
+        timer += 1;
+        let mut stack = vec![(root, 0usize)];
+        while let Some((v, i)) = stack.pop() {
+            if let Some(&(to, eid)) = adj[v].get(i) {
+                stack.push((v, i + 1));
+                if eid == parent_edge[v] {
+                    continue;
+                }
+                if disc[to] == UNSEEN {
+                    disc[to] = timer;
+                    low[to] = timer;
+                    timer += 1;
+                    parent_edge[to] = eid;
+                    children[v] += 1;
+                    stack.push((to, 0));
+                } else {
+                    low[v] = low[v].min(disc[to]);
+                }
+            } else if let Some(&(parent, _)) = stack.last() {
+                low[parent] = low[parent].min(low[v]);
+                // A non-root parent separates v's subtree when low[v] >= disc[parent].
+                if parent_edge[parent] != UNSEEN && low[v] >= disc[parent] {
+                    is_cut[parent] = true;
+                }
+            }
+        }
+    }
+
+    // The DFS root is a cut vertex exactly when it has two or more children.
+    for v in 0..n {
+        if parent_edge[v] == UNSEEN && children[v] >= 2 {
+            is_cut[v] = true;
+        }
+    }
+    let points = (0..n).filter(|&v| is_cut[v]).collect();
+    Some(Analysis { points, components })
+}
+
+/// Builds `(neighbour, edge id)` lists for each vertex.
+fn incidence(n: usize, edges: &[(usize, usize)]) -> Option<Vec<Vec<(usize, usize)>>> {
+    let mut adj = vec![Vec::new(); n];
+    for (id, &(u, v)) in edges.iter().enumerate() {
+        if u >= n || v >= n {
+            return None;
+        }
+        adj[u].push((v, id));
+        adj[v].push((u, id));
+    }
+    Some(adj)
 }
