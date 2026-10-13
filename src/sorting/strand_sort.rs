@@ -1,8 +1,32 @@
 //! Strand sort.
+//!
+//! Repeatedly removes a sorted subsequence ("strand") from the front of the input.
+//! Each strand is built in one left-to-right scan: an element joins the strand if it
+//! is not smaller than the strand's last element, and otherwise waits for a later
+//! strand. The strand is then merged into the accumulated result. Presorted input
+//! yields a single strand, so the algorithm is linear there. Random input can need
+//! many strands, which makes it quadratic.
+//!
+//! Strand sort is mostly of historical and teaching interest. It is a natural
+//! illustration of how merging sorted lists can be used as the core operation.
+//!
+//! - Time: O(n^2) worst case, O(n) when the input is already sorted
+//! - Space: O(n) for the remaining elements and the result
+//! - Stable: no. A later strand can contain an element that equals one taken earlier while being positioned before it in the input
 
 use std::cmp::Ordering;
 
 /// Sorts a slice in ascending order by peeling off sorted strands and merging them.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::sorting::strand_sort::strand_sort;
+///
+/// let mut v = vec![4, 1, 5, 2, 3];
+/// strand_sort(&mut v);
+/// assert_eq!(v, [1, 2, 3, 4, 5]);
+/// ```
 pub fn strand_sort<T: Ord + Clone>(data: &mut [T]) {
     strand_sort_by(data, |a, b| a.cmp(b));
 }
@@ -11,6 +35,16 @@ pub fn strand_sort<T: Ord + Clone>(data: &mut [T]) {
 ///
 /// Each strand is built in one left-to-right scan, and an already sorted input
 /// becomes a single strand, so the merge step does no work at all.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::sorting::strand_sort::strand_sort_by;
+///
+/// let mut v = vec![2, 9, 4];
+/// strand_sort_by(&mut v, |a, b| b.cmp(a));
+/// assert_eq!(v, [9, 4, 2]);
+/// ```
 pub fn strand_sort_by<T, F>(data: &mut [T], mut compare: F)
 where
     T: Clone,
@@ -35,6 +69,16 @@ where
 }
 
 /// Sorts a slice by a key extracted from each element using strand sort.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::sorting::strand_sort::strand_sort_by_key;
+///
+/// let mut v = vec!["ccc", "a", "bb"];
+/// strand_sort_by_key(&mut v, |s| s.len());
+/// assert_eq!(v, ["a", "bb", "ccc"]);
+/// ```
 pub fn strand_sort_by_key<T, K, F>(data: &mut [T], mut key: F)
 where
     T: Clone,
