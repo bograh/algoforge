@@ -231,6 +231,7 @@
 - [`climbing_stairs`](../src/dp/climbing_stairs.rs): Counts the ways to climb n stairs taking one or two steps at a time, O(n) time and O(1) space, with a checked variant for large n.
 - [`coin_change_min`](../src/dp/coin_change_min.rs): Fewest coins that sum to an amount, with None when impossible; O(n * amount) time and O(amount) space.
 - [`coin_change_ways`](../src/dp/coin_change_ways.rs): Counts the distinct multisets of coins summing to an amount; O(n * amount) time and O(amount) space.
+- [`decode_ways`](../src/dp/decode_ways.rs): Counts letter decodings of a digit string with a Fibonacci-like prefix recurrence, O(n) time and O(1) space after refinement.
 - [`egg_drop`](../src/dp/egg_drop.rs): Fewest worst-case drops to find the critical floor with a given number of eggs; O(t * e) with a binomial bound.
 - [`fibonacci_memo`](../src/dp/fibonacci_memo.rs): Fibonacci numbers from a reusable memo table with overflow detection; O(n) time for the first lookup, O(1) afterwards.
 - [`house_robber`](../src/dp/house_robber.rs): Maximum total from non-adjacent values on a line in O(n) time and O(1) space, with a circular variant for houses in a ring.
