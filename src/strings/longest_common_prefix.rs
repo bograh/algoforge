@@ -21,3 +21,41 @@ pub fn longest_common_prefix<'a>(words: &[&'a str]) -> &'a str {
     }
     &first[..end]
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn shared_prefix_of_several_words() {
+        assert_eq!(longest_common_prefix(&["flower", "flow", "flight"]), "fl");
+        assert_eq!(
+            longest_common_prefix(&["interview", "inter", "interval"]),
+            "inter"
+        );
+    }
+
+    #[test]
+    fn no_shared_prefix_gives_empty_string() {
+        assert_eq!(longest_common_prefix(&["dog", "racecar", "car"]), "");
+        assert_eq!(longest_common_prefix(&["", "abc"]), "");
+    }
+
+    #[test]
+    fn empty_list_and_single_word() {
+        assert_eq!(longest_common_prefix(&[]), "");
+        assert_eq!(longest_common_prefix(&["alone"]), "alone");
+    }
+
+    #[test]
+    fn identical_words_return_the_word() {
+        assert_eq!(longest_common_prefix(&["ab", "ab", "ab"]), "ab");
+    }
+
+    #[test]
+    fn never_splits_a_multibyte_character() {
+        // The shared bytes "h\xC3" end inside 'é', so only "h" is returned.
+        assert_eq!(longest_common_prefix(&["héllo", "hèllo"]), "h");
+        assert_eq!(longest_common_prefix(&["héllo", "hélp"]), "hél");
+    }
+}
