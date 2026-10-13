@@ -1,12 +1,49 @@
 //! Vigenere polyalphabetic cipher.
+//!
+//! The Vigenere cipher is a series of Caesar shifts. Each letter of the
+//! message is shifted by the position of the matching letter of a repeating
+//! keyword, with `a` as 0 through `z` as 25. The same plaintext letter can
+//! therefore encrypt to different letters, which defeats simple frequency
+//! analysis. For a long enough key it was considered unbreakable for centuries.
+//!
+//! Only ASCII letters take part. Spaces, digits and punctuation are copied
+//! through and do not advance the key, so the key stays aligned with the
+//! letters. Keys are case-insensitive. A key with no letters is rejected with
+//! `None`, because it would give no shifts at all.
+//!
+//! How it works: the key is turned into a list of shifts once. Each letter of
+//! the message then uses the next shift in that list, cycling back to the
+//! start.
+//!
+//! - Time: O(n + k) for a message of length n and a key of length k
+//! - Space: O(n + k) for the output and the key shifts
 
 /// Encrypts `text` by shifting each letter by the next letter of `key`.
+///
 /// Returns `None` if `key` contains no ASCII letters.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::cipher::vigenere::encrypt;
+///
+/// assert_eq!(encrypt("ATTACKATDAWN", "LEMON").as_deref(), Some("LXFOPVEFRNHR"));
+/// ```
 pub fn encrypt(text: &str, key: &str) -> Option<String> {
     shift_text(text, key, false)
 }
 
-/// Reverses [`encrypt`] for the same `key`. Returns `None` if `key` contains no ASCII letters.
+/// Reverses [`encrypt`] for the same `key`.
+///
+/// Returns `None` if `key` contains no ASCII letters.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::cipher::vigenere::decrypt;
+///
+/// assert_eq!(decrypt("LXFOPVEFRNHR", "lemon").as_deref(), Some("ATTACKATDAWN"));
+/// ```
 pub fn decrypt(text: &str, key: &str) -> Option<String> {
     shift_text(text, key, true)
 }
