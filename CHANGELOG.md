@@ -177,3 +177,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `dp::max_product_subarray`: Maximum product subarray
 - `collections::fenwick_tree`: Fenwick tree
 - `sorting::comb_sort`: Comb sort
+- `searching::kth_smallest_two_sorted`: k-th smallest of two sorted slices

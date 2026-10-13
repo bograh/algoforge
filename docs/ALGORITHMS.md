@@ -28,6 +28,7 @@
 - [`find_peak_element`](../src/searching/find_peak_element.rs): Binary search for a local maximum, where an element is at least its right neighbour and greater than its left; O(log n) time.
 - [`interpolation_search`](../src/searching/interpolation_search.rs): Probes a sorted integer slice at the position its value would suggest by linear interpolation; O(log log n) expected on uniform data, O(n) worst case.
 - [`jump_search`](../src/searching/jump_search.rs): Jumps through a sorted slice in blocks of about sqrt(n), then scans one block linearly; O(sqrt n) time, O(1) space.
+- [`kth_smallest_two_sorted`](../src/searching/kth_smallest_two_sorted.rs): Finds the k-th smallest element across two sorted slices without merging them; O(log min(m, n)) time, O(1) space.
 - [`linear_search`](../src/searching/linear_search.rs): Scans a slice front to back until an element matches; O(n) time, O(1) space, works on unsorted data.
 - [`lower_bound`](../src/searching/lower_bound.rs): Returns the first position whose element is not less than a target in a sorted slice; O(log n) time, O(1) space.
 - [`median_of_medians`](../src/searching/median_of_medians.rs): Deterministic linear-time selection: a median-of-medians pivot guarantees a constant fraction is discarded; O(n) worst case.
