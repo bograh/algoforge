@@ -2,7 +2,9 @@
 
 /// Finds a root of `f` by the secant method, starting from two guesses.
 ///
-/// Returns `None` if the iteration does not converge within `max_iter` steps.
+/// Returns `None` if the two secant points coincide (flat secant), an iterate
+/// becomes non-finite, or the iteration does not converge within `max_iter`
+/// steps.
 pub fn secant<F>(mut f: F, x0: f64, x1: f64, tol: f64, max_iter: usize) -> Option<f64>
 where
     F: FnMut(f64) -> f64,
@@ -14,9 +16,15 @@ where
         if f_curr.abs() < tol {
             return Some(curr);
         }
-        let slope = (f_curr - f_prev) / (curr - prev);
-        let next = curr - f_curr / slope;
-        if (next - curr).abs() < tol {
+        let denom = f_curr - f_prev;
+        if denom == 0.0 || !denom.is_finite() {
+            return None;
+        }
+        let next = curr - f_curr * (curr - prev) / denom;
+        if !next.is_finite() {
+            return None;
+        }
+        if (next - curr).abs() <= tol * next.abs().max(1.0) {
             return Some(next);
         }
         prev = curr;
@@ -56,5 +64,16 @@ mod tests {
     fn linear_function_converges_in_one_step() {
         let r = secant(|x| 3.0 * x - 9.0, 0.0, 1.0, 1e-12, 5).unwrap();
         assert!((r - 3.0).abs() < 1e-12);
+    }
+
+    #[test]
+    fn flat_secant_gives_none() {
+        // Both guesses give the same function value, so the secant is horizontal.
+        assert_eq!(secant(|_| 1.0, 0.0, 1.0, 1e-12, 10), None);
+    }
+
+    #[test]
+    fn equal_guesses_give_none() {
+        assert_eq!(secant(|x| x * x - 2.0, 1.0, 1.0, 1e-12, 10), None);
     }
 }
