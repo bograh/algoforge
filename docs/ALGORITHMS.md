@@ -242,6 +242,7 @@
 - [`lu_decomposition`](../src/numeric/lu_decomposition.rs): Factorises a square matrix as P*A = L*U with partial pivoting; O(n^3) once, then O(n^2) per solve.
 - [`matrix_inverse`](../src/numeric/matrix_inverse.rs): Inverts a square matrix by Gauss-Jordan elimination on [A | I] with partial pivoting; O(n^3) time, O(n^2) space.
 - [`matrix`](../src/numeric/matrix.rs): Dense row-major matrix type with shape-checked multiplication, transpose and fast exponentiation; O(m k n) per product, O(log e) products for a power.
+- [`min_max_normalize`](../src/numeric/min_max_normalize.rs): Linearly rescales values so the minimum maps to 0 and the maximum to 1, or to any target range; O(n) time.
 - [`monte_carlo_pi`](../src/numeric/monte_carlo_pi.rs): Estimates pi from the fraction of random points in the unit square that fall inside the quarter circle; O(n) samples, error about 1/sqrt(n).
 - [`moving_average`](../src/numeric/moving_average.rs): Mean of each full window of a series, computed with a rolling sum in O(n) time.
 - [`newton_raphson`](../src/numeric/newton_raphson.rs): Finds a root of a differentiable function by following tangent lines; quadratic convergence near simple roots, O(k) evaluations.
