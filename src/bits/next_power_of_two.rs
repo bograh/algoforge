@@ -1,7 +1,23 @@
 //! Next power of two.
-
+//!
+//! Rounds a value up to the nearest power of two. The bit length of `x - 1` gives
+//! the exponent directly, because the answer is `2^(bit length of x - 1)`. The
+//! leading-zero count is a single instruction on most CPUs.
+//!
+//! - Time: O(1)
+//! - Space: O(1)
 /// Returns the smallest power of two that is at least `x`, or `None` if it would
 /// not fit in a `u64`.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::bits::next_power_of_two::next_power_of_two;
+///
+/// assert_eq!(next_power_of_two(17), Some(32));
+/// assert_eq!(next_power_of_two(64), Some(64));
+/// assert_eq!(next_power_of_two(u64::MAX), None);
+/// ```
 pub fn next_power_of_two(x: u64) -> Option<u64> {
     if x <= 1 {
         return Some(1);
@@ -11,6 +27,14 @@ pub fn next_power_of_two(x: u64) -> Option<u64> {
 }
 
 /// Returns the largest power of two that is at most `x`, or `None` for zero.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::bits::next_power_of_two::previous_power_of_two;
+///
+/// assert_eq!(previous_power_of_two(17), Some(16));
+/// ```
 pub fn previous_power_of_two(x: u64) -> Option<u64> {
     if x == 0 {
         return None;
