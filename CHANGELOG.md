@@ -190,3 +190,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `searching::binary_search_on_answer`: Binary search on the answer
 - `graph::bipartite_check`: Bipartite check
 - `geometry::heron_triangle_area`: Heron's triangle area
+- `strings::reverse_words`: Reverse words
