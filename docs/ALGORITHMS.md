@@ -74,6 +74,7 @@
 - [`monotone_chain_hull`](../src/geometry/monotone_chain_hull.rs): Andrew's monotone chain: sort by x then y, build lower and upper chains, in O(n log n) time.
 - [`orientation`](../src/geometry/orientation.rs): Classifies the turn of three points as clockwise, counter-clockwise or collinear in O(1).
 - [`point_in_polygon`](../src/geometry/point_in_polygon.rs): Ray casting test for whether a point lies inside a simple polygon, in O(n) time and O(1) space.
+- [`point_segment_distance`](../src/geometry/point_segment_distance.rs): Shortest distance from a point to a line segment via projection clamped to the segment, O(1).
 - [`point`](../src/geometry/point.rs): 2D point and vector type with arithmetic, dot and cross products, and distances in O(1).
 - [`polygon_centroid`](../src/geometry/polygon_centroid.rs): Area centroid of a simple polygon via the shoelace-weighted formula, with a relative zero-area check, O(n).
 - [`rotating_calipers`](../src/geometry/rotating_calipers.rs): Farthest pair of vertices in a convex polygon found in O(n) by walking two calipers around the hull.
