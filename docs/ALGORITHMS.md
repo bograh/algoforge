@@ -57,6 +57,7 @@
 
 ## geometry
 
+- [`circumcircle`](../src/geometry/circumcircle.rs): Circle through three points via the determinant formula, with a scale-aware degeneracy check, O(1).
 - [`closest_pair`](../src/geometry/closest_pair.rs): Minimum distance between any two points via divide and conquer on x-sorted input, O(n log n).
 - [`graham_scan`](../src/geometry/graham_scan.rs): Convex hull by sorting around the lowest point and a stack walk, in O(n log n) time.
 - [`jarvis_march`](../src/geometry/jarvis_march.rs): Gift wrapping convex hull that walks hull vertices one at a time, O(nh) time where h is the hull size.
