@@ -1,5 +1,7 @@
 //! AVL tree.
 
+use std::cmp::Ordering;
+
 type Link<K, V> = Option<Box<Node<K, V>>>;
 
 #[derive(Debug)]
@@ -28,47 +30,67 @@ pub struct Iter<'a, K, V> {
 impl<K: Ord, V> AvlTree<K, V> {
     /// Creates an empty tree.
     pub fn new() -> Self {
-        todo!()
+        Self::default()
     }
 
     /// Returns the number of entries.
     pub fn len(&self) -> usize {
-        todo!()
+        self.len
     }
 
     /// Returns `true` if the tree holds no entries.
     pub fn is_empty(&self) -> bool {
-        todo!()
+        self.len == 0
     }
 
     /// Returns the height of the tree, where an empty tree has height 0.
     pub fn height(&self) -> usize {
-        todo!()
+        node_height(&self.root)
     }
 
     /// Inserts `value` under `key`, returning the previous value if the key existed.
-    pub fn insert(&mut self, _key: K, _value: V) -> Option<V> {
-        todo!()
+    pub fn insert(&mut self, key: K, value: V) -> Option<V> {
+        let (root, previous) = insert_node(self.root.take(), key, value);
+        self.root = Some(root);
+        if previous.is_none() {
+            self.len += 1;
+        }
+        previous
     }
 
     /// Returns a reference to the value stored under `key`.
-    pub fn get(&self, _key: &K) -> Option<&V> {
-        todo!()
+    pub fn get(&self, key: &K) -> Option<&V> {
+        let mut link = &self.root;
+        while let Some(node) = link {
+            match key.cmp(&node.key) {
+                Ordering::Less => link = &node.left,
+                Ordering::Greater => link = &node.right,
+                Ordering::Equal => return Some(&node.value),
+            }
+        }
+        None
     }
 
     /// Returns `true` if `key` is present.
-    pub fn contains_key(&self, _key: &K) -> bool {
-        todo!()
+    pub fn contains_key(&self, key: &K) -> bool {
+        self.get(key).is_some()
     }
 
     /// Removes `key`, returning its value if it was present.
-    pub fn remove(&mut self, _key: &K) -> Option<V> {
-        todo!()
+    pub fn remove(&mut self, key: &K) -> Option<V> {
+        let (root, removed) = remove_node(self.root.take(), key);
+        self.root = root;
+        if removed.is_some() {
+            self.len -= 1;
+        }
+        removed
     }
 
     /// Iterates over the entries in ascending key order.
     pub fn iter(&self) -> Iter<'_, K, V> {
-        todo!()
+        let mut iter = Iter { stack: Vec::new() };
+        iter.push_left_spine(self.root.as_deref());
+        iter
     }
 }
 
@@ -78,10 +100,172 @@ impl<K, V> Default for AvlTree<K, V> {
     }
 }
 
+impl<'a, K, V> Iter<'a, K, V> {
+    /// Pushes `node` and every left descendant of it onto the stack.
+    fn push_left_spine(&mut self, mut node: Option<&'a Node<K, V>>) {
+        while let Some(current) = node {
+            self.stack.push(current);
+            node = current.left.as_deref();
+        }
+    }
+}
+
 impl<'a, K, V> Iterator for Iter<'a, K, V> {
     type Item = (&'a K, &'a V);
 
     fn next(&mut self) -> Option<Self::Item> {
-        todo!()
+        let node = self.stack.pop()?;
+        self.push_left_spine(node.right.as_deref());
+        Some((&node.key, &node.value))
+    }
+}
+
+/// Returns the height of a subtree, where an empty subtree has height 0.
+fn node_height<K, V>(link: &Link<K, V>) -> usize {
+    link.as_ref().map_or(0, |node| node.height)
+}
+
+/// Recomputes a node's height from its children.
+fn update_height<K, V>(node: &mut Node<K, V>) {
+    node.height = 1 + node_height(&node.left).max(node_height(&node.right));
+}
+
+/// Left-subtree height minus right-subtree height. Values outside -1..=1 need a rotation.
+fn balance_factor<K, V>(node: &Node<K, V>) -> isize {
+    node_height(&node.left) as isize - node_height(&node.right) as isize
+}
+
+/// Rotates `node` to the right, promoting its left child. Returns the new subtree root.
+fn rotate_right<K, V>(mut node: Box<Node<K, V>>) -> Box<Node<K, V>> {
+    let Some(mut pivot) = node.left.take() else {
+        return node;
+    };
+    node.left = pivot.right.take();
+    update_height(&mut node);
+    pivot.right = Some(node);
+    update_height(&mut pivot);
+    pivot
+}
+
+/// Rotates `node` to the left, promoting its right child. Returns the new subtree root.
+fn rotate_left<K, V>(mut node: Box<Node<K, V>>) -> Box<Node<K, V>> {
+    let Some(mut pivot) = node.right.take() else {
+        return node;
+    };
+    node.right = pivot.left.take();
+    update_height(&mut node);
+    pivot.left = Some(node);
+    update_height(&mut pivot);
+    pivot
+}
+
+/// Refreshes the height of `node` and applies the rotations needed to restore the
+/// balance rule. Returns the root of the rebalanced subtree.
+fn rebalance<K, V>(mut node: Box<Node<K, V>>) -> Box<Node<K, V>> {
+    update_height(&mut node);
+    let balance = balance_factor(&node);
+    if balance > 1 {
+        if let Some(left) = node.left.take() {
+            // A left-right case needs the left child rotated first.
+            node.left = Some(if balance_factor(&left) < 0 {
+                rotate_left(left)
+            } else {
+                left
+            });
+        }
+        rotate_right(node)
+    } else if balance < -1 {
+        if let Some(right) = node.right.take() {
+            // A right-left case needs the right child rotated first.
+            node.right = Some(if balance_factor(&right) > 0 {
+                rotate_right(right)
+            } else {
+                right
+            });
+        }
+        rotate_left(node)
+    } else {
+        node
+    }
+}
+
+/// Inserts into the subtree at `link`. Returns the new subtree root and the value
+/// that was replaced, if any.
+fn insert_node<K: Ord, V>(link: Link<K, V>, key: K, value: V) -> (Box<Node<K, V>>, Option<V>) {
+    let Some(mut node) = link else {
+        let leaf = Node {
+            key,
+            value,
+            height: 1,
+            left: None,
+            right: None,
+        };
+        return (Box::new(leaf), None);
+    };
+    let previous = match key.cmp(&node.key) {
+        Ordering::Less => {
+            let (left, previous) = insert_node(node.left.take(), key, value);
+            node.left = Some(left);
+            previous
+        }
+        Ordering::Greater => {
+            let (right, previous) = insert_node(node.right.take(), key, value);
+            node.right = Some(right);
+            previous
+        }
+        Ordering::Equal => Some(std::mem::replace(&mut node.value, value)),
+    };
+    (rebalance(node), previous)
+}
+
+/// Removes `key` from the subtree at `link`. Returns the new subtree root and the
+/// removed value, if any.
+fn remove_node<K: Ord, V>(link: Link<K, V>, key: &K) -> (Link<K, V>, Option<V>) {
+    let Some(mut node) = link else {
+        return (None, None);
+    };
+    match key.cmp(&node.key) {
+        Ordering::Less => {
+            let (left, removed) = remove_node(node.left.take(), key);
+            node.left = left;
+            (Some(rebalance(node)), removed)
+        }
+        Ordering::Greater => {
+            let (right, removed) = remove_node(node.right.take(), key);
+            node.right = right;
+            (Some(rebalance(node)), removed)
+        }
+        Ordering::Equal => {
+            let Node {
+                value, left, right, ..
+            } = *node;
+            let subtree = match (left, right) {
+                (None, right) => right,
+                (left, None) => left,
+                (Some(left), Some(right)) => {
+                    // Replace the node by its in-order successor, the smallest key on the right.
+                    let (mut successor, rest) = split_min(right);
+                    successor.left = Some(left);
+                    successor.right = rest;
+                    Some(rebalance(successor))
+                }
+            };
+            (subtree, Some(value))
+        }
+    }
+}
+
+/// Detaches the smallest node of a subtree. Returns it and the rebalanced remainder.
+fn split_min<K, V>(mut node: Box<Node<K, V>>) -> (Box<Node<K, V>>, Link<K, V>) {
+    match node.left.take() {
+        None => {
+            let rest = node.right.take();
+            (node, rest)
+        }
+        Some(left) => {
+            let (min, rest_left) = split_min(left);
+            node.left = rest_left;
+            (min, Some(rebalance(node)))
+        }
     }
 }
