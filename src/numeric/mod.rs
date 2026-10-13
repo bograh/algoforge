@@ -6,6 +6,7 @@ pub mod determinant;
 pub mod gaussian_elimination;
 pub mod lu_decomposition;
 pub mod matrix;
+pub mod matrix_inverse;
 pub mod newton_raphson;
 pub mod secant;
 pub mod simpson;
