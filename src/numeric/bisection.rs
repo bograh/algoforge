@@ -2,13 +2,22 @@
 
 /// Finds a root of `f` inside the interval `[a, b]` by bisection.
 ///
-/// Returns `None` if `f` does not change sign on the interval.
-pub fn bisection<F>(mut f: F, mut a: f64, mut b: f64, tol: f64, max_iter: usize) -> Option<f64>
+/// The bounds may be given in either order. Returns `None` if `f` does not
+/// change sign on the interval, or if `max_iter` halvings are not enough to
+/// shrink the bracket below `tol`.
+pub fn bisection<F>(mut f: F, a: f64, b: f64, tol: f64, max_iter: usize) -> Option<f64>
 where
     F: FnMut(f64) -> f64,
 {
+    let (mut a, mut b) = if a <= b { (a, b) } else { (b, a) };
     let mut fa = f(a);
     let fb = f(b);
+    if fa == 0.0 {
+        return Some(a);
+    }
+    if fb == 0.0 {
+        return Some(b);
+    }
     if fa * fb > 0.0 {
         return None;
     }
@@ -52,11 +61,18 @@ mod tests {
     #[test]
     fn exact_root_at_endpoint() {
         assert_eq!(bisection(|x| x - 1.0, 1.0, 5.0, 1e-12, 100), Some(1.0));
+        assert_eq!(bisection(|x| x - 5.0, 1.0, 5.0, 1e-12, 100), Some(5.0));
     }
 
     #[test]
     fn iteration_limit_gives_none() {
         assert_eq!(bisection(|x| x * x - 2.0, 0.0, 2.0, 1e-15, 3), None);
+    }
+
+    #[test]
+    fn reversed_bounds_are_accepted() {
+        let r = bisection(|x| x * x - 2.0, 2.0, 0.0, 1e-12, 200).unwrap();
+        assert!((r - 2f64.sqrt()).abs() < 1e-9);
     }
 
     #[test]
