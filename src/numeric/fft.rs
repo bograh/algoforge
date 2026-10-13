@@ -1,4 +1,15 @@
 //! Fast Fourier transform.
+//!
+//! The discrete Fourier transform maps `n` samples to `n` frequency bins. The radix-2
+//! Cooley-Tukey algorithm splits each transform into two half-size transforms over
+//! even and odd indices, then combines them with butterflies. The input is first
+//! reordered by bit reversal so the butterflies can run in place, stage by stage.
+//! The inverse transform reuses the forward code with the opposite sign, then
+//! divides by `n`.
+//!
+//! - Time: O(n log n) for a power-of-two length n
+//! - Space: O(n) for the output copy
+//! - Lengths that are not a power of two return `None`
 
 use std::f64::consts::PI;
 use std::ops::{Add, Mul, Sub};
@@ -54,6 +65,17 @@ impl Mul for Complex {
 /// Computes the forward discrete Fourier transform of `input`.
 ///
 /// Returns `None` if the length is zero or not a power of two.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::numeric::fft::{fft, Complex};
+///
+/// let x = [Complex::new(1.0, 0.0); 4];
+/// let spectrum = fft(&x).unwrap();
+/// assert!((spectrum[0].re - 4.0).abs() < 1e-12);
+/// assert!(spectrum[1].re.abs() < 1e-12);
+/// ```
 pub fn fft(input: &[Complex]) -> Option<Vec<Complex>> {
     transform(input, -1.0)
 }
@@ -61,6 +83,16 @@ pub fn fft(input: &[Complex]) -> Option<Vec<Complex>> {
 /// Computes the inverse transform, scaled so that `ifft(fft(x))` recovers `x`.
 ///
 /// Returns `None` if the length is zero or not a power of two.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::numeric::fft::{fft, ifft, Complex};
+///
+/// let x = [Complex::new(1.0, 0.0), Complex::new(2.0, 0.0)];
+/// let back = ifft(&fft(&x).unwrap()).unwrap();
+/// assert!((back[1].re - 2.0).abs() < 1e-12);
+/// ```
 pub fn ifft(input: &[Complex]) -> Option<Vec<Complex>> {
     let mut out = transform(input, 1.0)?;
     let scale = 1.0 / out.len() as f64;
