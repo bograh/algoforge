@@ -20,6 +20,7 @@
 - [`linear_search`](../src/searching/linear_search.rs): Scans a slice front to back until an element matches; O(n) time, O(1) space, works on unsorted data.
 - [`lower_bound`](../src/searching/lower_bound.rs): Returns the first position whose element is not less than a target in a sorted slice; O(log n) time, O(1) space.
 - [`quickselect`](../src/searching/quickselect.rs): Finds the k-th smallest element by partitioning around pivots and recursing into one side; O(n) expected, O(n^2) worst.
+- [`upper_bound`](../src/searching/upper_bound.rs): Returns the first position whose element is greater than a target in a sorted slice; O(log n) time, O(1) space.
 
 ## bits
 
