@@ -1,8 +1,32 @@
 //! Cocktail shaker sort.
+//!
+//! Also called bidirectional bubble sort. Plain bubble sort only moves large
+//! elements rightwards and small ones leftwards one step per pass, so a small
+//! element near the right end takes many passes to reach the front. Cocktail
+//! shaker sort alternates a forward pass (carrying the largest value to the right)
+//! and a backward pass (carrying the smallest value to the left), so both ends
+//! are settled on every round.
+//!
+//! Each pass narrows the unsorted region from both sides. The loop stops as soon
+//! as a full round makes no swaps.
+//!
+//! - Time: O(n^2) worst and average, O(n) best (already sorted input)
+//! - Space: O(1)
+//! - Stable: yes, swaps only happen between strictly out-of-order neighbours
 
 use std::cmp::Ordering;
 
 /// Sorts a slice in ascending order by alternating forward and backward bubble passes.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::sorting::cocktail_shaker_sort::cocktail_shaker_sort;
+///
+/// let mut v = vec![4, 8, 1, 6, 3];
+/// cocktail_shaker_sort(&mut v);
+/// assert_eq!(v, [1, 3, 4, 6, 8]);
+/// ```
 pub fn cocktail_shaker_sort<T: Ord>(data: &mut [T]) {
     cocktail_shaker_sort_by(data, |a, b| a.cmp(b));
 }
@@ -12,6 +36,16 @@ pub fn cocktail_shaker_sort<T: Ord>(data: &mut [T]) {
 /// Each forward pass parks the largest unsorted element at the right end and each
 /// backward pass parks the smallest at the left, so the scanned range shrinks from
 /// both sides.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::sorting::cocktail_shaker_sort::cocktail_shaker_sort_by;
+///
+/// let mut v = vec![1, 5, 2, 4];
+/// cocktail_shaker_sort_by(&mut v, |a, b| b.cmp(a));
+/// assert_eq!(v, [5, 4, 2, 1]);
+/// ```
 pub fn cocktail_shaker_sort_by<T, F>(data: &mut [T], mut compare: F)
 where
     F: FnMut(&T, &T) -> Ordering,
