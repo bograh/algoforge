@@ -125,6 +125,7 @@
 - [`determinant`](../src/numeric/determinant.rs): Determinant by Gaussian elimination with partial pivoting in O(n^3), plus an exact Bareiss variant for integer matrices.
 - [`gaussian_elimination`](../src/numeric/gaussian_elimination.rs): Solves dense linear systems by forward elimination with partial pivoting and back substitution; O(n^3) time, O(n^2) space.
 - [`lu_decomposition`](../src/numeric/lu_decomposition.rs): Factorises a square matrix as P*A = L*U with partial pivoting; O(n^3) once, then O(n^2) per solve.
+- [`matrix_inverse`](../src/numeric/matrix_inverse.rs): Inverts a square matrix by Gauss-Jordan elimination on [A | I] with partial pivoting; O(n^3) time, O(n^2) space.
 - [`matrix`](../src/numeric/matrix.rs): Dense row-major matrix type with shape-checked multiplication, transpose and fast exponentiation; O(m k n) per product, O(log e) products for a power.
 - [`newton_raphson`](../src/numeric/newton_raphson.rs): Finds a root of a differentiable function by following tangent lines; quadratic convergence near simple roots, O(k) evaluations.
 - [`secant`](../src/numeric/secant.rs): Derivative-free root finder that replaces Newton's slope with a secant through the last two iterates; superlinear convergence, O(k) evaluations.
