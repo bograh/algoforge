@@ -1,4 +1,14 @@
 //! Bipartite checking by two-colouring.
+//!
+//! A graph is bipartite exactly when its vertices can be split into two sides
+//! with every edge crossing between them. A BFS colours each unvisited
+//! component starting with `false`, giving each neighbour the opposite colour.
+//! A neighbour that already has the same colour is an odd cycle, so the graph
+//! is not bipartite. Equivalently, a graph is bipartite if and only if it
+//! contains no odd cycle.
+//!
+//! - Time: O(V + E)
+//! - Space: O(V)
 
 use std::collections::VecDeque;
 
@@ -8,6 +18,17 @@ use std::collections::VecDeque;
 /// `adj` must be symmetric. Each colour is `false` or `true`, and each edge
 /// joins vertices of different colours. Returns `None` for out-of-range
 /// neighbours too.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::graph::bipartite_check::two_colour;
+///
+/// let square = vec![vec![1, 3], vec![0, 2], vec![1, 3], vec![0, 2]];
+/// let colour = two_colour(&square).unwrap();
+/// assert_ne!(colour[0], colour[1]);
+/// assert_eq!(two_colour(&[vec![1, 2], vec![0, 2], vec![0, 1]]), None);
+/// ```
 pub fn two_colour(adj: &[Vec<usize>]) -> Option<Vec<bool>> {
     let n = adj.len();
     if adj.iter().flatten().any(|&v| v >= n) {
@@ -42,6 +63,15 @@ pub fn two_colour(adj: &[Vec<usize>]) -> Option<Vec<bool>> {
 ///
 /// Each side is in increasing order. Returns `None` if the graph is not
 /// bipartite or contains an out-of-range neighbour.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::graph::bipartite_check::bipartition;
+///
+/// let path = vec![vec![1], vec![0, 2], vec![1]];
+/// assert_eq!(bipartition(&path), Some((vec![0, 2], vec![1])));
+/// ```
 pub fn bipartition(adj: &[Vec<usize>]) -> Option<(Vec<usize>, Vec<usize>)> {
     let colour = two_colour(adj)?;
     let left = (0..colour.len()).filter(|&v| !colour[v]).collect();
