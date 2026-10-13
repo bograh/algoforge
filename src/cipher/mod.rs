@@ -1,5 +1,6 @@
 //! Classical ciphers, encodings, checksums and hashes.
 
+pub mod adler32;
 pub mod affine;
 pub mod atbash;
 pub mod autokey;
