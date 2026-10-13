@@ -1,4 +1,14 @@
 //! Convex hull with Andrew's monotone chain.
+//!
+//! Points are sorted by `x`, then `y`. Scanning left to right builds the lower
+//! hull, and scanning right to left builds the upper hull. Each scan keeps a
+//! stack and pops while the last turn is not strictly counter-clockwise, so
+//! collinear points on an edge are dropped. The two chains share their first
+//! and last points, so those are removed from one chain before the two are
+//! joined into a single counter-clockwise loop.
+//!
+//! - Time: O(n log n), dominated by the sort; the scans are O(n)
+//! - Space: O(n) for the sorted copy and the output
 
 /// Cross product of `a - o` and `b - o`. Positive when `b` is counter-clockwise
 /// from `a` as seen from `o`.
@@ -10,6 +20,17 @@ fn cross(o: (f64, f64), a: (f64, f64), b: (f64, f64)) -> f64 {
 ///
 /// Collinear points on the hull boundary are dropped. Duplicate points are
 /// removed first, so all-identical input yields a single point.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::geometry::monotone_chain_hull::convex_hull;
+///
+/// let points = [(0.0, 0.0), (4.0, 0.0), (4.0, 4.0), (0.0, 4.0), (2.0, 2.0)];
+/// let hull = convex_hull(&points);
+/// assert_eq!(hull.len(), 4);
+/// assert!(!hull.contains(&(2.0, 2.0)));
+/// ```
 pub fn convex_hull(points: &[(f64, f64)]) -> Vec<(f64, f64)> {
     let mut pts = points.to_vec();
     pts.sort_by(|a, b| a.0.total_cmp(&b.0).then(a.1.total_cmp(&b.1)));
