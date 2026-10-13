@@ -1,4 +1,15 @@
 //! Circular buffer.
+//!
+//! A ring of `capacity` slots with an index `head` for the oldest element and a
+//! count `len`. Element `k` from the front lives at `(head + k) % capacity`, so
+//! push and pop only move indices and never shift data. When the buffer is full,
+//! a push replaces the element at `head` and advances `head`, which evicts the
+//! oldest value and returns it to the caller.
+//!
+//! - Push, pop, front and get: O(1)
+//! - Iteration: O(len)
+//! - Space: O(capacity), allocated once in `new`
+//! - Capacity 0 is valid: every push hands back the value it was given
 
 /// A fixed-capacity queue stored in a ring. When full, pushing overwrites the
 /// oldest element.
@@ -43,6 +54,17 @@ impl<T> CircularBuffer<T> {
 
     /// Appends `value` at the back. If the buffer is full, the oldest element is
     /// removed and returned.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use algoforge::collections::circular_buffer::CircularBuffer;
+    ///
+    /// let mut buffer = CircularBuffer::new(2);
+    /// assert_eq!(buffer.push("a"), None);
+    /// assert_eq!(buffer.push("b"), None);
+    /// assert_eq!(buffer.push("c"), Some("a"));
+    /// ```
     pub fn push(&mut self, value: T) -> Option<T> {
         let capacity = self.capacity();
         if capacity == 0 {
@@ -97,6 +119,18 @@ impl<T> CircularBuffer<T> {
     }
 
     /// Iterates over the elements from oldest to newest.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use algoforge::collections::circular_buffer::CircularBuffer;
+    ///
+    /// let mut buffer = CircularBuffer::new(3);
+    /// buffer.push(1);
+    /// buffer.push(2);
+    /// let values: Vec<i32> = buffer.iter().copied().collect();
+    /// assert_eq!(values, [1, 2]);
+    /// ```
     pub fn iter(&self) -> impl Iterator<Item = &T> + '_ {
         (0..self.len)
             .filter_map(move |offset| self.slots[(self.head + offset) % self.capacity()].as_ref())
