@@ -50,3 +50,39 @@ pub fn decode(text: &str) -> Option<Vec<u8>> {
     }
     Some(out)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn escapes_reserved_characters() {
+        assert_eq!(encode(b"a b/c?d=e&f"), "a%20b%2Fc%3Fd%3De%26f");
+    }
+
+    #[test]
+    fn keeps_unreserved_characters() {
+        assert_eq!(encode(b"Az09-._~"), "Az09-._~");
+        assert_eq!(encode(b""), "");
+    }
+
+    #[test]
+    fn round_trips_arbitrary_bytes() {
+        let data = [0u8, 255, 128, b' ', b'%'];
+        let text = encode(&data);
+        assert_eq!(text, "%00%FF%80%20%25");
+        assert_eq!(decode(&text), Some(data.to_vec()));
+    }
+
+    #[test]
+    fn decodes_lowercase_hex() {
+        assert_eq!(decode("%2f"), Some(vec![b'/']));
+    }
+
+    #[test]
+    fn rejects_malformed_escapes() {
+        assert_eq!(decode("%4"), None);
+        assert_eq!(decode("%G1"), None);
+        assert_eq!(decode("abc%"), None);
+    }
+}
