@@ -53,6 +53,12 @@ pub fn bidirectional_bfs(adj: &[Vec<usize>], source: usize, target: usize) -> Op
     Some(path)
 }
 
+/// Number of edges on a shortest path from `source` to `target`, or `None` if
+/// there is none.
+pub fn bidirectional_distance(adj: &[Vec<usize>], source: usize, target: usize) -> Option<usize> {
+    bidirectional_bfs(adj, source, target).map(|path| path.len() - 1)
+}
+
 /// One side of the search: distances, parents and the current level.
 struct Search {
     dist: Vec<usize>,
@@ -187,5 +193,12 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn distance_helper_counts_edges() {
+        let adj = vec![vec![1], vec![2], vec![3], vec![]];
+        assert_eq!(bidirectional_distance(&adj, 0, 3), Some(3));
+        assert_eq!(bidirectional_distance(&adj, 3, 0), None);
     }
 }
