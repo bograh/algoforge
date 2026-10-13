@@ -51,13 +51,14 @@ impl Square {
 pub fn encrypt(text: &str, key: &str) -> String {
     let square = Square::new(key);
     let plain: Vec<u8> = text.bytes().filter_map(normalize).collect();
-    let coords: Vec<(usize, usize)> = plain.iter().map(|&b| square.coords(b)).collect();
-    // Row coordinates followed by column coordinates, read as one stream.
-    let stream: Vec<usize> = coords
-        .iter()
-        .map(|&(row, _)| row)
-        .chain(coords.iter().map(|&(_, col)| col))
-        .collect();
+    let n = plain.len();
+    // Row coordinates followed by column coordinates, written in place.
+    let mut stream = vec![0; 2 * n];
+    for (i, &b) in plain.iter().enumerate() {
+        let (row, col) = square.coords(b);
+        stream[i] = row;
+        stream[n + i] = col;
+    }
     stream
         .chunks_exact(2)
         .map(|p| square.letter(p[0], p[1]))
@@ -105,6 +106,12 @@ mod tests {
         let cipher = encrypt("ATTACK AT DAWN", "CIPHER");
         assert_eq!(cipher.len(), 12);
         assert_eq!(decrypt(&cipher, "CIPHER"), "ATTACKATDAWN");
+    }
+
+    #[test]
+    fn folds_j_into_i() {
+        assert_eq!(encrypt("J", ""), "I");
+        assert_eq!(decrypt("I", ""), "I");
     }
 
     #[test]
