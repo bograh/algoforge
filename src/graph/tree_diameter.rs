@@ -59,3 +59,84 @@ fn bfs(adj: &[Vec<usize>], src: usize) -> (Vec<usize>, Vec<usize>) {
 fn farthest(dist: &[usize]) -> usize {
     (0..dist.len()).max_by_key(|&i| dist[i]).unwrap_or(0)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Reference answer: the largest BFS distance over all start vertices.
+    fn brute_force_diameter(adj: &[Vec<usize>]) -> usize {
+        (0..adj.len())
+            .map(|s| {
+                let (dist, _) = bfs(adj, s);
+                dist.into_iter().max().unwrap_or(0)
+            })
+            .max()
+            .unwrap_or(0)
+    }
+
+    fn assert_valid_path(adj: &[Vec<usize>], path: &[usize]) {
+        for pair in path.windows(2) {
+            assert!(adj[pair[0]].contains(&pair[1]), "{pair:?} is not an edge");
+        }
+    }
+
+    #[test]
+    fn single_vertex_has_zero_diameter() {
+        assert_eq!(tree_diameter(&[vec![]]), Some((0, vec![0])));
+    }
+
+    #[test]
+    fn path_diameter_spans_whole_path() {
+        let adj = vec![vec![1], vec![0, 2], vec![1, 3], vec![2, 4], vec![3]];
+        let (len, path) = tree_diameter(&adj).unwrap();
+        assert_eq!(len, 4);
+        assert_eq!(path.len(), 5);
+        assert_valid_path(&adj, &path);
+        let (first, last) = (path[0], path[4]);
+        assert!(first == 0 && last == 4 || first == 4 && last == 0);
+    }
+
+    #[test]
+    fn star_has_diameter_two() {
+        let adj = vec![vec![1, 2, 3, 4], vec![0], vec![0], vec![0], vec![0]];
+        let (len, path) = tree_diameter(&adj).unwrap();
+        assert_eq!(len, 2);
+        assert_eq!(path.len(), 3);
+        assert_valid_path(&adj, &path);
+        assert_eq!(path[1], 0);
+    }
+
+    #[test]
+    fn rejects_empty_forest_and_cycles() {
+        assert_eq!(tree_diameter(&[]), None);
+        // Two separate edges: not connected.
+        assert_eq!(tree_diameter(&[vec![1], vec![0], vec![3], vec![2]]), None);
+        // A triangle: too many edges for a tree.
+        assert_eq!(tree_diameter(&[vec![1, 2], vec![0, 2], vec![0, 1]]), None);
+    }
+
+    #[test]
+    fn matches_brute_force_on_pseudo_random_trees() {
+        // Fixed-seed LCG: vertex i attaches to a random earlier vertex.
+        let mut state: u64 = 0x9e37_79b9_7f4a_7c15;
+        let mut next = move |bound: usize| {
+            state = state
+                .wrapping_mul(6_364_136_223_846_793_005)
+                .wrapping_add(1_442_695_040_888_963_407);
+            ((state >> 33) as usize) % bound
+        };
+        for n in 2..=40 {
+            let mut adj = vec![Vec::new(); n];
+            for v in 1..n {
+                let p = next(v);
+                adj[v].push(p);
+                adj[p].push(v);
+            }
+            let (len, path) = tree_diameter(&adj).unwrap();
+            assert_eq!(len, brute_force_diameter(&adj), "n = {n}");
+            assert_eq!(path.len(), len + 1);
+            assert_valid_path(&adj, &path);
+        }
+    }
+}
