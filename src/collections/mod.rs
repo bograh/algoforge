@@ -6,6 +6,7 @@ pub mod binary_heap;
 pub mod binary_search_tree;
 pub mod circular_buffer;
 pub mod deque;
+pub mod fenwick_tree;
 pub mod indexed_priority_queue;
 pub mod lazy_segment_tree;
 pub mod segment_tree;
