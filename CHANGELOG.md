@@ -69,3 +69,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `searching::binary_search`: Binary search
 - `bits::gray_code`: Gray code
 - `geometry::orientation`: Orientation
+- `cipher::rot13`: ROT13

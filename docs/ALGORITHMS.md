@@ -60,6 +60,7 @@
 ## cipher
 
 - [`caesar`](../src/cipher/caesar.rs): Shifts ASCII letters by a fixed amount modulo 26, with decryption and brute-force search, in O(n) time.
+- [`rot13`](../src/cipher/rot13.rs): Self-inverse letter rotation by 13 places, applied to text or bytes in O(n) time.
 
 ## math
 
