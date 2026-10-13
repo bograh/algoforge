@@ -1,10 +1,16 @@
 //! Golden section search.
 
 /// Returns an approximate minimiser of the unimodal function `f` on `[lo, hi]`.
+///
+/// Returns NaN when the bounds are not finite or `lo > hi`, or when `tol` is not a
+/// positive number, since the bracket could never shrink below it.
 pub fn golden_section_search<F>(f: F, lo: f64, hi: f64, tol: f64) -> f64
 where
     F: Fn(f64) -> f64,
 {
+    if !lo.is_finite() || !hi.is_finite() || lo > hi || tol.is_nan() || tol <= 0.0 {
+        return f64::NAN;
+    }
     // 1 / golden ratio.
     let inv_phi = (5.0_f64.sqrt() - 1.0) / 2.0;
     let (mut a, mut b) = (lo, hi);
@@ -60,5 +66,12 @@ mod tests {
         // cos has its minimum at pi on [2, 4].
         let x = golden_section_search(f64::cos, 2.0, 4.0, 1e-10);
         assert!((x - std::f64::consts::PI).abs() < 1e-6, "x = {x}");
+    }
+    #[test]
+    fn invalid_input_returns_nan() {
+        assert!(golden_section_search(|x| x, 2.0, 1.0, 1e-9).is_nan());
+        assert!(golden_section_search(|x| x, 0.0, 1.0, 0.0).is_nan());
+        assert!(golden_section_search(|x| x, f64::NAN, 1.0, 1e-9).is_nan());
+        assert!(golden_section_search(|x| x, 0.0, f64::INFINITY, 1e-9).is_nan());
     }
 }
