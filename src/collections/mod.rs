@@ -8,6 +8,7 @@ pub mod circular_buffer;
 pub mod deque;
 pub mod indexed_priority_queue;
 pub mod singly_linked_list;
+pub mod skip_list;
 pub mod stack;
 pub mod treap;
 pub mod two_stack_queue;
