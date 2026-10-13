@@ -8,6 +8,7 @@ pub mod bacon;
 pub mod base32;
 pub mod base64;
 pub mod beaufort;
+pub mod bifid;
 pub mod caesar;
 pub mod columnar_transposition;
 pub mod crc32;
