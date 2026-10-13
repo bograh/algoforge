@@ -1,10 +1,28 @@
 //! Longest substring without repeated characters.
+//!
+//! A sliding window with a `start` index only moves forward. Each character
+//! remembers where it last appeared. When a character repeats inside the window,
+//! the window restarts just after that earlier occurrence. Positions are byte
+//! offsets, so the answer is a slice of the input and multi-byte characters are
+//! handled correctly. ASCII characters use a direct table and skip hashing.
+//!
+//! - Time: O(n) expected
+//! - Space: O(min(n, alphabet size)) for the last-seen table
 
 use std::collections::HashMap;
 
 /// Returns the longest substring of `s` that contains no repeated `char`.
 ///
 /// When several substrings tie, the leftmost one is returned.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::strings::longest_unique_substring::longest_unique_substring;
+///
+/// assert_eq!(longest_unique_substring("abcabcbb"), "abc");
+/// assert_eq!(longest_unique_substring("pwwkew"), "wke");
+/// ```
 pub fn longest_unique_substring(s: &str) -> &str {
     // ASCII characters use a direct table; other characters fall back to a map.
     let mut ascii_last = [None::<usize>; 128];
