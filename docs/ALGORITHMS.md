@@ -126,6 +126,7 @@
 - [`manacher`](../src/strings/manacher.rs): Linear-time longest palindromic substring using mirrored radii, O(n) time and O(n) space.
 - [`palindrome`](../src/strings/palindrome.rs): Two-pointer palindrome tests for slices and phrases, O(n) time with early exit on the first mismatch.
 - [`rabin_karp`](../src/strings/rabin_karp.rs): Substring search with a rolling polynomial hash, O(n + m) expected time and O(1) extra space.
+- [`regex_match`](../src/strings/regex_match.rs): Anchored full-match for patterns with '.' and 'x*', using a set-of-positions dynamic programme, O(p * t) time.
 - [`reverse_words`](../src/strings/reverse_words.rs): Reverses word order in a string by splitting on whitespace, O(n) time and O(n) space.
 - [`rotation_check`](../src/strings/rotation_check.rs): Tests whether one sequence is a cyclic rotation of another, O(n) time via a KMP search over the doubled input.
 - [`run_length_encoding`](../src/strings/run_length_encoding.rs): Count-prefixed run compression for text with checked decoding, O(n) time to encode and decode.
