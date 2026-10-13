@@ -1,36 +1,59 @@
 //! All permutations of a slice.
 
+/// Fills `out` with every arrangement of the items not yet marked in `used`.
+fn extend<T: Clone>(items: &[T], used: &mut [bool], current: &mut Vec<T>, out: &mut Vec<Vec<T>>) {
+    if current.len() == items.len() {
+        out.push(current.clone());
+        return;
+    }
+    for (i, item) in items.iter().enumerate() {
+        if used[i] {
+            continue;
+        }
+        used[i] = true;
+        current.push(item.clone());
+        extend(items, used, current, out);
+        current.pop();
+        used[i] = false;
+    }
+}
+
 /// Returns every permutation of `items`, each as a new `Vec`.
 ///
-/// Uses Heap's algorithm: each new arrangement differs from the previous one by
-/// a single swap, so the order is not lexicographic.
+/// Results come out in lexicographic order of input positions: for `[1, 2, 3]`
+/// the first result is `[1, 2, 3]` and the last is `[3, 2, 1]`. Duplicate
+/// values are treated as distinct positions, so they repeat in the output.
 pub fn permutations<T: Clone>(items: &[T]) -> Vec<Vec<T>> {
-    let n = items.len();
-    let mut current = items.to_vec();
-    let mut out = vec![current.clone()];
-    let mut counters = vec![0usize; n];
-    let mut i = 0;
-    while i < n {
-        if counters[i] < i {
-            if i % 2 == 0 {
-                current.swap(0, i);
-            } else {
-                current.swap(counters[i], i);
-            }
-            out.push(current.clone());
-            counters[i] += 1;
-            i = 0;
-        } else {
-            counters[i] = 0;
-            i += 1;
-        }
-    }
+    let mut out = Vec::new();
+    let mut used = vec![false; items.len()];
+    let mut current = Vec::with_capacity(items.len());
+    extend(items, &mut used, &mut current, &mut out);
     out
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn lexicographic_order_by_position() {
+        assert_eq!(
+            permutations(&[1, 2, 3]),
+            [
+                vec![1, 2, 3],
+                vec![1, 3, 2],
+                vec![2, 1, 3],
+                vec![2, 3, 1],
+                vec![3, 1, 2],
+                vec![3, 2, 1],
+            ]
+        );
+    }
+
+    #[test]
+    fn duplicate_values_repeat() {
+        assert_eq!(permutations(&['x', 'x']), [vec!['x', 'x'], vec!['x', 'x']]);
+    }
 
     #[test]
     fn empty_input_has_one_empty_permutation() {
