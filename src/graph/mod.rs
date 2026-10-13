@@ -5,6 +5,7 @@ pub mod adjacency_list;
 pub mod articulation_points;
 pub mod bellman_ford;
 pub mod bfs;
+pub mod bidirectional_bfs;
 pub mod bipartite_check;
 pub mod boruvka_mst;
 pub mod bridges;
