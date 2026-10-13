@@ -1,6 +1,26 @@
 //! Variance of a sample of real numbers.
+//!
+//! The variance measures how far values spread around their mean. This module
+//! computes the population variance (divisor `n`) with [`variance`] and the
+//! unbiased sample variance (divisor `n - 1`) with [`sample_variance`].
+//!
+//! The implementation uses Welford's single-pass update. Each value nudges a
+//! running mean and a running sum of squared deviations, which avoids the
+//! catastrophic cancellation of the textbook `E[x^2] - E[x]^2` formula.
+//!
+//! - Time: O(n)
+//! - Space: O(1)
 
 /// Returns the population variance of `data`, or `None` if `data` is empty.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::numeric::variance::variance;
+///
+/// assert_eq!(variance(&[1.0, 2.0, 3.0, 4.0]), Some(1.25));
+/// assert_eq!(variance(&[]), None);
+/// ```
 pub fn variance(data: &[f64]) -> Option<f64> {
     let (count, _mean, m2) = welford(data)?;
     Some(m2 / count as f64)
@@ -8,6 +28,16 @@ pub fn variance(data: &[f64]) -> Option<f64> {
 
 /// Returns the unbiased sample variance (divisor `n - 1`), or `None` when
 /// fewer than two values are given.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::numeric::variance::sample_variance;
+///
+/// let v = sample_variance(&[1.0, 2.0, 3.0, 4.0]).unwrap();
+/// assert!((v - 5.0 / 3.0).abs() < 1e-12);
+/// assert_eq!(sample_variance(&[7.0]), None);
+/// ```
 pub fn sample_variance(data: &[f64]) -> Option<f64> {
     let (count, _mean, m2) = welford(data)?;
     if count < 2 {
