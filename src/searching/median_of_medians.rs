@@ -1,6 +1,25 @@
 //! Median of medians.
-
+//!
+//! A deterministic selection algorithm (Blum, Floyd, Pratt, Rivest and Tarjan).
+//! Quickselect with a random or midpoint pivot can degrade to quadratic time. Here
+//! the pivot is the median of the medians of groups of five. Half of the groups
+//! have a median at most the pivot, and each of those groups contributes at least
+//! three elements at most the pivot, so at least about 3/10 of the elements are
+//! certainly on one side. The recursion therefore shrinks geometrically.
+//!
+//! - Time: O(n) worst case
+//! - Space: O(n / 5) for the medians buffer, plus O(log n) recursion depth
 /// Returns the `k`-th smallest element (0-based), reordering `data` in the process.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::searching::median_of_medians::select_kth;
+///
+/// let mut v = [40, 10, 30, 20, 50];
+/// assert_eq!(select_kth(&mut v, 0), Some(10));
+/// assert_eq!(select_kth(&mut v, 4), Some(50));
+/// ```
 pub fn select_kth<T: Ord + Copy>(data: &mut [T], k: usize) -> Option<T> {
     if k >= data.len() {
         return None;
@@ -50,6 +69,15 @@ fn partition<T>(data: &mut [T], keep: impl Fn(&T) -> bool) -> usize {
 }
 
 /// Returns the lower median (rank `(len - 1) / 2`) of `data`, reordering it.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::searching::median_of_medians::lower_median;
+///
+/// let mut v = [7, 3, 5, 1];
+/// assert_eq!(lower_median(&mut v), Some(3));
+/// ```
 pub fn lower_median<T: Ord + Copy>(data: &mut [T]) -> Option<T> {
     if data.is_empty() {
         return None;
