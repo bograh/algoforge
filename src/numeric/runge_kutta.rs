@@ -34,3 +34,56 @@ where
     }
     Some(out)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn zero_steps_gives_none() {
+        assert!(rk4_solve(|_, y| y, 0.0, 1.0, 1.0, 0).is_none());
+    }
+
+    #[test]
+    fn exponential_growth_is_accurate() {
+        // y' = y with y(0) = 1 has solution e^t, so y(1) = e.
+        let path = rk4_solve(|_, y| y, 0.0, 1.0, 1.0, 100).unwrap();
+        let (t, y) = *path.last().unwrap();
+        assert!((t - 1.0).abs() < 1e-12);
+        assert!((y - 1f64.exp()).abs() < 1e-8);
+    }
+
+    #[test]
+    fn exact_for_polynomial_right_hand_side() {
+        // y' = 2t with y(0) = 0 gives y = t^2; RK4 is exact for this case.
+        let path = rk4_solve(|t, _| 2.0 * t, 0.0, 0.0, 2.0, 3).unwrap();
+        let (_, y) = *path.last().unwrap();
+        assert!((y - 4.0).abs() < 1e-12);
+    }
+
+    #[test]
+    fn path_includes_initial_point_and_all_steps() {
+        let path = rk4_solve(|_, _| 0.0, 0.0, 5.0, 1.0, 4).unwrap();
+        assert_eq!(path.len(), 5);
+        assert_eq!(path[0], (0.0, 5.0));
+        assert!((path[4].0 - 1.0).abs() < 1e-12);
+        assert!(path.iter().all(|&(_, y)| y == 5.0));
+    }
+
+    #[test]
+    fn single_step_matches_rk4_step() {
+        let direct = rk4_step(|t, y| t - y, 0.0, 1.0, 0.5);
+        let path = rk4_solve(|t, y| t - y, 0.0, 1.0, 0.5, 1).unwrap();
+        assert!((path[1].1 - direct).abs() < 1e-15);
+    }
+
+    #[test]
+    fn halving_the_step_reduces_error() {
+        let exact = 1f64.exp();
+        let coarse = rk4_solve(|_, y| y, 0.0, 1.0, 1.0, 10).unwrap();
+        let fine = rk4_solve(|_, y| y, 0.0, 1.0, 1.0, 20).unwrap();
+        let coarse_err = (coarse.last().unwrap().1 - exact).abs();
+        let fine_err = (fine.last().unwrap().1 - exact).abs();
+        assert!(fine_err < coarse_err / 10.0);
+    }
+}
