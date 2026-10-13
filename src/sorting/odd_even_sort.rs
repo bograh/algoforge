@@ -30,6 +30,15 @@ where
     }
 }
 
+/// Sorts a slice by a key extracted from each element using odd-even sort.
+pub fn odd_even_sort_by_key<T, K, F>(data: &mut [T], mut key: F)
+where
+    K: Ord,
+    F: FnMut(&T) -> K,
+{
+    odd_even_sort_by(data, |a, b| key(a).cmp(&key(b)));
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -80,5 +89,12 @@ mod tests {
         expected.sort();
         odd_even_sort(&mut v);
         assert_eq!(v, expected);
+    }
+
+    #[test]
+    fn by_key_orders_by_extracted_key() {
+        let mut v = vec![(9, 'x'), (2, 'y'), (5, 'z')];
+        odd_even_sort_by_key(&mut v, |p| p.0);
+        assert_eq!(v, [(2, 'y'), (5, 'z'), (9, 'x')]);
     }
 }
