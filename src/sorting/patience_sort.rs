@@ -63,3 +63,59 @@ fn apply_order<T>(data: &mut [T], order: &[usize]) {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn lcg(seed: &mut u64) -> u64 {
+        *seed = seed
+            .wrapping_mul(6_364_136_223_846_793_005)
+            .wrapping_add(1_442_695_040_888_963_407);
+        *seed >> 33
+    }
+
+    #[test]
+    fn sorts_empty_and_single() {
+        let mut empty: Vec<i32> = vec![];
+        patience_sort(&mut empty);
+        assert!(empty.is_empty());
+        let mut one = vec![3];
+        patience_sort(&mut one);
+        assert_eq!(one, [3]);
+    }
+
+    #[test]
+    fn sorts_with_duplicates() {
+        let mut v = vec![4, 1, 3, 1, 4, 2, 2];
+        patience_sort(&mut v);
+        assert_eq!(v, [1, 1, 2, 2, 3, 4, 4]);
+    }
+
+    #[test]
+    fn sorts_reversed_and_already_sorted() {
+        let mut rev: Vec<i32> = (0..40).rev().collect();
+        patience_sort(&mut rev);
+        assert_eq!(rev, (0..40).collect::<Vec<_>>());
+        let mut sorted: Vec<i32> = (0..40).collect();
+        patience_sort(&mut sorted);
+        assert_eq!(sorted, (0..40).collect::<Vec<_>>());
+    }
+
+    #[test]
+    fn sorts_strings() {
+        let mut v = vec!["kite", "ant", "owl", "bee", "ant"];
+        patience_sort(&mut v);
+        assert_eq!(v, ["ant", "ant", "bee", "kite", "owl"]);
+    }
+
+    #[test]
+    fn matches_std_sort_on_pseudo_random_data() {
+        let mut seed = 42;
+        let mut v: Vec<u32> = (0..500).map(|_| (lcg(&mut seed) % 100) as u32).collect();
+        let mut expected = v.clone();
+        expected.sort();
+        patience_sort(&mut v);
+        assert_eq!(v, expected);
+    }
+}
