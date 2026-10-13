@@ -11,6 +11,7 @@ pub mod lu_decomposition;
 pub mod matrix;
 pub mod matrix_inverse;
 pub mod newton_raphson;
+pub mod runge_kutta;
 pub mod secant;
 pub mod simpson;
 pub mod trapezoidal;
