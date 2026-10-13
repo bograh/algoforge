@@ -1,5 +1,15 @@
 //! Saddleback search.
-
+//!
+//! Also known as the staircase or Ruler search. Start in the top-right corner. If
+//! the value there is larger than the target, every value below it in the same
+//! column is larger too, so the column is discarded. If it is smaller, every value
+//! to its left in the same row is smaller, so the row is discarded. Each step
+//! removes one row or one column, which gives a walk of at most rows + cols steps.
+//!
+//! The matrix must be rectangular, with rows and columns both sorted ascending.
+//!
+//! - Time: O(m + n) for an m-by-n matrix
+//! - Space: O(1)
 use std::cmp::Ordering;
 
 /// Like [`saddleback_search`], but `cmp(x)` gives the ordering of element `x`
@@ -29,6 +39,16 @@ where
 }
 
 /// Finds `target` in a matrix sorted ascending along rows and columns.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::searching::saddleback_search::saddleback_search;
+///
+/// let m = vec![vec![1, 4, 7], vec![2, 5, 8], vec![3, 6, 9]];
+/// assert_eq!(saddleback_search(&m, &6), Some((2, 1)));
+/// assert_eq!(saddleback_search(&m, &10), None);
+/// ```
 pub fn saddleback_search<T: Ord>(matrix: &[Vec<T>], target: &T) -> Option<(usize, usize)> {
     saddleback_search_by(matrix, |x| x.cmp(target))
 }
