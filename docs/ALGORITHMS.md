@@ -202,6 +202,7 @@
 - [`roman_numerals`](../src/math/roman_numerals.rs): Conversion between integers 1..=3999 and canonical Roman numerals via a value table and right-to-left parsing; O(1) time.
 - [`segmented_sieve`](../src/math/segmented_sieve.rs): Primes in an arbitrary window [low, high] using base primes up to sqrt(high); O((high - low) log log high) time, O(high - low) space.
 - [`sieve_of_eratosthenes`](../src/math/sieve_of_eratosthenes.rs): Lists all primes up to a limit by crossing out composites; O(n log log n) time, O(n) space.
+- [`stirling`](../src/math/stirling.rs): Stirling numbers S(n, k) by an in-place row recurrence over columns up to k, with overflow reported as None; O(n k) time, O(k) space.
 
 ## numeric
 
