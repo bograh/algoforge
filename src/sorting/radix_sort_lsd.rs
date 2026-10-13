@@ -1,9 +1,32 @@
 //! LSD radix sort.
+//!
+//! Sorts integers one digit at a time, starting from the least significant digit.
+//! Here a digit is one byte, so a `u32` takes four passes. Each pass is a stable
+//! counting sort on that byte, so the order established by earlier passes is
+//! kept for equal digits. After the final pass, the whole array is ordered.
+//!
+//! The implementation keeps a single scratch buffer of the same length and skips
+//! any pass where every element has the same digit, because that pass cannot
+//! change the order.
+//!
+//! - Time: O(d * (n + 256)) where d = 4 digit passes for `u32`
+//! - Space: O(n) for the scratch buffer
+//! - Stable: yes, each pass is stable
 
 /// Sorts a slice of `u32` values with least-significant-digit radix sort.
 ///
 /// A digit pass is skipped when every element shares the same byte at that
 /// position, since such a pass cannot change the order.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::sorting::radix_sort_lsd::radix_sort_lsd;
+///
+/// let mut v = vec![70_000, 3, 65_536, 255, 256];
+/// radix_sort_lsd(&mut v);
+/// assert_eq!(v, [3, 255, 256, 65_536, 70_000]);
+/// ```
 pub fn radix_sort_lsd(data: &mut [u32]) {
     let n = data.len();
     let mut buf = vec![0u32; n];
