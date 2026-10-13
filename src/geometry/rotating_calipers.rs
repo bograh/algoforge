@@ -1,27 +1,37 @@
 //! Rotating calipers for convex polygon diameter.
 
+/// Vertices closer than this are treated as the same point.
+const SAME_POINT_EPS: f64 = 1e-12;
+
 /// Finds the farthest pair of vertices of a convex polygon.
 ///
-/// The polygon must be given in counter-clockwise order. Returns `None` when
-/// fewer than two vertices are given.
+/// The polygon must be given in counter-clockwise order. Consecutive duplicate
+/// vertices, including a repeated closing vertex, are ignored. Returns `None`
+/// when fewer than two distinct vertices remain.
 pub fn convex_diameter(polygon: &[(f64, f64)]) -> Option<((f64, f64), (f64, f64))> {
-    let n = polygon.len();
+    let ring = dedup_ring(polygon);
+    caliper_walk(&ring)
+}
+
+/// Runs the caliper walk over a ring that has no duplicate vertices.
+fn caliper_walk(ring: &[(f64, f64)]) -> Option<((f64, f64), (f64, f64))> {
+    let n = ring.len();
     if n < 2 {
         return None;
     }
     if n == 2 {
-        return Some((polygon[0], polygon[1]));
+        return Some((ring[0], ring[1]));
     }
-    let mut best = (polygon[0], polygon[1]);
-    let mut best_sq = squared_distance(polygon[0], polygon[1]);
+    let mut best = (ring[0], ring[1]);
+    let mut best_sq = squared_distance(ring[0], ring[1]);
     let mut j = 1;
-    for (i, &a) in polygon.iter().enumerate() {
-        let b = polygon[(i + 1) % n];
+    for (i, &a) in ring.iter().enumerate() {
+        let b = ring[(i + 1) % n];
         // Advance the opposite vertex while it lies farther from edge a -> b.
-        while cross(a, b, polygon[(j + 1) % n]) > cross(a, b, polygon[j]) {
+        while cross(a, b, ring[(j + 1) % n]) > cross(a, b, ring[j]) {
             j = (j + 1) % n;
         }
-        let far = polygon[j];
+        let far = ring[j];
         for (p, q) in [(a, far), (b, far)] {
             let d = squared_distance(p, q);
             if d > best_sq {
@@ -31,6 +41,25 @@ pub fn convex_diameter(polygon: &[(f64, f64)]) -> Option<((f64, f64), (f64, f64)
         }
     }
     Some(best)
+}
+
+/// Copies the polygon, dropping consecutive duplicates and a closing vertex
+/// that repeats the first one.
+fn dedup_ring(polygon: &[(f64, f64)]) -> Vec<(f64, f64)> {
+    let mut out: Vec<(f64, f64)> = Vec::with_capacity(polygon.len());
+    for &p in polygon {
+        if !out.last().is_some_and(|&q| same_point(p, q)) {
+            out.push(p);
+        }
+    }
+    while out.len() > 1 && same_point(out[0], out[out.len() - 1]) {
+        out.pop();
+    }
+    out
+}
+
+fn same_point(a: (f64, f64), b: (f64, f64)) -> bool {
+    (a.0 - b.0).abs() <= SAME_POINT_EPS && (a.1 - b.1).abs() <= SAME_POINT_EPS
 }
 
 /// Twice the signed area of triangle `a, b, p`. Positive when `p` lies left of `a -> b`.
@@ -108,5 +137,30 @@ mod tests {
         let poly = circle_polygon(12);
         let (p, q) = convex_diameter(&poly).expect("polygon");
         assert!((squared_distance(p, q).sqrt() - 2.0).abs() < 1e-9);
+    }
+
+    #[test]
+    fn duplicate_vertices_are_ignored() {
+        let poly = [
+            (0.0, 0.0),
+            (0.0, 0.0),
+            (2.0, 0.0),
+            (2.0, 0.0),
+            (2.0, 2.0),
+            (0.0, 0.0),
+        ];
+        let (p, q) = convex_diameter(&poly).expect("triangle");
+        assert!((squared_distance(p, q) - 8.0).abs() < 1e-9);
+    }
+
+    #[test]
+    fn all_identical_vertices_give_none() {
+        assert!(convex_diameter(&[(1.0, 1.0), (1.0, 1.0), (1.0, 1.0)]).is_none());
+    }
+
+    #[test]
+    fn one_distinct_vertex_plus_duplicates() {
+        let (p, q) = convex_diameter(&[(1.0, 1.0), (1.0, 1.0), (4.0, 5.0)]).expect("two");
+        assert!((squared_distance(p, q) - 25.0).abs() < 1e-9);
     }
 }
