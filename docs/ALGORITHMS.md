@@ -31,6 +31,7 @@
 - [`median_of_medians`](../src/searching/median_of_medians.rs): Deterministic linear-time selection: a median-of-medians pivot guarantees a constant fraction is discarded; O(n) worst case.
 - [`quickselect`](../src/searching/quickselect.rs): Finds the k-th smallest element by partitioning around pivots and recursing into one side; O(n) expected, O(n^2) worst.
 - [`rotated_binary_search`](../src/searching/rotated_binary_search.rs): Binary search in a sorted slice that was rotated at an unknown pivot; O(log n) time for distinct values, O(1) space.
+- [`search_sorted_matrix`](../src/searching/search_sorted_matrix.rs): Finds a value in a matrix whose rows are sorted, by binary searching each row in turn; O(m log n) time, O(1) space.
 - [`sentinel_linear_search`](../src/searching/sentinel_linear_search.rs): Linear search that appends the target as a sentinel so the scan needs no bounds check; O(n) time, O(1) extra space.
 - [`ternary_search`](../src/searching/ternary_search.rs): Splits a sorted slice into thirds and discards two of them per step; O(log n) time, O(1) space.
 - [`upper_bound`](../src/searching/upper_bound.rs): Returns the first position whose element is greater than a target in a sorted slice; O(log n) time, O(1) space.
