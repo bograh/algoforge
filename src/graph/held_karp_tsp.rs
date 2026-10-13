@@ -1,4 +1,15 @@
 //! Held-Karp dynamic programming solver for the travelling salesman problem.
+//!
+//! The solver fixes city 0 as the start and runs a bitmask DP over the other
+//! cities. `cost[mask][j]` is the cheapest path that starts at city 0, visits
+//! exactly the cities in `mask`, and ends at city `j`. Each state is extended
+//! by one unvisited city, and the best closing edge back to city 0 is taken
+//! from the full set. The parent table is then walked backwards to recover the
+//! tour.
+//!
+//! - Time: O(2^n * n^2)
+//! - Space: O(2^n * n) for the DP table and parent pointers
+//! - Limit: at most [`MAX_CITIES`] cities, to keep the table bounded
 
 /// Largest instance accepted; the DP table holds `2^(n-1) * (n-1)` entries.
 pub const MAX_CITIES: usize = 20;
@@ -6,9 +17,40 @@ pub const MAX_CITIES: usize = 20;
 /// Finds the cheapest tour that starts at city 0, visits every city once and
 /// returns to city 0.
 ///
+/// `dist[i][j]` is the cost of travelling from city `i` to city `j`, so the
+/// matrix does not need to be symmetric. The result is the total cost and the
+/// visiting order beginning with city 0; the return edge back to city 0 is
+/// implied.
+///
 /// Returns `None` for an empty or non-square matrix, or when there are more
 /// than [`MAX_CITIES`] cities. Entries that overflow when summed are treated
 /// as missing edges, so `u64::MAX` can be used to mark a forbidden edge.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::graph::held_karp_tsp::held_karp;
+///
+/// let dist = vec![
+///     vec![0, 10, 15, 20],
+///     vec![10, 0, 35, 25],
+///     vec![15, 35, 0, 30],
+///     vec![20, 25, 30, 0],
+/// ];
+/// let (cost, tour) = held_karp(&dist).unwrap();
+/// assert_eq!(cost, 80);
+/// assert_eq!(tour, vec![0, 2, 3, 1]);
+/// ```
+///
+/// A forbidden edge can be expressed with `u64::MAX`:
+///
+/// ```
+/// use algoforge::graph::held_karp_tsp::held_karp;
+///
+/// let blocked = u64::MAX;
+/// let dist = vec![vec![0, 1, 5], vec![1, 0, blocked], vec![5, 1, 0]];
+/// assert_eq!(held_karp(&dist), Some((7, vec![0, 2, 1])));
+/// ```
 pub fn held_karp(dist: &[Vec<u64>]) -> Option<(u64, Vec<usize>)> {
     let n = dist.len();
     if n == 0 || n > MAX_CITIES || dist.iter().any(|row| row.len() != n) {
