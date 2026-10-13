@@ -81,6 +81,7 @@
 - [`atbash`](../src/cipher/atbash.rs): Monoalphabetic cipher that maps A to Z and B to Y, self-inverse, in O(n) time.
 - [`caesar`](../src/cipher/caesar.rs): Shifts ASCII letters by a fixed amount modulo 26, with decryption and brute-force search, in O(n) time.
 - [`columnar_transposition`](../src/cipher/columnar_transposition.rs): Keyed transposition that writes text in rows under a key and reads the columns in alphabetical key order, O(n) time for a key of length k.
+- [`playfair`](../src/cipher/playfair.rs): Digraph substitution over a 5x5 key square with J folded into I, encrypt and decrypt in O(n) time for a 25-letter square.
 - [`rail_fence`](../src/cipher/rail_fence.rs): Zig-zag transposition across a number of rails, encrypted by reading rails in turn, in O(n) time and space.
 - [`rot13`](../src/cipher/rot13.rs): Self-inverse letter rotation by 13 places, applied to text or bytes in O(n) time.
 - [`vigenere`](../src/cipher/vigenere.rs): Polyalphabetic substitution that shifts each letter by a repeating keyword, with O(n + k) encryption and decryption.
