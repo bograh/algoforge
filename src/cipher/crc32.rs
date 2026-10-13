@@ -1,4 +1,23 @@
 //! CRC-32 checksum (IEEE 802.3, reflected polynomial 0xEDB88320).
+//!
+//! CRC-32 treats the input as one long binary number and returns its remainder
+//! after division by a fixed generator polynomial. It is the checksum used by
+//! zip, gzip, PNG and Ethernet frames. The reflected form used here processes
+//! the least significant bit first, which matches how those formats store
+//! bits. The register starts at all ones and the result is inverted at the end.
+//!
+//! The bitwise algorithm does eight shift-and-XOR steps per byte. This module
+//! uses a 256-entry table instead, where entry `i` is the CRC of the single byte
+//! `i`. The table is built at compile time by a `const fn`, so each input byte
+//! costs one lookup, one XOR and one shift. [`Crc32`] keeps the register between
+//! calls, which allows streaming.
+//!
+//! CRC-32 detects accidental corruption well, but it is not a cryptographic
+//! hash. An attacker can forge a matching CRC, so do not use it for integrity
+//! against deliberate tampering.
+//!
+//! - Time: O(n) for n bytes
+//! - Space: O(1) for the state, plus a 1 KiB table built at compile time
 
 /// Reflected form of the IEEE 802.3 polynomial.
 const POLY: u32 = 0xEDB8_8320;
@@ -27,6 +46,14 @@ const fn build_table() -> [u32; 256] {
 }
 
 /// Computes the CRC-32 of `data`.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::cipher::crc32::checksum;
+///
+/// assert_eq!(checksum(b"123456789"), 0xCBF4_3926);
+/// ```
 pub fn checksum(data: &[u8]) -> u32 {
     let mut hasher = Crc32::new();
     hasher.update(data);
@@ -34,6 +61,17 @@ pub fn checksum(data: &[u8]) -> u32 {
 }
 
 /// Incremental CRC-32 state, for data that arrives in pieces.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::cipher::crc32::{checksum, Crc32};
+///
+/// let mut hasher = Crc32::new();
+/// hasher.update(b"1234");
+/// hasher.update(b"56789");
+/// assert_eq!(hasher.finish(), checksum(b"123456789"));
+/// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Crc32 {
     state: u32,
