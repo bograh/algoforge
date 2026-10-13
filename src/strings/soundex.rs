@@ -1,10 +1,32 @@
 //! American Soundex phonetic encoding.
+//!
+//! Soundex keeps the first letter of a name and encodes the rest as digits that
+//! group similar-sounding consonants:
+//!
+//! - B, F, P, V -> 1; C, G, J, K, Q, S, X, Z -> 2; D, T -> 3; L -> 4; M, N -> 5;
+//!   R -> 6
+//! - Vowels and Y are coded 0 and separate repeated codes; H and W are skipped
+//!   and do not separate them
+//! - Adjacent letters with the same code collapse to one digit
+//! - The result is padded with zeros or cut to four characters
+//!
+//! - Time: O(n) for a name of length n
+//! - Space: O(1) beyond the output
 
 /// Returns the four-character Soundex code for `name`, or `None` if `name` has
 /// no ASCII letters.
 ///
 /// Non-letters are ignored. The first letter is kept, the remaining letters map
 /// to digits, adjacent duplicates collapse, and vowels separate duplicates.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::strings::soundex::soundex;
+///
+/// assert_eq!(soundex("Robert").as_deref(), Some("R163"));
+/// assert_eq!(soundex("Ashcraft").as_deref(), Some("A261"));
+/// ```
 pub fn soundex(name: &str) -> Option<String> {
     let mut letters = name
         .chars()
