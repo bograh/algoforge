@@ -1,4 +1,17 @@
 //! Centroid decomposition of a tree.
+//!
+//! A centroid is a vertex whose removal leaves no component with more than
+//! half of the tree's vertices. The decomposition removes a centroid, then
+//! recurses into each remaining component. The removed vertices form a new tree,
+//! the centroid tree, whose depth is at most `floor(log2 n)`, because each
+//! component is at most half the size of the one above it.
+//!
+//! Each level finds centroids with two linear passes over the components it
+//! touches. Total work is O(n log n) time. Space is O(n) for the parent,
+//! removal and scratch arrays.
+//!
+//! The input is an adjacency list for a tree, with each edge listed in both
+//! directions.
 
 /// Splits a tree recursively at its centroids and returns, for each vertex,
 /// its parent in the resulting centroid tree. The root of the centroid tree
@@ -6,6 +19,19 @@
 ///
 /// Returns `None` if `adj` is empty, is not a tree, or contains an out-of-range
 /// neighbour index.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::graph::centroid_decomposition::centroid_decomposition;
+///
+/// // The path 0 - 1 - 2 is split at its middle vertex.
+/// let adj = vec![vec![1], vec![0, 2], vec![1]];
+/// assert_eq!(
+///     centroid_decomposition(&adj),
+///     Some(vec![Some(1), None, Some(1)])
+/// );
+/// ```
 pub fn centroid_decomposition(adj: &[Vec<usize>]) -> Option<Vec<Option<usize>>> {
     let n = adj.len();
     if n == 0
@@ -56,6 +82,15 @@ pub fn centroid_decomposition(adj: &[Vec<usize>]) -> Option<Vec<Option<usize>>> 
 
 /// Depth of each vertex in the centroid tree (the root is at depth 0), or
 /// `None` under the same conditions as [`centroid_decomposition`].
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::graph::centroid_decomposition::centroid_depths;
+///
+/// let adj = vec![vec![1], vec![0, 2], vec![1]];
+/// assert_eq!(centroid_depths(&adj), Some(vec![1, 0, 1]));
+/// ```
 pub fn centroid_depths(adj: &[Vec<usize>]) -> Option<Vec<usize>> {
     let parents = centroid_decomposition(adj)?;
     let depths = (0..parents.len())
