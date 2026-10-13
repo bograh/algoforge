@@ -10,6 +10,14 @@ pub fn next_power_of_two(x: u64) -> Option<u64> {
     1u64.checked_shl(64 - (x - 1).leading_zeros())
 }
 
+/// Returns the largest power of two that is at most `x`, or `None` for zero.
+pub fn previous_power_of_two(x: u64) -> Option<u64> {
+    if x == 0 {
+        return None;
+    }
+    Some(1 << (63 - x.leading_zeros()))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -40,5 +48,13 @@ mod tests {
         assert_eq!(next_power_of_two(1 << 63), Some(1 << 63));
         assert_eq!(next_power_of_two((1 << 63) + 1), None);
         assert_eq!(next_power_of_two(u64::MAX), None);
+    }
+    #[test]
+    fn previous_power_rounds_down() {
+        assert_eq!(previous_power_of_two(0), None);
+        assert_eq!(previous_power_of_two(1), Some(1));
+        assert_eq!(previous_power_of_two(7), Some(4));
+        assert_eq!(previous_power_of_two(8), Some(8));
+        assert_eq!(previous_power_of_two(u64::MAX), Some(1 << 63));
     }
 }
