@@ -30,3 +30,35 @@ where
     }
     (a + b) / 2.0
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn finds_minimum_of_a_parabola() {
+        let x = golden_section_search(|x| (x - 2.0) * (x - 2.0), 0.0, 5.0, 1e-9);
+        assert!((x - 2.0).abs() < 1e-6, "x = {x}");
+    }
+
+    #[test]
+    fn minimum_near_the_left_and_right_ends() {
+        let left = golden_section_search(|x| x * x + 1.0, -3.0, 3.0, 1e-9);
+        assert!(left.abs() < 1e-6, "left = {left}");
+        let right = golden_section_search(|x| -x, 0.0, 4.0, 1e-9);
+        assert!((right - 4.0).abs() < 1e-6, "right = {right}");
+    }
+
+    #[test]
+    fn handles_a_kink() {
+        let x = golden_section_search(|x| (x - 1.5).abs() + 3.0, 0.0, 10.0, 1e-9);
+        assert!((x - 1.5).abs() < 1e-6, "x = {x}");
+    }
+
+    #[test]
+    fn shifted_cosine_minimum() {
+        // cos has its minimum at pi on [2, 4].
+        let x = golden_section_search(f64::cos, 2.0, 4.0, 1e-10);
+        assert!((x - std::f64::consts::PI).abs() < 1e-6, "x = {x}");
+    }
+}
