@@ -1,15 +1,21 @@
 //! MSD radix sort.
 
 /// Sorts a slice of `u32` values with most-significant-digit radix sort.
+///
+/// Buckets with at most `SMALL_CUTOFF` elements are finished with insertion sort,
+/// because recursing into tiny buckets costs more than it saves.
 pub fn radix_sort_msd(data: &mut [u32]) {
     let mut buf = vec![0u32; data.len()];
     msd_rec(data, &mut buf, 24);
 }
 
+const SMALL_CUTOFF: usize = 32;
+
 /// Sorts `data` by the byte at `shift`, then recurses into each bucket on the next byte.
 /// `buf` is scratch space of the same length as `data`.
 fn msd_rec(data: &mut [u32], buf: &mut [u32], shift: u32) {
-    if data.len() < 2 {
+    if data.len() <= SMALL_CUTOFF {
+        insertion_sort(data);
         return;
     }
     // starts[d] is the first output index for digit d after the prefix sum.
@@ -35,6 +41,17 @@ fn msd_rec(data: &mut [u32], buf: &mut [u32], shift: u32) {
     for w in starts.windows(2) {
         let (lo, hi) = (w[0], w[1]);
         msd_rec(&mut data[lo..hi], &mut buf[lo..hi], shift - 8);
+    }
+}
+
+/// Insertion sort for small buckets.
+fn insertion_sort(data: &mut [u32]) {
+    for i in 1..data.len() {
+        let mut j = i;
+        while j > 0 && data[j - 1] > data[j] {
+            data.swap(j - 1, j);
+            j -= 1;
+        }
     }
 }
 
@@ -82,6 +99,23 @@ mod tests {
                     .wrapping_mul(6364136223846793005)
                     .wrapping_add(1442695040888963407);
                 (state >> 32) as u32
+            })
+            .collect();
+        let mut expected = v.clone();
+        expected.sort();
+        radix_sort_msd(&mut v);
+        assert_eq!(v, expected);
+    }
+
+    #[test]
+    fn large_clustered_input_matches_std() {
+        let mut state: u64 = 0x1357_9BDF_2468_ACE0;
+        let mut v: Vec<u32> = (0..4000)
+            .map(|_| {
+                state = state
+                    .wrapping_mul(6364136223846793005)
+                    .wrapping_add(1442695040888963407);
+                0xABCD_0000 | ((state >> 40) as u32 & 0xFF)
             })
             .collect();
         let mut expected = v.clone();
