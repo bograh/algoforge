@@ -1,9 +1,26 @@
 //! Exponential search.
-
+//!
+//! Starts with a probe at index 1 and doubles it until the probed element is no
+//! longer less than the target. The match, if any, then lies in the last doubled
+//! window, which is binary searched. The method is useful when the target is
+//! likely near the front of a large sorted slice, since it never looks past the
+//! first power of two beyond the answer.
+//!
+//! - Time: O(log i) when the match is at index i, O(log n) overall
+//! - Space: O(1)
 use std::cmp::Ordering;
 
 /// Like [`exponential_search`], but `cmp(x)` gives the ordering of element `x`
 /// relative to the target.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::searching::exponential_search::exponential_search_by;
+///
+/// let desc = [9, 7, 5, 3];
+/// assert_eq!(exponential_search_by(&desc, |x| 5.cmp(x)), Some(2));
+/// ```
 pub fn exponential_search_by<T, F>(data: &[T], mut cmp: F) -> Option<usize>
 where
     F: FnMut(&T) -> Ordering,
@@ -30,6 +47,16 @@ where
 }
 
 /// Returns the index of an element equal to `target` in a slice sorted ascending.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::searching::exponential_search::exponential_search;
+///
+/// let sizes = [1, 2, 4, 8, 16, 32, 64];
+/// assert_eq!(exponential_search(&sizes, &16), Some(4));
+/// assert_eq!(exponential_search(&sizes, &3), None);
+/// ```
 pub fn exponential_search<T: Ord>(data: &[T], target: &T) -> Option<usize> {
     exponential_search_by(data, |x| x.cmp(target))
 }
