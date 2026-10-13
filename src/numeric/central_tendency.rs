@@ -1,6 +1,24 @@
 //! Central tendency: mean, median and mode.
+//!
+//! - `mean` sums the values and divides by the count.
+//! - `median` picks the middle value, averaging the two middle values for even
+//!   lengths. It uses selection rather than a full sort.
+//! - `mode` sorts references to the data and finds the longest run of equal values.
+//!
+//! Empty input returns `None`. Float results are compared with a tolerance in tests.
+//!
+//! - Time: `mean` O(n), `median` O(n) on average, `mode` O(n log n)
+//! - Space: `median` O(n) for a copy, `mode` O(n) for references
 
 /// Returns the arithmetic mean, or `None` for an empty slice.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::numeric::central_tendency::mean;
+///
+/// assert_eq!(mean(&[1.0, 2.0, 3.0, 4.0]), Some(2.5));
+/// ```
 pub fn mean(data: &[f64]) -> Option<f64> {
     if data.is_empty() {
         return None;
@@ -9,6 +27,14 @@ pub fn mean(data: &[f64]) -> Option<f64> {
 }
 
 /// Returns the median, or `None` for an empty slice.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::numeric::central_tendency::median;
+///
+/// assert_eq!(median(&[4.0, 1.0, 3.0, 2.0]), Some(2.5));
+/// ```
 pub fn median(data: &[f64]) -> Option<f64> {
     if data.is_empty() {
         return None;
@@ -31,6 +57,14 @@ pub fn median(data: &[f64]) -> Option<f64> {
 /// Returns the most frequent value, or `None` for an empty slice.
 ///
 /// Ties are broken by taking the smallest value.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::numeric::central_tendency::mode;
+///
+/// assert_eq!(mode(&[1, 2, 2, 3, 3]), Some(2));
+/// ```
 pub fn mode<T: Ord + Clone>(data: &[T]) -> Option<T> {
     if data.is_empty() {
         return None;
