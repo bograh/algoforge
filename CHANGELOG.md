@@ -161,3 +161,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `graph::kosaraju_scc`: Kosaraju's strongly connected components
 - `geometry::minimum_enclosing_circle`: Minimum enclosing circle
 - `strings::anagram`: Anagram detection
+- `cipher::polybius`: Polybius square
