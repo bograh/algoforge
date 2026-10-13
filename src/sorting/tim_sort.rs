@@ -68,3 +68,48 @@ where
     merged.extend_from_slice(&run[right..]);
     run.clone_from_slice(&merged);
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn sorts_empty_and_single() {
+        let mut empty: Vec<i32> = vec![];
+        tim_sort(&mut empty);
+        assert!(empty.is_empty());
+        let mut one = vec![7];
+        tim_sort(&mut one);
+        assert_eq!(one, [7]);
+    }
+
+    #[test]
+    fn sorts_unordered_with_duplicates() {
+        let mut v = vec![5, 3, 8, 3, 1, 9, 0];
+        tim_sort(&mut v);
+        assert_eq!(v, [0, 1, 3, 3, 5, 8, 9]);
+    }
+
+    #[test]
+    fn sorts_reversed_across_runs() {
+        let mut v: Vec<i32> = (0..200).rev().collect();
+        tim_sort(&mut v);
+        assert_eq!(v, (0..200).collect::<Vec<_>>());
+    }
+
+    #[test]
+    fn custom_comparator_descending() {
+        let mut v = vec!["pear", "apple", "fig"];
+        tim_sort_by(&mut v, |a, b| b.cmp(a));
+        assert_eq!(v, ["pear", "fig", "apple"]);
+    }
+
+    #[test]
+    fn is_stable_across_runs() {
+        let mut v: Vec<(u32, usize)> = (0..150).map(|i| ((i % 4) as u32, i)).collect();
+        tim_sort_by(&mut v, |a, b| a.0.cmp(&b.0));
+        assert!(v
+            .windows(2)
+            .all(|w| w[0].0 < w[1].0 || (w[0].0 == w[1].0 && w[0].1 < w[1].1)));
+    }
+}
