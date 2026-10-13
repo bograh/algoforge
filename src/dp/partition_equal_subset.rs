@@ -19,3 +19,39 @@ pub fn can_partition(nums: &[usize]) -> bool {
     }
     reachable[half]
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn empty_and_single() {
+        assert!(can_partition(&[]));
+        assert!(!can_partition(&[2]));
+        assert!(can_partition(&[0]));
+    }
+
+    #[test]
+    fn odd_total_is_rejected() {
+        assert!(!can_partition(&[1, 2, 4]));
+        assert!(!can_partition(&[7, 3, 1]));
+    }
+
+    #[test]
+    fn classic_splits() {
+        assert!(can_partition(&[1, 5, 11, 5]));
+        assert!(!can_partition(&[1, 2, 3, 5]));
+    }
+
+    #[test]
+    fn duplicates_split_evenly() {
+        assert!(can_partition(&[3, 3, 3, 3]));
+        assert!(!can_partition(&[3, 3, 3]));
+    }
+
+    #[test]
+    fn two_equal_values() {
+        assert!(can_partition(&[9, 9]));
+        assert!(!can_partition(&[9, 8]));
+    }
+}
