@@ -77,3 +77,99 @@ pub fn held_karp(dist: &[Vec<u64>]) -> Option<(u64, Vec<usize>)> {
     tour.insert(0, 0);
     Some((total, tour))
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Cost of visiting `order` as a closed cycle.
+    fn cycle_cost(dist: &[Vec<u64>], order: &[usize]) -> u64 {
+        (0..order.len())
+            .map(|i| dist[order[i]][order[(i + 1) % order.len()]])
+            .sum()
+    }
+
+    /// Exhaustive search over all tours starting at city 0.
+    fn brute_force(dist: &[Vec<u64>]) -> u64 {
+        fn go(dist: &[Vec<u64>], path: &mut Vec<usize>, used: &mut [bool], best: &mut u64) {
+            if path.len() == dist.len() {
+                *best = (*best).min(cycle_cost(dist, path));
+                return;
+            }
+            for c in 1..dist.len() {
+                if !used[c] {
+                    used[c] = true;
+                    path.push(c);
+                    go(dist, path, used, best);
+                    path.pop();
+                    used[c] = false;
+                }
+            }
+        }
+        let mut used = vec![false; dist.len()];
+        used[0] = true;
+        let mut best = u64::MAX;
+        go(dist, &mut vec![0], &mut used, &mut best);
+        best
+    }
+
+    #[test]
+    fn rejects_empty_and_non_square() {
+        assert_eq!(held_karp(&[]), None);
+        assert_eq!(held_karp(&[vec![0, 1], vec![1]]), None);
+    }
+
+    #[test]
+    fn single_and_two_cities() {
+        assert_eq!(held_karp(&[vec![0]]), Some((0, vec![0])));
+        assert_eq!(held_karp(&[vec![0, 4], vec![4, 0]]), Some((8, vec![0, 1])));
+    }
+
+    #[test]
+    fn finds_known_optimum() {
+        let dist = vec![
+            vec![0, 10, 15, 20],
+            vec![10, 0, 35, 25],
+            vec![15, 35, 0, 30],
+            vec![20, 25, 30, 0],
+        ];
+        let (cost, tour) = held_karp(&dist).unwrap();
+        assert_eq!(cost, 80);
+        assert_eq!(tour.len(), 4);
+        assert_eq!(tour[0], 0);
+        assert_eq!(cycle_cost(&dist, &tour), cost);
+    }
+
+    #[test]
+    fn handles_asymmetric_costs() {
+        let dist = vec![vec![0, 1, 10], vec![10, 0, 1], vec![1, 10, 0]];
+        let (cost, tour) = held_karp(&dist).unwrap();
+        assert_eq!(cost, 3);
+        assert_eq!(tour, vec![0, 1, 2]);
+    }
+
+    #[test]
+    fn matches_brute_force_on_pseudo_random_instances() {
+        // Fixed-seed LCG keeps the instances deterministic.
+        let mut state: u64 = 0x2545_f491_4f6c_dd1d;
+        let mut next = move || {
+            state = state
+                .wrapping_mul(6_364_136_223_846_793_005)
+                .wrapping_add(1_442_695_040_888_963_407);
+            (state >> 33) % 100 + 1
+        };
+        for n in 2..=7 {
+            let mut dist = vec![vec![0u64; n]; n];
+            for (i, row) in dist.iter_mut().enumerate() {
+                for (j, cell) in row.iter_mut().enumerate() {
+                    if i != j {
+                        *cell = next();
+                    }
+                }
+            }
+            let (cost, tour) = held_karp(&dist).unwrap();
+            assert_eq!(cost, brute_force(&dist), "n = {n}");
+            assert_eq!(cycle_cost(&dist, &tour), cost);
+        }
+    }
+}
