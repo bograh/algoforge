@@ -82,3 +82,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `bits::next_power_of_two`: Next power of two
 - `geometry::shoelace_area`: Shoelace area
 - `cipher::atbash`: Atbash cipher
+- `numeric::bisection`: Bisection method
