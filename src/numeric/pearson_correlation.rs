@@ -1,7 +1,43 @@
 //! Pearson correlation coefficient.
 
+use std::cmp::Ordering;
+
 /// Below this sum of squared deviations a series is treated as constant.
 const EPSILON: f64 = 1e-12;
+
+/// Returns the Spearman rank correlation: the Pearson correlation of the ranks.
+///
+/// Tied values share the average of their ranks. Returns the same `None` cases as
+/// [`correlation`].
+pub fn spearman(x: &[f64], y: &[f64]) -> Option<f64> {
+    if x.len() != y.len() {
+        return None;
+    }
+    correlation(&ranks(x), &ranks(y))
+}
+
+/// Returns the 1-based rank of each value, with tied values sharing their average rank.
+fn ranks(data: &[f64]) -> Vec<f64> {
+    let mut order: Vec<usize> = (0..data.len()).collect();
+    order.sort_by(|&a, &b| data[a].total_cmp(&data[b]));
+    let mut ranks = vec![0.0; data.len()];
+    let mut start = 0;
+    while start < order.len() {
+        let mut end = start;
+        while end + 1 < order.len()
+            && data[order[end + 1]].total_cmp(&data[order[start]]) == Ordering::Equal
+        {
+            end += 1;
+        }
+        // Positions start..=end hold equal values with 1-based ranks start+1..=end+1.
+        let average = (start + end) as f64 / 2.0 + 1.0;
+        for &index in &order[start..=end] {
+            ranks[index] = average;
+        }
+        start = end + 1;
+    }
+    ranks
+}
 
 /// Returns the Pearson correlation of `x` and `y`, in the range -1 to 1.
 ///
@@ -57,6 +93,19 @@ mod tests {
         assert_eq!(correlation(&[1.0, 2.0], &[1.0]), None);
         assert_eq!(correlation(&[1.0], &[1.0]), None);
         assert_eq!(correlation(&[], &[]), None);
+    }
+
+    #[test]
+    fn ranks_share_average_for_ties() {
+        assert_eq!(ranks(&[1.0, 1.0, 2.0]), vec![1.5, 1.5, 3.0]);
+        assert_eq!(ranks(&[3.0, 1.0, 2.0]), vec![3.0, 1.0, 2.0]);
+    }
+
+    #[test]
+    fn spearman_is_one_for_any_monotone_relation() {
+        let r = spearman(&[1.0, 2.0, 3.0], &[1.0, 4.0, 9.0]).unwrap();
+        assert!(close(r, 1.0));
+        assert_eq!(spearman(&[1.0, 2.0], &[1.0]), None);
     }
 
     #[test]
