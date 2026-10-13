@@ -1,9 +1,32 @@
 //! One-time pad: XOR a message with a key of at least the same length.
+//!
+//! A one-time pad combines each message byte with a key byte using XOR. When the
+//! key is truly random, as long as the message, and never reused, the ciphertext
+//! reveals nothing about the plaintext. Because XOR is its own inverse, the same
+//! operation encrypts and decrypts. `apply_pad` is the stateless primitive.
+//! `OneTimePad` tracks which key bytes have been used so a key cannot be reused
+//! by accident.
+//!
+//! The key generation and secure storage are the caller's job. This module only
+//! performs the XOR and the bookkeeping.
+//!
+//! - Time: O(n) for a message of n bytes
+//! - Space: O(n) for the output
 
 /// XORs `data` with the matching prefix of `pad`.
 ///
 /// Encryption and decryption are the same operation. Returns `None` if `pad`
 /// is shorter than `data`.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::cipher::one_time_pad::apply_pad;
+///
+/// let key = [0x12, 0x34];
+/// let cipher = apply_pad(b"HI", &key).unwrap();
+/// assert_eq!(apply_pad(&cipher, &key).unwrap(), b"HI".to_vec());
+/// ```
 pub fn apply_pad(data: &[u8], pad: &[u8]) -> Option<Vec<u8>> {
     if pad.len() < data.len() {
         return None;
