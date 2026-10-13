@@ -42,3 +42,63 @@ pub fn linear_regression(x: &[f64], y: &[f64]) -> Option<LinearFit> {
         slope,
     })
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn close(a: f64, b: f64) -> bool {
+        (a - b).abs() < 1e-9
+    }
+
+    #[test]
+    fn recovers_exact_line() {
+        let x = [0.0, 1.0, 2.0, 3.0, 4.0];
+        let y: Vec<f64> = x.iter().map(|&v| 2.0 * v + 1.0).collect();
+        let fit = linear_regression(&x, &y).unwrap();
+        assert!(close(fit.slope, 2.0));
+        assert!(close(fit.intercept, 1.0));
+    }
+
+    #[test]
+    fn predict_evaluates_the_line() {
+        let fit = LinearFit {
+            intercept: 1.0,
+            slope: 2.0,
+        };
+        assert!(close(fit.predict(10.0), 21.0));
+    }
+
+    #[test]
+    fn negative_slope() {
+        let fit = linear_regression(&[1.0, 2.0, 3.0], &[10.0, 8.0, 6.0]).unwrap();
+        assert!(close(fit.slope, -2.0));
+        assert!(close(fit.intercept, 12.0));
+    }
+
+    #[test]
+    fn noisy_data_gives_least_squares_line() {
+        // Hand-checked OLS result: slope 0.71, intercept 2.07.
+        let x = [1.0, 2.0, 3.0, 4.0, 5.0];
+        let y = [2.8, 3.4, 4.2, 5.1, 5.5];
+        let fit = linear_regression(&x, &y).unwrap();
+        assert!(close(fit.slope, 0.71));
+        assert!(close(fit.intercept, 2.07));
+    }
+
+    #[test]
+    fn mismatched_lengths_give_none() {
+        assert_eq!(linear_regression(&[1.0, 2.0], &[1.0]), None);
+    }
+
+    #[test]
+    fn fewer_than_two_points_give_none() {
+        assert_eq!(linear_regression(&[1.0], &[1.0]), None);
+        assert_eq!(linear_regression(&[], &[]), None);
+    }
+
+    #[test]
+    fn constant_x_gives_none() {
+        assert_eq!(linear_regression(&[2.0, 2.0, 2.0], &[1.0, 2.0, 3.0]), None);
+    }
+}
