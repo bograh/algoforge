@@ -306,6 +306,7 @@
 - [`skip_list`](../src/collections/skip_list.rs): Ordered map built on a randomised multi-level linked list, O(log n) expected get, insert and remove.
 - [`sorted_vec_set`](../src/collections/sorted_vec_set.rs): Ordered set of unique values kept in a sorted Vec, with O(log n) lookup, O(n) insert and remove, and linear set operations.
 - [`sparse_table`](../src/collections/sparse_table.rs): Static range-minimum table: O(n log n) build and O(1) queries over half-open ranges.
+- [`sparse_vector`](../src/collections/sparse_vector.rs): Dimension-sized i64 vector that stores only non-zero entries; O(log nnz) get and set, O(nnz) add and dot.
 - [`stack`](../src/collections/stack.rs): Last-in, first-out stack backed by a Vec with O(1) push, pop and peek.
 - [`treap`](../src/collections/treap.rs): Randomised balanced ordered map: a binary search tree on keys that is a max-heap on random priorities, giving expected O(log n) insert, get and remove.
 - [`two_stack_queue`](../src/collections/two_stack_queue.rs): First-in, first-out queue built from two stacks, with amortised O(1) enqueue and dequeue.
