@@ -8,6 +8,7 @@ pub mod base64;
 pub mod beaufort;
 pub mod caesar;
 pub mod columnar_transposition;
+pub mod hex;
 pub mod playfair;
 pub mod rail_fence;
 pub mod rot13;
