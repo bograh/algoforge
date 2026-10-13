@@ -101,3 +101,63 @@ impl<'a, T> Iterator for Iter<'a, T> {
         })
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn new_list_is_empty() {
+        let mut list: List<i32> = List::default();
+        assert!(list.is_empty());
+        assert_eq!(list.len(), 0);
+        assert_eq!(list.pop_front(), None);
+        assert_eq!(list.front(), None);
+        assert_eq!(list.iter().next(), None);
+    }
+
+    #[test]
+    fn push_front_is_lifo() {
+        let mut list = List::new();
+        list.push_front(1);
+        list.push_front(2);
+        list.push_front(3);
+        assert_eq!(list.front(), Some(&3));
+        assert_eq!(list.pop_front(), Some(3));
+        assert_eq!(list.pop_front(), Some(2));
+        assert_eq!(list.pop_front(), Some(1));
+        assert_eq!(list.pop_front(), None);
+    }
+
+    #[test]
+    fn push_back_is_fifo() {
+        let mut list = List::new();
+        list.push_back('a');
+        list.push_back('b');
+        list.push_back('c');
+        assert_eq!(list.len(), 3);
+        assert_eq!(list.pop_front(), Some('a'));
+        assert_eq!(list.pop_front(), Some('b'));
+        assert_eq!(list.pop_front(), Some('c'));
+    }
+
+    #[test]
+    fn iter_follows_list_order() {
+        let mut list = List::new();
+        list.push_back(2);
+        list.push_back(3);
+        list.push_front(1);
+        assert_eq!(list.iter().copied().collect::<Vec<_>>(), [1, 2, 3]);
+        assert_eq!(list.len(), 3);
+    }
+
+    #[test]
+    fn dropping_a_long_list_does_not_overflow() {
+        let mut list = List::new();
+        for value in 0..100_000 {
+            list.push_front(value);
+        }
+        assert_eq!(list.len(), 100_000);
+        drop(list);
+    }
+}
