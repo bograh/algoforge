@@ -1,4 +1,17 @@
 //! Bridges of an undirected graph.
+//!
+//! A bridge is an edge whose removal increases the number of connected
+//! components. A DFS assigns each vertex a discovery time and a `low` value:
+//! the earliest discovery time reachable from its subtree using at most one
+//! back edge. Tree edge `(p, v)` is a bridge exactly when `low[v] > disc[p]`,
+//! meaning nothing in `v`'s subtree can reach `p` or an ancestor otherwise.
+//!
+//! Edges are tracked by index, so parallel edges are correctly treated as
+//! non-bridges, and only the edge we came in on is skipped when walking back.
+//! The DFS is iterative.
+//!
+//! - Time: O(V + E)
+//! - Space: O(V + E)
 
 /// Marks a vertex that has not been discovered yet, or a missing parent edge.
 const UNSEEN: usize = usize::MAX;
@@ -8,6 +21,16 @@ const UNSEEN: usize = usize::MAX;
 ///
 /// `edges` lists undirected `(u, v)` pairs; parallel edges are distinct edges.
 /// Returns `None` if an endpoint is out of range.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::graph::bridges::bridges;
+///
+/// let edges = [(0, 1), (1, 2), (2, 0), (2, 3)];
+/// assert_eq!(bridges(4, &edges), Some(vec![3]));
+/// assert_eq!(bridges(2, &[(0, 5)]), None);
+/// ```
 pub fn bridges(n: usize, edges: &[(usize, usize)]) -> Option<Vec<usize>> {
     let adj = incidence(n, edges)?;
     let mut disc = vec![UNSEEN; n];
@@ -66,6 +89,15 @@ fn incidence(n: usize, edges: &[(usize, usize)]) -> Option<Vec<Vec<(usize, usize
 ///
 /// Convenient when callers want to print or store the bridges themselves
 /// rather than their indices.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::graph::bridges::bridge_endpoints;
+///
+/// let edges = [(0, 1), (1, 2), (2, 0), (2, 3)];
+/// assert_eq!(bridge_endpoints(4, &edges), Some(vec![(2, 3)]));
+/// ```
 pub fn bridge_endpoints(n: usize, edges: &[(usize, usize)]) -> Option<Vec<(usize, usize)>> {
     let found = bridges(n, edges)?;
     Some(found.into_iter().map(|i| edges[i]).collect())
