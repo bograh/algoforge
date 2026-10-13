@@ -242,3 +242,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `math::base_conversion`: Base conversion
 - `numeric::percentile`: Percentile
 - `dp::optimal_bst`: Optimal binary search tree
+- `collections::interval_set`: Interval set

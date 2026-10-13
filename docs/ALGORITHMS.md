@@ -256,6 +256,7 @@
 - [`deque`](../src/collections/deque.rs): Growable ring-buffer deque with amortised O(1) push and pop at both ends and O(1) indexed access.
 - [`fenwick_tree`](../src/collections/fenwick_tree.rs): Binary indexed tree over i64 with O(log n) point add and prefix sums, built in O(n) from a slice.
 - [`indexed_priority_queue`](../src/collections/indexed_priority_queue.rs): Min-priority queue over keys 0..capacity with O(log n) insert and pop, O(1) membership checks and O(log n) priority updates.
+- [`interval_set`](../src/collections/interval_set.rs): Set of integers kept as sorted, merged half-open ranges with O(log r) lookup and O(r) updates.
 - [`lazy_segment_tree`](../src/collections/lazy_segment_tree.rs): Segment tree over i64 with range add and range sum via lazy propagation, O(log n) per operation.
 - [`lfu_cache`](../src/collections/lfu_cache.rs): Least-frequently-used cache with frequency buckets, O(1) expected get and put, LRU ties.
 - [`lru_cache`](../src/collections/lru_cache.rs): Least-recently-used cache on an index-linked list with O(1) expected get, put and eviction.
