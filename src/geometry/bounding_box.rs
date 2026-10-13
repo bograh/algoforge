@@ -16,8 +16,15 @@ impl BoundingBox {
     }
 }
 
-/// Returns the smallest box containing every point, or `None` if `points` is empty.
+/// Returns the smallest box containing every point, or `None` if `points` is
+/// empty or contains a NaN or infinite coordinate.
 pub fn bounding_box(points: &[(f64, f64)]) -> Option<BoundingBox> {
+    if points
+        .iter()
+        .any(|&(x, y)| !x.is_finite() || !y.is_finite())
+    {
+        return None;
+    }
     let (&(x0, y0), rest) = points.split_first()?;
     let mut bb = BoundingBox {
         min_x: x0,
@@ -73,5 +80,11 @@ mod tests {
         assert!(bb.contains((1.0, 1.0)));
         assert!(!bb.contains((2.5, 1.0)));
         assert!(!bb.contains((1.0, -0.1)));
+    }
+
+    #[test]
+    fn nan_or_infinite_coordinates_are_rejected() {
+        assert_eq!(bounding_box(&[(0.0, 0.0), (f64::NAN, 1.0)]), None);
+        assert_eq!(bounding_box(&[(0.0, f64::INFINITY)]), None);
     }
 }
