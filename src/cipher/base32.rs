@@ -1,8 +1,31 @@
 //! Base32 encoding as specified by RFC 4648.
+//!
+//! Base32 maps every five bytes (40 bits) to eight characters of 5 bits each,
+//! using the uppercase letters and the digits 2 to 7. The alphabet leaves out
+//! 0, 1, 8 and 9, and `O`, which keeps the output unambiguous when it is read
+//! aloud or typed by hand. It is the usual choice for case-insensitive
+//! identifiers such as TOTP secrets.
+//!
+//! A final group of fewer than five bytes is padded with `=` up to eight
+//! characters. The number of data characters in a group is fixed by the number
+//! of bytes it holds (2, 4, 5, 7 or 8 characters), so [`decode`] rejects any
+//! other count. As with Base64, this is an encoding and offers no secrecy.
+//!
+//! - Time: O(n) for both directions
+//! - Space: O(n) for the output
 
 const ALPHABET: &[u8; 32] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
 
 /// Encodes bytes with the RFC 4648 alphabet (`A-Z`, `2-7`) and `=` padding.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::cipher::base32::encode;
+///
+/// assert_eq!(encode(b"foobar"), "MZXW6YTBOI======");
+/// assert_eq!(encode(b"f"), "MY======");
+/// ```
 pub fn encode(data: &[u8]) -> String {
     // Number of output characters for a group of 1 to 5 bytes.
     const CHARS_FOR_BYTES: [usize; 6] = [0, 2, 4, 5, 7, 8];
@@ -23,7 +46,17 @@ pub fn encode(data: &[u8]) -> String {
     out
 }
 
-/// Decodes padded Base32. Returns `None` for invalid input.
+/// Decodes padded Base32, accepting either letter case.
+/// Returns `None` for invalid input.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::cipher::base32::decode;
+///
+/// assert_eq!(decode("MZXW6YQ=").as_deref(), Some(&b"foob"[..]));
+/// assert_eq!(decode("MZXW6"), None);
+/// ```
 pub fn decode(text: &str) -> Option<Vec<u8>> {
     let bytes = text.as_bytes();
     if bytes.len() % 8 != 0 {
