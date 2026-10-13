@@ -3,6 +3,7 @@
 pub mod affine;
 pub mod atbash;
 pub mod autokey;
+pub mod base64;
 pub mod beaufort;
 pub mod caesar;
 pub mod columnar_transposition;
