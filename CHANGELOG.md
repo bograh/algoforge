@@ -107,3 +107,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `geometry::jarvis_march`: Jarvis march convex hull
 - `cipher::playfair`: Playfair cipher
 - `math::pollard_rho`: Pollard's rho factorisation
+- `collections::indexed_priority_queue`: Indexed priority queue
