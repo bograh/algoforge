@@ -1,6 +1,23 @@
 //! Burst balloons.
-
+//!
+//! Given balloons with values, bursting one earns the product of its value and
+//! the values of its two neighbours at that moment. The solution works backwards
+//! from the last balloon burst: for every interval, pick the balloon that is
+//! burst last inside it, so its neighbours are the interval's two boundaries.
+//!
+//! - Time: O(n^3)
+//! - Space: O(n^2) for the interval table
+//! - Overflow: uses checked arithmetic and returns `None` instead of wrapping
 /// Returns the maximum number of coins that can be collected by bursting every balloon.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::dp::burst_balloons::max_coins;
+///
+/// assert_eq!(max_coins(&[3, 1, 5, 8]), Some(167));
+/// assert_eq!(max_coins(&[]), Some(0));
+/// ```
 ///
 /// Returns `None` if the total would not fit in a `u64`.
 ///
