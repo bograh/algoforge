@@ -46,3 +46,49 @@ pub fn subset_sum_indices(values: &[usize], target: usize) -> Option<Vec<usize>>
     picked.reverse();
     Some(picked)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn empty_input() {
+        assert!(subset_sum(&[], 0));
+        assert!(!subset_sum(&[], 5));
+        assert_eq!(subset_sum_indices(&[], 0), Some(vec![]));
+        assert_eq!(subset_sum_indices(&[], 3), None);
+    }
+
+    #[test]
+    fn zero_target_is_always_reachable() {
+        assert!(subset_sum(&[4, 9, 2], 0));
+        assert_eq!(subset_sum_indices(&[4, 9, 2], 0), Some(vec![]));
+    }
+
+    #[test]
+    fn finds_exact_sums() {
+        let values = [3, 34, 4, 12, 5, 2];
+        assert!(subset_sum(&values, 9));
+        assert!(subset_sum(&values, 26));
+        assert!(!subset_sum(&values, 1));
+        assert!(!subset_sum(&values, 100));
+    }
+
+    #[test]
+    fn each_value_used_at_most_once() {
+        // Only one 7 exists, so 14 is not reachable.
+        assert!(!subset_sum(&[7], 14));
+        assert!(subset_sum(&[7, 7], 14));
+    }
+
+    #[test]
+    fn indices_sum_to_target() {
+        let values = [3, 34, 4, 12, 5, 2];
+        let picked = subset_sum_indices(&values, 9).expect("9 is reachable");
+        let total: usize = picked.iter().map(|&i| values[i]).sum();
+        assert_eq!(total, 9);
+        let mut unique = picked.clone();
+        unique.dedup();
+        assert_eq!(unique, picked);
+    }
+}
