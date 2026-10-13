@@ -111,3 +111,49 @@ pub(crate) fn run(
     }
     Some((flow, net))
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn classic_six_node_network() {
+        let edges = [
+            (0, 1, 16),
+            (0, 2, 13),
+            (1, 2, 10),
+            (2, 1, 4),
+            (1, 3, 12),
+            (3, 2, 9),
+            (2, 4, 14),
+            (4, 3, 7),
+            (3, 5, 20),
+            (4, 5, 4),
+        ];
+        assert_eq!(max_flow(6, &edges, 0, 5), Some(23));
+    }
+
+    #[test]
+    fn parallel_arcs_add_up() {
+        let edges = [(0, 1, 3), (0, 1, 4)];
+        assert_eq!(max_flow(2, &edges, 0, 1), Some(7));
+    }
+
+    #[test]
+    fn disconnected_sink_has_zero_flow() {
+        let edges = [(0, 1, 5)];
+        assert_eq!(max_flow(3, &edges, 0, 2), Some(0));
+    }
+
+    #[test]
+    fn bottleneck_limits_the_flow() {
+        let edges = [(0, 1, 100), (1, 2, 1), (2, 3, 100)];
+        assert_eq!(max_flow(4, &edges, 0, 3), Some(1));
+    }
+
+    #[test]
+    fn source_equal_sink_and_invalid_vertices() {
+        assert_eq!(max_flow(2, &[(0, 1, 5)], 1, 1), Some(0));
+        assert_eq!(max_flow(2, &[(0, 1, 5)], 0, 9), None);
+    }
+}
