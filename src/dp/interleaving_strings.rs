@@ -2,26 +2,29 @@
 
 /// Returns `true` if `c` can be formed by interleaving `a` and `b`, keeping the order of each.
 pub fn is_interleave(a: &str, b: &str, c: &str) -> bool {
-    let (a, b, c) = (a.as_bytes(), b.as_bytes(), c.as_bytes());
-    let (m, n) = (a.len(), b.len());
-    if m + n != c.len() {
+    if a.len() + b.len() != c.len() {
         return false;
     }
-    // reach[i][j] is true when a[..i] and b[..j] can interleave to form c[..i + j].
-    let mut reach = vec![vec![false; n + 1]; m + 1];
-    reach[0][0] = true;
+    // The result is symmetric in a and b, so keep the row over the shorter one.
+    let (a, b) = if a.len() < b.len() { (b, a) } else { (a, b) };
+    let (a, b, c) = (a.as_bytes(), b.as_bytes(), c.as_bytes());
+    let (m, n) = (a.len(), b.len());
+    // row[j] holds reach[i][j] for the current i. Each row only depends on the one before it,
+    // so a single row of length n + 1 is enough.
+    let mut row = vec![false; n + 1];
     for i in 0..=m {
         for j in 0..=n {
             if i == 0 && j == 0 {
+                row[0] = true;
                 continue;
             }
             let k = i + j - 1;
-            let from_a = i > 0 && reach[i - 1][j] && a[i - 1] == c[k];
-            let from_b = j > 0 && reach[i][j - 1] && b[j - 1] == c[k];
-            reach[i][j] = from_a || from_b;
+            let from_above = i > 0 && row[j] && a[i - 1] == c[k];
+            let from_left = j > 0 && row[j - 1] && b[j - 1] == c[k];
+            row[j] = from_above || from_left;
         }
     }
-    reach[m][n]
+    row[n]
 }
 
 #[cfg(test)]
@@ -58,5 +61,12 @@ mod tests {
     fn order_within_each_string_is_kept() {
         assert!(!is_interleave("ab", "cd", "bacd"));
         assert!(!is_interleave("ab", "cd", "abdc"));
+    }
+
+    #[test]
+    fn result_does_not_depend_on_argument_order() {
+        assert!(is_interleave("ab", "cde", "acbde"));
+        assert!(is_interleave("cde", "ab", "acbde"));
+        assert!(!is_interleave("cde", "ab", "acebd"));
     }
 }
