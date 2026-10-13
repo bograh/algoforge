@@ -1,4 +1,17 @@
 //! Hash map with separate chaining.
+//!
+//! Each bucket is a `Vec` of `(key, value)` pairs. A key hashes to one bucket and
+//! a lookup scans only that bucket's chain. The bucket array doubles once the
+//! average chain would exceed two entries, so chains stay short. After heavy
+//! removal the array halves again, which keeps memory in step with the live
+//! entries.
+//!
+//! - get, insert, remove, get_mut and contains_key: O(1) expected time, O(n)
+//!   worst case when every key lands in one bucket
+//! - Resize: O(n) per resize, amortised O(1) per insert
+//! - Space: O(n) entries plus the bucket array
+//! - Hashing uses the standard library's `DefaultHasher` with fixed keys, so it
+//!   offers no protection against adversarial keys that all collide
 
 use std::collections::hash_map::DefaultHasher;
 use std::hash::{Hash, Hasher};
@@ -10,6 +23,19 @@ const INITIAL_BUCKETS: usize = 8;
 const MAX_AVG_CHAIN: usize = 2;
 
 /// A hash map that stores colliding keys in per-bucket chains.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::collections::chained_hash_map::ChainedHashMap;
+///
+/// let mut map = ChainedHashMap::new();
+/// assert_eq!(map.insert("pears", 4), None);
+/// assert_eq!(map.insert("pears", 6), Some(4));
+/// assert_eq!(map.get(&"pears"), Some(&6));
+/// assert_eq!(map.remove(&"pears"), Some(6));
+/// assert!(map.is_empty());
+/// ```
 #[derive(Debug)]
 pub struct ChainedHashMap<K, V> {
     buckets: Vec<Vec<(K, V)>>,
@@ -26,6 +52,17 @@ impl<K: Hash + Eq, V> ChainedHashMap<K, V> {
     }
 
     /// Inserts `key` with `value`, returning the value it replaced, if any.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use algoforge::collections::chained_hash_map::ChainedHashMap;
+    ///
+    /// let mut map = ChainedHashMap::new();
+    /// assert_eq!(map.insert(1, "one"), None);
+    /// assert_eq!(map.insert(1, "uno"), Some("one"));
+    /// assert_eq!(map.len(), 1);
+    /// ```
     pub fn insert(&mut self, key: K, value: V) -> Option<V> {
         let idx = self.bucket_index(&key);
         if let Some(entry) = self.buckets[idx].iter_mut().find(|entry| entry.0 == key) {
@@ -42,6 +79,17 @@ impl<K: Hash + Eq, V> ChainedHashMap<K, V> {
     }
 
     /// Returns a reference to the value stored under `key`.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use algoforge::collections::chained_hash_map::ChainedHashMap;
+    ///
+    /// let mut map = ChainedHashMap::new();
+    /// map.insert("x", 10);
+    /// assert_eq!(map.get(&"x"), Some(&10));
+    /// assert_eq!(map.get(&"y"), None);
+    /// ```
     pub fn get(&self, key: &K) -> Option<&V> {
         let idx = self.bucket_index(key);
         self.buckets[idx]
@@ -89,6 +137,21 @@ impl<K: Hash + Eq, V> ChainedHashMap<K, V> {
     }
 
     /// Iterates over the keys in no particular order.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use algoforge::collections::chained_hash_map::ChainedHashMap;
+    ///
+    /// let mut map = ChainedHashMap::new();
+    /// for n in 1..=5 {
+    ///     map.insert(n, n * 10);
+    /// }
+    /// map.remove(&3);
+    /// let mut keys: Vec<i32> = map.keys().copied().collect();
+    /// keys.sort();
+    /// assert_eq!(keys, [1, 2, 4, 5]);
+    /// ```
     pub fn keys(&self) -> impl Iterator<Item = &K> {
         self.buckets
             .iter()
