@@ -230,3 +230,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `geometry::pick_theorem`: Pick's theorem
 - `strings::regex_match`: Regex matching
 - `cipher::luhn`: Luhn checksum
+- `math::roman_numerals`: Roman numerals
