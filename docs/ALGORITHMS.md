@@ -83,6 +83,7 @@
 - [`edmonds_karp`](../src/graph/edmonds_karp.rs): Maximum flow in a capacitated directed network by shortest augmenting paths in O(V * E^2), with a minimum cut helper.
 - [`floyd_warshall`](../src/graph/floyd_warshall.rs): All-pairs shortest paths over weighted directed edges with negative weights in O(V^3), with negative cycle detection.
 - [`hamiltonian_path`](../src/graph/hamiltonian_path.rs): Finds a directed path that visits every vertex exactly once by backtracking; exponential worst case, fine for small graphs.
+- [`held_karp_tsp`](../src/graph/held_karp_tsp.rs): Exact travelling salesman solver by bitmask dynamic programming, O(2^n * n^2) time and O(2^n * n) space.
 - [`hierholzer_euler_path`](../src/graph/hierholzer_euler_path.rs): Finds an Eulerian path or circuit in a directed multigraph by splicing closed walks; O(V + E) time.
 - [`hopcroft_karp`](../src/graph/hopcroft_karp.rs): Maximum bipartite matching by augmenting along many shortest paths per phase; O(E sqrt V) time.
 - [`hungarian`](../src/graph/hungarian.rs): Minimum-cost assignment of rows to distinct columns using potentials and augmenting paths; O(n^2 m) for an n-by-m cost matrix with n <= m.
