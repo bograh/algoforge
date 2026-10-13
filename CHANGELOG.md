@@ -297,3 +297,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `graph::lca_binary_lifting`: Binary lifting LCA
 - `strings::burrows_wheeler`: Burrows-Wheeler transform
 - `cipher::percent_encoding`: Percent-encoding
+- `math::factorial_trailing_zeros`: Trailing zeros of factorials
