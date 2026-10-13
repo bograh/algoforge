@@ -4,18 +4,43 @@
 ///
 /// Returns `None` if `data` is empty or `alpha` is not in `(0, 1]`.
 pub fn exponential_smoothing(data: &[f64], alpha: f64) -> Option<Vec<f64>> {
-    let (&first, rest) = data.split_first()?;
-    if !(alpha > 0.0 && alpha <= 1.0) {
+    if data.is_empty() {
         return None;
     }
-    let mut out = Vec::with_capacity(data.len());
-    let mut smoothed = first;
-    out.push(smoothed);
-    for &x in rest {
-        smoothed = alpha * x + (1.0 - alpha) * smoothed;
-        out.push(smoothed);
+    let mut smoother = ExponentialSmoother::new(alpha)?;
+    data.iter().map(|&x| smoother.update(x)).collect()
+}
+
+/// A streaming exponential smoother that accepts one value at a time.
+///
+/// The first value seeds the state and is returned unchanged. Each later value
+/// `x` produces `alpha * x + (1 - alpha) * previous`.
+#[derive(Debug, Clone, PartialEq)]
+pub struct ExponentialSmoother {
+    alpha: f64,
+    state: Option<f64>,
+}
+
+impl ExponentialSmoother {
+    /// Creates a smoother with factor `alpha`. Returns `None` if `alpha` is not in
+    /// `(0, 1]` (NaN is rejected too).
+    pub fn new(alpha: f64) -> Option<Self> {
+        if alpha > 0.0 && alpha <= 1.0 {
+            Some(Self { alpha, state: None })
+        } else {
+            None
+        }
     }
-    Some(out)
+
+    /// Feeds the next observation and returns the smoothed value.
+    pub fn update(&mut self, x: f64) -> Option<f64> {
+        let next = match self.state {
+            None => x,
+            Some(prev) => self.alpha * x + (1.0 - self.alpha) * prev,
+        };
+        self.state = Some(next);
+        Some(next)
+    }
 }
 
 #[cfg(test)]
@@ -65,5 +90,20 @@ mod tests {
     fn constant_series_stays_constant() {
         let out = exponential_smoothing(&[4.0; 6], 0.3).unwrap();
         assert_close(&out, &[4.0; 6]);
+    }
+
+    #[test]
+    fn streaming_matches_batch() {
+        let data = [2.0, 9.0, 4.0, 4.5, 8.0];
+        let batch = exponential_smoothing(&data, 0.4).unwrap();
+        let mut smoother = ExponentialSmoother::new(0.4).unwrap();
+        let streamed: Vec<f64> = data.iter().map(|&x| smoother.update(x).unwrap()).collect();
+        assert_close(&streamed, &batch);
+    }
+
+    #[test]
+    fn smoother_rejects_bad_alpha() {
+        assert!(ExponentialSmoother::new(0.0).is_none());
+        assert!(ExponentialSmoother::new(2.0).is_none());
     }
 }
