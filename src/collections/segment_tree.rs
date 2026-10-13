@@ -91,3 +91,94 @@ impl<T: Clone, F: Fn(&T, &T) -> T> SegmentTree<T, F> {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn add(a: &i64, b: &i64) -> i64 {
+        a + b
+    }
+
+    fn minimum(a: &i64, b: &i64) -> i64 {
+        (*a).min(*b)
+    }
+
+    fn concat(a: &String, b: &String) -> String {
+        format!("{a}{b}")
+    }
+
+    #[test]
+    fn empty_tree_has_no_ranges() {
+        let empty: Vec<i64> = Vec::new();
+        let mut tree = SegmentTree::new(&empty, add);
+        assert!(tree.is_empty());
+        assert_eq!(tree.len(), 0);
+        assert_eq!(tree.query(0, 0), None);
+        assert_eq!(tree.query(0, 1), None);
+        assert!(!tree.update(0, 5));
+    }
+
+    #[test]
+    fn sums_match_known_ranges() {
+        let values: Vec<i64> = (1..=8).collect();
+        let tree = SegmentTree::new(&values, add);
+        assert_eq!(tree.query(0, 8), Some(36));
+        assert_eq!(tree.query(2, 5), Some(12));
+        assert_eq!(tree.query(7, 8), Some(8));
+    }
+
+    #[test]
+    fn update_changes_later_queries() {
+        let values: Vec<i64> = (1..=8).collect();
+        let mut tree = SegmentTree::new(&values, add);
+        assert_eq!(tree.query(0, 4), Some(10));
+        assert!(tree.update(3, 100));
+        assert_eq!(tree.query(0, 4), Some(106));
+        assert_eq!(tree.query(3, 4), Some(100));
+        assert_eq!(tree.query(4, 8), Some(26));
+    }
+
+    #[test]
+    fn non_commutative_combine_keeps_index_order() {
+        let words: Vec<String> = ["a", "b", "c", "d", "e"]
+            .iter()
+            .map(|s| s.to_string())
+            .collect();
+        let tree = SegmentTree::new(&words, concat);
+        assert_eq!(tree.query(1, 4).as_deref(), Some("bcd"));
+        assert_eq!(tree.query(0, 5).as_deref(), Some("abcde"));
+        assert_eq!(tree.query(4, 5).as_deref(), Some("e"));
+    }
+
+    #[test]
+    fn invalid_ranges_and_indices_are_rejected() {
+        let values: Vec<i64> = (0..5).collect();
+        let mut tree = SegmentTree::new(&values, add);
+        assert_eq!(tree.query(3, 3), None);
+        assert_eq!(tree.query(4, 2), None);
+        assert_eq!(tree.query(0, 6), None);
+        assert!(!tree.update(5, 1));
+        assert_eq!(tree.query(0, 5), Some(10));
+    }
+
+    #[test]
+    fn every_range_matches_brute_force() {
+        for n in 1..=9 {
+            let mut values: Vec<i64> = (0..n).map(|i| ((i * 37 + 11) % 23) as i64).collect();
+            let mut tree = SegmentTree::new(&values, minimum);
+            for round in 0..2 {
+                if round == 1 {
+                    values[n / 2] = -5;
+                    assert!(tree.update(n / 2, -5));
+                }
+                for start in 0..n {
+                    for end in (start + 1)..=n {
+                        let expected = values[start..end].iter().copied().min();
+                        assert_eq!(tree.query(start, end), expected);
+                    }
+                }
+            }
+        }
+    }
+}
