@@ -6,3 +6,4 @@ pub mod next_power_of_two;
 pub mod popcount;
 pub mod reverse_bits;
 pub mod single_number;
+pub mod subset_enumeration;
