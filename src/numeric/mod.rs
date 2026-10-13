@@ -11,6 +11,7 @@ pub mod linear_regression;
 pub mod lu_decomposition;
 pub mod matrix;
 pub mod matrix_inverse;
+pub mod monte_carlo_pi;
 pub mod newton_raphson;
 pub mod runge_kutta;
 pub mod secant;
