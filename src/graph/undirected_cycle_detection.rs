@@ -43,6 +43,14 @@ fn find(parent: &mut [usize], mut x: usize) -> usize {
     x
 }
 
+/// Returns the indices of a spanning forest: the edges that do not close a cycle.
+///
+/// Every component of the result is a tree. Returns `None` for an
+/// out-of-range endpoint.
+pub fn spanning_forest_edges(n: usize, edges: &[(usize, usize)]) -> Option<Vec<usize>> {
+    scan(n, edges).map(|(_, kept)| kept)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -83,5 +91,22 @@ mod tests {
     fn empty_graph_and_invalid_endpoint() {
         assert_eq!(has_undirected_cycle(0, &[]), Some(false));
         assert_eq!(has_undirected_cycle(2, &[(0, 2)]), None);
+    }
+
+    #[test]
+    fn forest_edges_drop_the_cycle_edge() {
+        let edges = [(0, 1), (1, 2), (2, 0), (2, 3)];
+        assert_eq!(spanning_forest_edges(4, &edges), Some(vec![0, 1, 3]));
+    }
+
+    #[test]
+    fn forest_of_a_tree_keeps_everything() {
+        let edges = [(0, 1), (0, 2)];
+        assert_eq!(spanning_forest_edges(3, &edges), Some(vec![0, 1]));
+    }
+
+    #[test]
+    fn forest_rejects_invalid_endpoints() {
+        assert_eq!(spanning_forest_edges(1, &[(0, 1)]), None);
     }
 }
