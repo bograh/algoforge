@@ -1,4 +1,18 @@
 //! Chinese remainder theorem.
+//!
+//! Given congruences `x ≡ a_i (mod m_i)`, finds the unique `x` modulo the lcm
+//! of the moduli. The solution is built one congruence at a time. Suppose `x`
+//! already satisfies the first `k` congruences and `M` is the lcm of their
+//! moduli. The next solution has the form `x + M * t`, and `t` is chosen so that
+//! `M * t ≡ a - x (mod m)`. That is linear and solvable through a modular
+//! inverse when `gcd(M, m) = 1`. For shared factors, the congruence is solvable
+//! exactly when `gcd(M, m)` divides `a - x`.
+//!
+//! All products are formed in `u128`; the combined modulus is checked for
+//! overflow of `u64`.
+//!
+//! - Time: O(k log max(m_i)) for `k` congruences
+//! - Space: O(1)
 
 /// Inverse of `a` modulo `m`, if `gcd(a, m) == 1`.
 fn inv_mod(a: u64, m: u64) -> Option<u64> {
@@ -25,6 +39,16 @@ fn gcd(mut a: u64, mut b: u64) -> u64 {
 /// Moduli need not be coprime: each new congruence is checked against the
 /// current solution modulo the gcd of the two moduli. `None` means the system is
 /// inconsistent, a modulus is zero, or the combined modulus overflows `u64`.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::math::chinese_remainder::chinese_remainder;
+///
+/// // x ≡ 2 (mod 3), x ≡ 3 (mod 5), x ≡ 2 (mod 7)
+/// assert_eq!(chinese_remainder(&[(2, 3), (3, 5), (2, 7)]), Some((23, 105)));
+/// assert_eq!(chinese_remainder(&[(1, 4), (2, 6)]), None);
+/// ```
 pub fn chinese_remainder(congruences: &[(u64, u64)]) -> Option<(u64, u64)> {
     let (mut x, mut modulus) = (0u64, 1u64);
     for &(a, m) in congruences {
