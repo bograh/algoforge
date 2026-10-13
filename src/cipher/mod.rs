@@ -3,6 +3,7 @@
 pub mod affine;
 pub mod atbash;
 pub mod autokey;
+pub mod bacon;
 pub mod base32;
 pub mod base64;
 pub mod beaufort;
