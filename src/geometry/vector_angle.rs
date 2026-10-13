@@ -10,14 +10,12 @@ const EPS: f64 = 1e-12;
 ///
 /// Returns `None` if either vector has zero length.
 pub fn angle_between(a: Vector, b: Vector) -> Option<f64> {
-    let norm_a = a.0.hypot(a.1);
-    let norm_b = b.0.hypot(b.1);
-    if norm_a <= EPS || norm_b <= EPS {
+    if a.0.hypot(a.1) <= EPS || b.0.hypot(b.1) <= EPS {
         return None;
     }
     let dot = a.0 * b.0 + a.1 * b.1;
-    let cos = (dot / (norm_a * norm_b)).clamp(-1.0, 1.0);
-    Some(cos.acos())
+    let cross = a.0 * b.1 - a.1 * b.0;
+    Some(cross.abs().atan2(dot))
 }
 
 #[cfg(test)]
@@ -63,5 +61,12 @@ mod tests {
         let ab = angle_between(a, b).unwrap();
         let ba = angle_between(b, a).unwrap();
         assert!((ab - ba).abs() < EPS);
+    }
+
+    #[test]
+    fn near_parallel_vectors_keep_precision() {
+        // The true angle is 1e-9; acos(dot / norms) rounds it to zero.
+        let angle = angle_between((1.0, 0.0), (1.0, 1e-9)).unwrap();
+        assert!((angle - 1e-9).abs() < 1e-15);
     }
 }
