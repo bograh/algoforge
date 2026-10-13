@@ -1,18 +1,22 @@
 //! Counting sort.
 
 /// Sorts a slice of `u32` values by counting occurrences of each value.
+///
+/// Counts are indexed from the minimum value rather than from zero, so a slice
+/// of large but tightly clustered values needs only `max - min + 1` buckets.
 pub fn counting_sort(data: &mut [u32]) {
-    let Some(&max) = data.iter().max() else {
+    let (Some(&min), Some(&max)) = (data.iter().min(), data.iter().max()) else {
         return;
     };
-    let mut counts = vec![0usize; max as usize + 1];
+    let mut counts = vec![0usize; (max - min) as usize + 1];
     for &x in data.iter() {
-        counts[x as usize] += 1;
+        counts[(x - min) as usize] += 1;
     }
     let mut i = 0;
-    for (value, &count) in counts.iter().enumerate() {
+    for (offset, &count) in counts.iter().enumerate() {
+        let value = min + offset as u32;
         for _ in 0..count {
-            data[i] = value as u32;
+            data[i] = value;
             i += 1;
         }
     }
@@ -90,5 +94,15 @@ mod tests {
         let mut v = vec![3, 1, 4];
         assert_eq!(counting_sort_by_key(&mut v, 3, |&x| x), None);
         assert_eq!(v, [3, 1, 4]);
+    }
+
+    #[test]
+    fn clustered_large_values_use_small_range() {
+        let mut v: Vec<u32> = vec![4_000_000_010, 4_000_000_002, 4_000_000_007, 4_000_000_002];
+        counting_sort(&mut v);
+        assert_eq!(
+            v,
+            [4_000_000_002, 4_000_000_002, 4_000_000_007, 4_000_000_010]
+        );
     }
 }
