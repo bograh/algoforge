@@ -60,3 +60,58 @@ where
         (None, None) => Ordering::Equal,
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn sorts_empty_and_single() {
+        let mut empty: Vec<i32> = vec![];
+        bitonic_sort(&mut empty);
+        assert!(empty.is_empty());
+        let mut one = vec![7];
+        bitonic_sort(&mut one);
+        assert_eq!(one, [7]);
+    }
+
+    #[test]
+    fn sorts_unordered_with_duplicates() {
+        let mut v = vec![5, 3, 8, 3, 1, 9, 0];
+        bitonic_sort(&mut v);
+        assert_eq!(v, [0, 1, 3, 3, 5, 8, 9]);
+    }
+
+    #[test]
+    fn sorts_reversed_power_of_two_and_other_lengths() {
+        for len in [2usize, 8, 13, 16, 50] {
+            let mut v: Vec<i32> = (0..len as i32).rev().collect();
+            bitonic_sort(&mut v);
+            assert_eq!(v, (0..len as i32).collect::<Vec<_>>(), "length {len}");
+        }
+    }
+
+    #[test]
+    fn custom_comparator_descending() {
+        let mut v = vec!["pear", "apple", "fig"];
+        bitonic_sort_by(&mut v, |a, b| b.cmp(a));
+        assert_eq!(v, ["pear", "fig", "apple"]);
+    }
+
+    #[test]
+    fn matches_std_sort_on_pseudo_random_data() {
+        let mut state: u64 = 0x13198A2E_03707344;
+        let mut v: Vec<u32> = (0..100)
+            .map(|_| {
+                state = state
+                    .wrapping_mul(6364136223846793005)
+                    .wrapping_add(1442695040888963407);
+                (state >> 33) as u32 % 90
+            })
+            .collect();
+        let mut expected = v.clone();
+        expected.sort();
+        bitonic_sort(&mut v);
+        assert_eq!(v, expected);
+    }
+}
