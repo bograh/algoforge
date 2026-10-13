@@ -1,8 +1,32 @@
 //! Simple exponential smoothing of a series.
+//!
+//! Simple exponential smoothing keeps one running estimate `s` and blends each new
+//! observation into it: `s_t = alpha * x_t + (1 - alpha) * s_{t-1}`. A large
+//! `alpha` tracks recent changes closely, while a small one averages over a long
+//! history. Unlike a moving average, the weight of an observation decays
+//! geometrically with its age, and no window length has to be chosen.
+//!
+//! The first output equals the first input, which seeds the recurrence. The
+//! smoother only needs the previous estimate, so [`ExponentialSmoother`] handles
+//! streaming data in constant space.
+//!
+//! - Time: O(n) for a series of length `n`
+//! - Space: O(n) for [`exponential_smoothing`], O(1) for [`ExponentialSmoother`]
 
 /// Smooths `data` with factor `alpha`, returning one smoothed value per input.
 ///
 /// Returns `None` if `data` is empty or `alpha` is not in `(0, 1]`.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::numeric::exponential_smoothing::exponential_smoothing;
+///
+/// // s0 = 10, s1 = 0.5 * 20 + 0.5 * 10 = 15, s2 = 0.5 * 10 + 0.5 * 15 = 12.5.
+/// let smoothed = exponential_smoothing(&[10.0, 20.0, 10.0], 0.5).unwrap();
+/// assert_eq!(smoothed, vec![10.0, 15.0, 12.5]);
+/// assert_eq!(exponential_smoothing(&[], 0.5), None);
+/// ```
 pub fn exponential_smoothing(data: &[f64], alpha: f64) -> Option<Vec<f64>> {
     if data.is_empty() {
         return None;
@@ -15,6 +39,16 @@ pub fn exponential_smoothing(data: &[f64], alpha: f64) -> Option<Vec<f64>> {
 ///
 /// The first value seeds the state and is returned unchanged. Each later value
 /// `x` produces `alpha * x + (1 - alpha) * previous`.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::numeric::exponential_smoothing::ExponentialSmoother;
+///
+/// let mut smoother = ExponentialSmoother::new(0.5).unwrap();
+/// assert_eq!(smoother.update(10.0), Some(10.0));
+/// assert_eq!(smoother.update(20.0), Some(15.0));
+/// ```
 #[derive(Debug, Clone, PartialEq)]
 pub struct ExponentialSmoother {
     alpha: f64,
