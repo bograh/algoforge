@@ -9,6 +9,13 @@ pub fn patience_sort<T: Ord>(data: &mut [T]) {
     apply_order(data, &order);
 }
 
+/// Returns the number of piles patience sorting creates for `data`.
+///
+/// This equals the length of the longest non-decreasing subsequence of `data`.
+pub fn pile_count<T: Ord>(data: &[T]) -> usize {
+    build_piles(data).len()
+}
+
 /// Deals the elements into piles. Each pile is a stack of strictly decreasing
 /// values whose top is the smallest, and holds indices into `data`.
 fn build_piles<T: Ord>(data: &[T]) -> Vec<Vec<usize>> {
@@ -117,5 +124,18 @@ mod tests {
         expected.sort();
         patience_sort(&mut v);
         assert_eq!(v, expected);
+    }
+
+    #[test]
+    fn pile_count_matches_longest_non_decreasing() {
+        assert_eq!(pile_count::<i32>(&[]), 0);
+        assert_eq!(pile_count(&[3, 1, 2]), 2);
+        assert_eq!(pile_count(&[5, 1, 2, 3, 4]), 4);
+        assert_eq!(pile_count(&[2, 1, 0]), 1);
+    }
+
+    #[test]
+    fn equal_values_never_share_a_pile() {
+        assert_eq!(pile_count(&[1, 1, 1]), 3);
     }
 }
