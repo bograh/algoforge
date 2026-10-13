@@ -116,6 +116,7 @@
 
 ## collections
 
+- [`arena_linked_list`](../src/collections/arena_linked_list.rs): Doubly linked list whose nodes live in a Vec and link by index, with a free list for slot reuse, O(1) push and pop at both ends and no unsafe code.
 - [`circular_buffer`](../src/collections/circular_buffer.rs): Fixed-capacity ring buffer that overwrites its oldest element when full, with O(1) push and pop at both ends of the logical queue.
 - [`deque`](../src/collections/deque.rs): Growable ring-buffer deque with amortised O(1) push and pop at both ends and O(1) indexed access.
 - [`singly_linked_list`](../src/collections/singly_linked_list.rs): Owning singly linked list built from Option<Box<Node>>, with O(1) push and pop at the front, O(n) push at the back and iterative drop.
