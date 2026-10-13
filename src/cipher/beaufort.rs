@@ -1,7 +1,36 @@
 //! Beaufort reciprocal cipher.
+//!
+//! The Beaufort cipher is a polyalphabetic substitution closely related to
+//! the Vigenere cipher. Where the Vigenere computes `plain + key`, Beaufort
+//! computes `key - plain` modulo 26, so each letter of the key is a reflection
+//! instead of a shift. The key letters are taken in turn and cycle as in
+//! Vigenere. Non-letters are copied through and do not use up a key letter.
+//!
+//! The map is an involution: applying it twice gives back the original. For
+//! each key letter `k` and plain letter `p`, `k - (k - p) = p`. That is why
+//! [`decrypt`] runs the same code as [`encrypt`], and why the cipher can be
+//! used in either direction on the same machine.
+//!
+//! A key that contains no letters gives no key letters to cycle through, so
+//! both functions return `None`. Case is kept in the output.
+//!
+//! - Time: O(n + k) for a text of length n and a key of length k
+//! - Space: O(n + k) for the output and the key letters
 
 /// Replaces each letter with `key - letter (mod 26)`, using the key letters in turn.
+///
 /// Returns `None` if `key` contains no ASCII letters.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::cipher::beaufort::encrypt;
+///
+/// assert_eq!(
+///     encrypt("DEFENDTHEEASTWALL", "FORTIFICATION").as_deref(),
+///     Some("CKMPVCPVWPIWUJOGI")
+/// );
+/// ```
 pub fn encrypt(text: &str, key: &str) -> Option<String> {
     transform(text, key)
 }
@@ -10,6 +39,17 @@ pub fn encrypt(text: &str, key: &str) -> Option<String> {
 ///
 /// The Beaufort map is its own inverse, so this applies the same transform.
 /// Returns `None` if `key` contains no ASCII letters.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::cipher::beaufort::decrypt;
+///
+/// assert_eq!(
+///     decrypt("CKMPVCPVWPIWUJOGI", "FORTIFICATION").as_deref(),
+///     Some("DEFENDTHEEASTWALL")
+/// );
+/// ```
 pub fn decrypt(text: &str, key: &str) -> Option<String> {
     transform(text, key)
 }
