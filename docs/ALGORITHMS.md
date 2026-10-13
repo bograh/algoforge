@@ -88,6 +88,7 @@
 ## strings
 
 - [`aho_corasick`](../src/strings/aho_corasick.rs): Multi-pattern substring search over a trie with failure links, O(n + z) search after O(total pattern length) build.
+- [`anagram`](../src/strings/anagram.rs): Anagram test by comparing sorted characters, and grouping of anagram families, O(n log n) per word.
 - [`boyer_moore_horspool`](../src/strings/boyer_moore_horspool.rs): Right-to-left substring search with a bad-character shift table, O(n * m) worst case and sublinear on typical text.
 - [`damerau_levenshtein`](../src/strings/damerau_levenshtein.rs): Edit distance that also counts adjacent transpositions as one edit, O(n * m) time and O(n * m) space.
 - [`hamming_str`](../src/strings/hamming_str.rs): Counts differing positions between equal-length strings by Unicode scalar value, O(n) time and O(1) space.
