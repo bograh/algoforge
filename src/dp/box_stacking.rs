@@ -1,9 +1,26 @@
 //! Box stacking.
-
+//!
+//! Each box can be turned so that any of its three faces is the base, which gives
+//! three (base, height) choices per box. Sorting all orientations by base area and
+//! then running a longest-chain DP finds the tallest stack: a box may only rest on
+//! one whose base is strictly larger in both dimensions.
+//!
+//! - Time: O(k^2) for `k = 3 * boxes` orientations, after an O(k log k) sort
+//! - Space: O(k)
 /// Returns the greatest total height of a stack of boxes that may be rotated freely.
 ///
 /// Each box is given as its three side lengths. A box may only sit on another box whose
 /// base is larger in both dimensions. Boxes with a zero side have no volume and are ignored.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::dp::box_stacking::max_stack_height;
+///
+/// // (1, 2, 3) rests on (4, 5, 6) with its 2 x 3 face down: 6 + 3 = 9.
+/// assert_eq!(max_stack_height(&[(1, 2, 3), (4, 5, 6)]), 9);
+/// assert_eq!(max_stack_height(&[]), 0);
+/// ```
 pub fn max_stack_height(boxes: &[(u64, u64, u64)]) -> u64 {
     // Each box has three orientations, stored as (base short side, base long side, height,
     // box index) so that a box is never stacked on one of its own orientations.
