@@ -17,4 +17,5 @@ pub mod reverse_words;
 pub mod rotation_check;
 pub mod run_length_encoding;
 pub mod suffix_array;
+pub mod word_frequency;
 pub mod z_function;
