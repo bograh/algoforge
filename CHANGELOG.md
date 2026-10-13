@@ -112,3 +112,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `bits::hamming_distance`: Hamming distance
 - `geometry::closest_pair`: Closest pair of points
 - `cipher::beaufort`: Beaufort cipher
+- `collections::binary_search_tree`: Binary search tree
