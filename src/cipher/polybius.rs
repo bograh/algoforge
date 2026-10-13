@@ -68,3 +68,43 @@ fn square(key: &str) -> Vec<char> {
     }
     square
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn encodes_textbook_word() {
+        assert_eq!(encode("HELLO"), "2315313134");
+    }
+
+    #[test]
+    fn decodes_textbook_word() {
+        assert_eq!(decode("2315313134").as_deref(), Some("HELLO"));
+    }
+
+    #[test]
+    fn folds_j_into_i_and_ignores_other_characters() {
+        assert_eq!(encode("jump"), encode("IUMP"));
+        assert_eq!(encode("a-b c!"), encode("ABC"));
+    }
+
+    #[test]
+    fn decode_turns_j_positions_into_i() {
+        assert_eq!(decode("24").as_deref(), Some("I"));
+    }
+
+    #[test]
+    fn rejects_odd_length_and_bad_digits() {
+        assert_eq!(decode("231"), None);
+        assert_eq!(decode("26"), None);
+        assert_eq!(decode("0a"), None);
+    }
+
+    #[test]
+    fn round_trips_letters() {
+        let text = "THEQUICKBROWNFOXJUMPSOVERTHELAZYDOG";
+        let digits = encode(text);
+        assert_eq!(decode(&digits), Some(text.replace('J', "I")));
+    }
+}
