@@ -87,6 +87,16 @@ fn incidence(n: usize, edges: &[(usize, usize)]) -> Option<Vec<Vec<(usize, usize
     Some(adj)
 }
 
+/// Returns `true` if the graph is connected and has no cut vertex, which for
+/// graphs with at least three vertices is the definition of biconnected.
+///
+/// Returns `None` for an out-of-range endpoint. Graphs with fewer than three
+/// vertices are never reported as biconnected.
+pub fn is_biconnected(n: usize, edges: &[(usize, usize)]) -> Option<bool> {
+    let analysis = analyse(n, edges)?;
+    Some(n >= 3 && analysis.components == 1 && analysis.points.is_empty())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -135,5 +145,17 @@ mod tests {
     #[test]
     fn invalid_endpoint_is_rejected() {
         assert_eq!(articulation_points(2, &[(0, 4)]), None);
+    }
+
+    #[test]
+    fn biconnected_cycle() {
+        assert_eq!(is_biconnected(3, &[(0, 1), (1, 2), (2, 0)]), Some(true));
+    }
+
+    #[test]
+    fn path_and_disconnected_graphs_are_not_biconnected() {
+        assert_eq!(is_biconnected(3, &[(0, 1), (1, 2)]), Some(false));
+        assert_eq!(is_biconnected(4, &[(0, 1), (1, 2), (2, 0)]), Some(false));
+        assert_eq!(is_biconnected(2, &[(0, 1)]), Some(false));
     }
 }
