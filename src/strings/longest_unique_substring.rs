@@ -23,3 +23,35 @@ pub fn longest_unique_substring(s: &str) -> &str {
     }
     &s[best.0..best.1]
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn classic_examples() {
+        assert_eq!(longest_unique_substring("abcabcbb"), "abc");
+        assert_eq!(longest_unique_substring("pwwkew"), "wke");
+        assert_eq!(longest_unique_substring("dvdf"), "vdf");
+    }
+
+    #[test]
+    fn all_same_character() {
+        assert_eq!(longest_unique_substring("bbbbb"), "b");
+    }
+
+    #[test]
+    fn empty_string() {
+        assert_eq!(longest_unique_substring(""), "");
+    }
+
+    #[test]
+    fn ties_return_the_leftmost() {
+        assert_eq!(longest_unique_substring("abba"), "ab");
+    }
+
+    #[test]
+    fn multi_byte_characters() {
+        assert_eq!(longest_unique_substring("aé漢é"), "aé漢");
+    }
+}
