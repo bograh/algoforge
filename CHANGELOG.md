@@ -166,3 +166,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `numeric::lagrange_interpolation`: Lagrange interpolation
 - `dp::kadane`: Kadane's algorithm
 - `collections::lazy_segment_tree`: Lazy segment tree
+- `sorting::cocktail_shaker_sort`: Cocktail shaker sort

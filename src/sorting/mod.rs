@@ -4,6 +4,7 @@ pub mod binary_insertion_sort;
 pub mod bottom_up_merge_sort;
 pub mod bubble_sort;
 pub mod bucket_sort;
+pub mod cocktail_shaker_sort;
 pub mod counting_sort;
 pub mod dual_pivot_quick_sort;
 pub mod heap_sort;
