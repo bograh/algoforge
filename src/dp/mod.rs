@@ -8,6 +8,7 @@ pub mod decode_ways;
 pub mod egg_drop;
 pub mod fibonacci_memo;
 pub mod house_robber;
+pub mod interleaving_strings;
 pub mod kadane;
 pub mod knapsack_01;
 pub mod longest_common_subsequence;
