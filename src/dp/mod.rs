@@ -10,6 +10,7 @@ pub mod kadane;
 pub mod knapsack_01;
 pub mod longest_common_subsequence;
 pub mod longest_increasing_subsequence;
+pub mod longest_palindromic_subsequence;
 pub mod matrix_chain;
 pub mod max_product_subarray;
 pub mod min_path_sum;
