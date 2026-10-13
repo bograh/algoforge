@@ -8,13 +8,31 @@ pub fn cycle_sort<T: Ord>(data: &mut [T]) {
 }
 
 /// Sorts a slice with a custom comparator using cycle sort.
-pub fn cycle_sort_by<T, F>(data: &mut [T], mut compare: F)
+pub fn cycle_sort_by<T, F>(data: &mut [T], compare: F)
+where
+    F: FnMut(&T, &T) -> Ordering,
+{
+    cycle_sort_core(data, compare);
+}
+
+/// Sorts a slice in ascending order and returns how many elements were placed.
+///
+/// Every element that is not already in its final position is written exactly once,
+/// so the return value is at most `data.len() - 1`. This is cycle sort's main
+/// advantage when writes are expensive, such as flash memory.
+pub fn cycle_sort_count_writes<T: Ord>(data: &mut [T]) -> usize {
+    cycle_sort_core(data, |a, b| a.cmp(b))
+}
+
+/// Shared implementation. Returns the number of placements performed.
+fn cycle_sort_core<T, F>(data: &mut [T], mut compare: F) -> usize
 where
     F: FnMut(&T, &T) -> Ordering,
 {
     let n = data.len();
+    let mut writes = 0;
     if n < 2 {
-        return;
+        return writes;
     }
     for cycle_start in 0..n - 1 {
         loop {
@@ -34,8 +52,10 @@ where
                 pos += 1;
             }
             data.swap(cycle_start, pos);
+            writes += 1;
         }
     }
+    writes
 }
 
 #[cfg(test)]
@@ -88,5 +108,16 @@ mod tests {
         expected.sort();
         cycle_sort(&mut v);
         assert_eq!(v, expected);
+    }
+
+    #[test]
+    fn write_count_is_at_most_one_per_misplaced_element() {
+        let mut sorted: Vec<u32> = (0..100).collect();
+        assert_eq!(cycle_sort_count_writes(&mut sorted), 0);
+
+        let mut rotated: Vec<u32> = (1..=10).chain(std::iter::once(0)).collect();
+        let writes = cycle_sort_count_writes(&mut rotated);
+        assert_eq!(rotated, (0..=10).collect::<Vec<_>>());
+        assert!(writes <= 10, "wrote {writes} times");
     }
 }
