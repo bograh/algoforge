@@ -10,6 +10,7 @@ pub mod levenshtein;
 pub mod longest_common_prefix;
 pub mod longest_common_substring;
 pub mod manacher;
+pub mod palindrome;
 pub mod rabin_karp;
 pub mod suffix_array;
 pub mod z_function;
