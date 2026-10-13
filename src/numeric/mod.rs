@@ -2,6 +2,7 @@
 
 pub mod bisection;
 pub mod central_tendency;
+pub mod determinant;
 pub mod gaussian_elimination;
 pub mod lu_decomposition;
 pub mod matrix;
