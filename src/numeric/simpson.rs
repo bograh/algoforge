@@ -1,9 +1,34 @@
 //! Simpson's rule for numerical integration.
+//!
+//! The integrand is approximated on each pair of subintervals by the parabola
+//! through its three values at the ends and midpoint. Summing the exact areas
+//! under those parabolas gives the composite rule
+//! `h/3 * (f(x_0) + 4 f(x_1) + 2 f(x_2) + ... + 4 f(x_{n-1}) + f(x_n))`, with `n`
+//! even and `h = (b - a) / n`. The rule is exact for polynomials up to degree
+//! three, and its error is `-(b - a) h^4 f''''(xi) / 180`.
+//!
+//! [`adaptive_simpson`] compares one panel with its two halves and recurses only
+//! where they disagree, spending evaluations where the integrand is hard.
+//!
+//! - Time: O(n) evaluations of `f` for the fixed rule, O(k) for the adaptive one
+//! - Space: O(1) fixed, O(depth) recursion for the adaptive rule
 
 /// Approximates the integral of `f` over `[a, b]` with composite Simpson's rule
 /// using `n` subintervals.
 ///
-/// Returns `None` when `n` is zero or odd.
+/// Returns `None` when `n` is zero or odd. Reversed bounds give the negated
+/// integral.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::numeric::simpson::simpson;
+///
+/// // Exact for cubics: the integral of x^3 over [0, 2] is 4.
+/// let area = simpson(|x| x * x * x, 0.0, 2.0, 2).unwrap();
+/// assert!((area - 4.0).abs() < 1e-12);
+/// assert_eq!(simpson(|x| x, 0.0, 1.0, 3), None);
+/// ```
 pub fn simpson<F>(mut f: F, a: f64, b: f64, n: usize) -> Option<f64>
 where
     F: FnMut(f64) -> f64,
@@ -41,6 +66,16 @@ impl Panel {
 /// Panels are split recursively until the difference between one panel and its
 /// two halves is small. Returns `None` for non-finite bounds or a tolerance that
 /// is not a positive number.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::numeric::simpson::adaptive_simpson;
+///
+/// // The integral of 1 / (1 + x^2) over [0, 1] is pi / 4.
+/// let area = adaptive_simpson(|x| 1.0 / (1.0 + x * x), 0.0, 1.0, 1e-10).unwrap();
+/// assert!((area - std::f64::consts::FRAC_PI_4).abs() < 1e-8);
+/// ```
 pub fn adaptive_simpson<F>(mut f: F, a: f64, b: f64, tol: f64) -> Option<f64>
 where
     F: FnMut(f64) -> f64,
