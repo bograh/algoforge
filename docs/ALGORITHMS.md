@@ -130,6 +130,7 @@
 - [`longest_increasing_subsequence`](../src/dp/longest_increasing_subsequence.rs): Longest strictly increasing subsequence with one witness; O(n^2) table DP, refined to O(n log n) patience sorting.
 - [`matrix_chain`](../src/dp/matrix_chain.rs): Minimum scalar multiplications to multiply a chain of matrices, with the optimal parenthesization; O(n^3) time and O(n^2) space.
 - [`min_path_sum`](../src/dp/min_path_sum.rs): Cheapest right-and-down path through a cost grid, returning None for empty or ragged grids; O(rows * cols) time and O(cols) space.
+- [`rod_cutting`](../src/dp/rod_cutting.rs): Maximum revenue from cutting a rod into priced pieces; O(n^2) time and O(n) space.
 - [`unbounded_knapsack`](../src/dp/unbounded_knapsack.rs): Maximum value from unlimited copies of weighted items under a capacity; O(n * W) time and O(W) space.
 
 ## collections
