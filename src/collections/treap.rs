@@ -1,4 +1,20 @@
 //! Treap.
+//!
+//! A treap stores each entry as a node with a key, a value and a random priority.
+//! Keys obey the binary search tree order, and priorities obey the max-heap order:
+//! every parent's priority is at least that of its children. Because the priorities
+//! are random and independent of the keys, the shape of the tree is the one a
+//! random insertion order would have produced, so the expected depth is O(log n)
+//! no matter what order the keys arrive in.
+//!
+//! Insert places the new node as a leaf and rotates it upwards while its priority
+//! beats its parent's. Removal merges the two children of the removed node, which
+//! keeps both orders intact. Priorities come from a small xorshift generator, so a
+//! fixed seed always yields the same tree for the same sequence of operations.
+//!
+//! - `insert`, `get`, `contains_key`, `remove`: O(log n) expected
+//! - `iter`: O(n) total, with an explicit stack
+//! - Space: O(n) for the nodes plus O(log n) expected recursion depth
 
 use std::cmp::Ordering;
 
@@ -71,6 +87,16 @@ impl<K, V> Treap<K, V> {
 
 impl<K: Ord, V> Treap<K, V> {
     /// Inserts `value` under `key`, returning the previous value if the key existed.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use algoforge::collections::treap::Treap;
+    ///
+    /// let mut treap = Treap::with_seed(1);
+    /// assert_eq!(treap.insert("a", 1), None);
+    /// assert_eq!(treap.insert("a", 2), Some(1));
+    /// ```
     pub fn insert(&mut self, key: K, value: V) -> Option<V> {
         let priority = self.rng.next_u64();
         let (root, previous) = insert_node(self.root.take(), key, value, priority);
@@ -110,6 +136,18 @@ impl<K: Ord, V> Treap<K, V> {
     }
 
     /// Iterates over the entries in ascending key order.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use algoforge::collections::treap::Treap;
+    ///
+    /// let mut treap = Treap::new();
+    /// treap.insert(3, 'c');
+    /// treap.insert(1, 'a');
+    /// let keys: Vec<i32> = treap.iter().map(|(k, _)| *k).collect();
+    /// assert_eq!(keys, [1, 3]);
+    /// ```
     pub fn iter(&self) -> Iter<'_, K, V> {
         let mut iter = Iter { stack: Vec::new() };
         iter.push_left_spine(self.root.as_deref());
