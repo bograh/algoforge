@@ -17,4 +17,5 @@ pub mod partition_equal_subset;
 pub mod rod_cutting;
 pub mod subset_sum;
 pub mod unbounded_knapsack;
+pub mod unique_paths;
 pub mod word_break;
