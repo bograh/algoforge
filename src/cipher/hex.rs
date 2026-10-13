@@ -1,8 +1,28 @@
 //! Hexadecimal encoding of bytes.
+//!
+//! Hex writes each byte as two digits in base 16: the high nibble first, then
+//! the low nibble. It is the common way to display binary values such as
+//! hashes, colours and memory dumps, because each byte maps to a fixed pair of
+//! printable characters and the text is easy to compare by eye.
+//!
+//! [`encode`] writes lowercase digits and [`encode_upper`] writes uppercase.
+//! [`decode`] accepts both cases and rejects an odd number of characters or any
+//! character that is not a hex digit. Hex is an encoding, not encryption.
+//!
+//! - Time: O(n) for both directions
+//! - Space: O(n) for the output
 
 const DIGITS: &[u8; 16] = b"0123456789abcdef";
 
 /// Writes each byte as two lowercase hexadecimal digits.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::cipher::hex::encode;
+///
+/// assert_eq!(encode(&[0xde, 0xad, 0xbe, 0xef]), "deadbeef");
+/// ```
 pub fn encode(data: &[u8]) -> String {
     let mut out = String::with_capacity(data.len() * 2);
     for &b in data {
@@ -13,11 +33,30 @@ pub fn encode(data: &[u8]) -> String {
 }
 
 /// Writes each byte as two uppercase hexadecimal digits.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::cipher::hex::encode_upper;
+///
+/// assert_eq!(encode_upper(&[0x0a, 0xff]), "0AFF");
+/// ```
 pub fn encode_upper(data: &[u8]) -> String {
     encode(data).to_ascii_uppercase()
 }
 
-/// Reads hexadecimal text (either case) into bytes. Returns `None` for odd lengths or non-hex characters.
+/// Reads hexadecimal text (either case) into bytes.
+///
+/// Returns `None` for odd lengths or non-hex characters.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::cipher::hex::decode;
+///
+/// assert_eq!(decode("DeAdBeEf"), Some(vec![0xde, 0xad, 0xbe, 0xef]));
+/// assert_eq!(decode("abc"), None);
+/// ```
 pub fn decode(text: &str) -> Option<Vec<u8>> {
     let bytes = text.as_bytes();
     if bytes.len() % 2 != 0 {
