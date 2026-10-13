@@ -1,6 +1,30 @@
 //! Disjoint-set union (union find).
+//!
+//! A disjoint-set forest stores each set as a tree whose root is the set's
+//! representative. `find` walks up to the root and, on the way, points every
+//! visited node at its grandparent (path halving), which flattens the trees for
+//! later calls. `union` attaches the root of the smaller tree under the root of
+//! the larger one (union by size), which keeps the trees shallow.
+//!
+//! - `find`, `union` and `connected`: O(alpha(n)) amortised, where alpha is the
+//!   inverse Ackermann function and is at most 4 for any realistic input
+//! - `component_count`, `len` and `is_empty`: O(1)
+//! - Space: O(n)
 
 /// A disjoint-set forest over the indices `0..len()`.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::collections::union_find::UnionFind;
+///
+/// let mut sets = UnionFind::with_len(4);
+/// sets.union(0, 1);
+/// sets.union(2, 3);
+/// assert_eq!(sets.component_count(), 2);
+/// assert_eq!(sets.connected(0, 1), Some(true));
+/// assert_eq!(sets.connected(1, 2), Some(false));
+/// ```
 pub struct UnionFind {
     parent: Vec<usize>,
     size: Vec<usize>,
@@ -54,6 +78,17 @@ impl UnionFind {
     ///
     /// Returns `Some(true)` if two sets were merged, `Some(false)` if they were already
     /// the same set, and `None` if either index is out of range.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use algoforge::collections::union_find::UnionFind;
+    ///
+    /// let mut sets = UnionFind::with_len(3);
+    /// assert_eq!(sets.union(0, 2), Some(true));
+    /// assert_eq!(sets.union(2, 0), Some(false));
+    /// assert_eq!(sets.union(0, 5), None);
+    /// ```
     pub fn union(&mut self, a: usize, b: usize) -> Option<bool> {
         let root_a = self.find(a)?;
         let root_b = self.find(b)?;
