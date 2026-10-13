@@ -60,6 +60,7 @@
 - [`dijkstra`](../src/graph/dijkstra.rs): Shortest paths from one source over non-negative weights using a binary heap, in O((V + E) log V).
 - [`floyd_warshall`](../src/graph/floyd_warshall.rs): All-pairs shortest paths over weighted directed edges with negative weights in O(V^3), with negative cycle detection.
 - [`johnson`](../src/graph/johnson.rs): All-pairs shortest paths on sparse graphs with negative weights in O(V * E log V), via Bellman-Ford reweighting and Dijkstra.
+- [`kosaraju_scc`](../src/graph/kosaraju_scc.rs): Strongly connected components via two DFS passes over a graph and its reverse in O(V + E), returned in topological order.
 - [`kruskal_mst`](../src/graph/kruskal_mst.rs): Minimum spanning tree by sorting edges and joining components with union-find in O(E log E), plus a forest variant.
 - [`prim_mst`](../src/graph/prim_mst.rs): Minimum spanning tree grown from a root with a binary heap in O(E log V), plus a forest variant for disconnected graphs.
 - [`tarjan_scc`](../src/graph/tarjan_scc.rs): Strongly connected components of a directed graph with one iterative DFS and low-link values in O(V + E).

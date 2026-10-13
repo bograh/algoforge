@@ -9,6 +9,7 @@ pub mod dfs;
 pub mod dijkstra;
 pub mod floyd_warshall;
 pub mod johnson;
+pub mod kosaraju_scc;
 pub mod kruskal_mst;
 pub mod prim_mst;
 pub mod tarjan_scc;
