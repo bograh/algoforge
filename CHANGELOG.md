@@ -128,3 +128,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `collections::treap`: Treap
 - `sorting::counting_sort`: Counting sort
 - `searching::median_of_medians`: Median of medians
+- `graph::kruskal_mst`: Kruskal's minimum spanning tree
