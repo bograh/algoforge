@@ -115,3 +115,53 @@ fn hash_pair<T: Hash + ?Sized>(item: &T) -> (u64, u64) {
     item.hash(&mut second);
     (first.finish(), second.finish() | 1)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn rejects_invalid_parameters() {
+        assert!(BloomFilter::new(10, 0.0).is_none());
+        assert!(BloomFilter::new(10, 1.0).is_none());
+        assert!(BloomFilter::new(10, f64::NAN).is_none());
+        assert!(BloomFilter::with_bits_and_hashes(0, 3).is_none());
+        assert!(BloomFilter::with_bits_and_hashes(64, 0).is_none());
+    }
+
+    #[test]
+    fn sizing_matches_textbook_formula() {
+        let filter = BloomFilter::new(1000, 0.01).unwrap();
+        assert!((9000..10_000).contains(&filter.bit_len()));
+        assert_eq!(filter.hash_count(), 7);
+    }
+
+    #[test]
+    fn inserted_items_are_always_found() {
+        let mut filter = BloomFilter::new(1000, 0.01).unwrap();
+        for i in 0..1000u32 {
+            filter.insert(&i);
+        }
+        assert_eq!(filter.len(), 1000);
+        assert!((0..1000u32).all(|i| filter.contains(&i)));
+    }
+
+    #[test]
+    fn false_positive_rate_stays_near_target() {
+        let mut filter = BloomFilter::new(1000, 0.01).unwrap();
+        for i in 0..1000u32 {
+            filter.insert(&i);
+        }
+        let false_hits = (1000..11_000u32).filter(|i| filter.contains(i)).count();
+        assert!(false_hits < 300, "too many false positives: {false_hits}");
+        assert!(filter.estimated_false_positive_rate() < 0.02);
+    }
+
+    #[test]
+    fn empty_filter_contains_nothing() {
+        let filter = BloomFilter::new(10, 0.01).unwrap();
+        assert!(filter.is_empty());
+        assert!(!filter.contains("anything"));
+        assert_eq!(filter.estimated_false_positive_rate(), 0.0);
+    }
+}
