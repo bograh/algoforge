@@ -2,29 +2,29 @@
 
 /// Returns the area of the largest square made only of `true` cells in `grid`.
 ///
-/// Every row of `grid` is expected to have the same length.
-pub fn maximal_square_area(grid: &[Vec<bool>]) -> usize {
-    let rows = grid.len();
+/// Returns `None` if the rows do not all have the same length.
+pub fn maximal_square_area(grid: &[Vec<bool>]) -> Option<usize> {
     let cols = grid.first().map_or(0, Vec::len);
-    // side[i][j] is the side of the largest all-true square whose bottom-right corner is (i, j).
-    let mut side = vec![vec![0usize; cols]; rows];
+    if grid.iter().any(|row| row.len() != cols) {
+        return None;
+    }
+    // above[j] holds the side values of the previous row. Only that row is needed,
+    // so the whole table collapses into a single vector of length `cols`.
+    let mut above = vec![0usize; cols];
     let mut best = 0;
-    for (i, row) in grid.iter().enumerate() {
-        for (j, &cell) in row.iter().enumerate() {
-            if cell {
-                let up = if i > 0 { side[i - 1][j] } else { 0 };
-                let left = if j > 0 { side[i][j - 1] } else { 0 };
-                let diag = if i > 0 && j > 0 {
-                    side[i - 1][j - 1]
-                } else {
-                    0
-                };
-                side[i][j] = 1 + up.min(left).min(diag);
-                best = best.max(side[i][j]);
-            }
+    for row in grid {
+        // `left` is the side at (i, j - 1) and `diag` the side at (i - 1, j - 1).
+        let (mut left, mut diag) = (0, 0);
+        for (&cell, slot) in row.iter().zip(above.iter_mut()) {
+            let up = *slot;
+            let current = if cell { 1 + up.min(left).min(diag) } else { 0 };
+            best = best.max(current);
+            diag = up;
+            left = current;
+            *slot = current;
         }
     }
-    best * best
+    Some(best * best)
 }
 
 #[cfg(test)]
@@ -61,30 +61,36 @@ mod tests {
 
     #[test]
     fn empty_and_all_false() {
-        assert_eq!(maximal_square_area(&[]), 0);
-        assert_eq!(maximal_square_area(&grid(&["000", "000"])), 0);
+        assert_eq!(maximal_square_area(&[]), Some(0));
+        assert_eq!(maximal_square_area(&grid(&["000", "000"])), Some(0));
     }
 
     #[test]
     fn single_cell() {
-        assert_eq!(maximal_square_area(&grid(&["1"])), 1);
+        assert_eq!(maximal_square_area(&grid(&["1"])), Some(1));
     }
 
     #[test]
     fn full_grid_is_one_square() {
-        assert_eq!(maximal_square_area(&grid(&["111", "111", "111"])), 9);
+        assert_eq!(maximal_square_area(&grid(&["111", "111", "111"])), Some(9));
     }
 
     #[test]
     fn classic_example() {
         let g = grid(&["10100", "10111", "11111", "10010"]);
-        assert_eq!(maximal_square_area(&g), 4);
+        assert_eq!(maximal_square_area(&g), Some(4));
     }
 
     #[test]
     fn rectangles_do_not_count_as_squares() {
-        assert_eq!(maximal_square_area(&grid(&["11111"])), 1);
-        assert_eq!(maximal_square_area(&grid(&["1111", "1111"])), 4);
+        assert_eq!(maximal_square_area(&grid(&["11111"])), Some(1));
+        assert_eq!(maximal_square_area(&grid(&["1111", "1111"])), Some(4));
+    }
+
+    #[test]
+    fn ragged_rows_are_rejected() {
+        let g = vec![vec![true, true], vec![true]];
+        assert_eq!(maximal_square_area(&g), None);
     }
 
     #[test]
@@ -104,7 +110,7 @@ mod tests {
                         .collect()
                 })
                 .collect();
-            assert_eq!(maximal_square_area(&g), brute(&g), "{g:?}");
+            assert_eq!(maximal_square_area(&g), Some(brute(&g)), "{g:?}");
         }
     }
 }
