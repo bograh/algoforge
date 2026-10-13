@@ -1,6 +1,24 @@
 //! Interleaving strings.
+//!
+//! Decides whether `c` can be built by merging `a` and `b` while keeping the
+//! characters of each in their original order. A prefix table records which
+//! prefixes of `a` and `b` can produce each prefix of `c`; only the previous row is
+//! needed to fill the next one, so the table is rolled into a single row.
+//!
+//! - Time: O(m * n), where `m` and `n` are the lengths of `a` and `b`
+//! - Space: O(min(m, n))
+//! - Works on bytes, so the comparison is exact for ASCII and any UTF-8 input
 
 /// Returns `true` if `c` can be formed by interleaving `a` and `b`, keeping the order of each.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::dp::interleaving_strings::is_interleave;
+///
+/// assert!(is_interleave("ab", "cd", "acbd"));
+/// assert!(!is_interleave("ab", "cd", "bacd"));
+/// ```
 pub fn is_interleave(a: &str, b: &str, c: &str) -> bool {
     if a.len() + b.len() != c.len() {
         return false;
