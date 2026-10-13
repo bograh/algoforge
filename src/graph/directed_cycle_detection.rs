@@ -51,3 +51,44 @@ fn search(adj: &[Vec<usize>]) -> Option<Result<(), Vec<usize>>> {
     }
     Some(Ok(()))
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn detects_a_three_cycle() {
+        assert_eq!(has_directed_cycle(&[vec![1], vec![2], vec![0]]), Some(true));
+    }
+
+    #[test]
+    fn dag_is_acyclic() {
+        assert_eq!(
+            has_directed_cycle(&[vec![1, 2], vec![3], vec![3], vec![]]),
+            Some(false)
+        );
+    }
+
+    #[test]
+    fn self_loop_is_a_cycle() {
+        assert_eq!(has_directed_cycle(&[vec![1], vec![1]]), Some(true));
+    }
+
+    #[test]
+    fn cycle_behind_a_tree_is_found() {
+        // 0 -> 1 is acyclic, but 2 -> 3 -> 2 is not.
+        let adj = vec![vec![1], vec![], vec![3], vec![2]];
+        assert_eq!(has_directed_cycle(&adj), Some(true));
+    }
+
+    #[test]
+    fn edgeless_and_empty_graphs() {
+        assert_eq!(has_directed_cycle(&[]), Some(false));
+        assert_eq!(has_directed_cycle(&[vec![], vec![]]), Some(false));
+    }
+
+    #[test]
+    fn invalid_edge_returns_none() {
+        assert_eq!(has_directed_cycle(&[vec![2]]), None);
+    }
+}
