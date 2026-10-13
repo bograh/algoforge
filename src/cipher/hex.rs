@@ -12,6 +12,11 @@ pub fn encode(data: &[u8]) -> String {
     out
 }
 
+/// Writes each byte as two uppercase hexadecimal digits.
+pub fn encode_upper(data: &[u8]) -> String {
+    encode(data).to_ascii_uppercase()
+}
+
 /// Reads hexadecimal text (either case) into bytes. Returns `None` for odd lengths or non-hex characters.
 pub fn decode(text: &str) -> Option<Vec<u8>> {
     let bytes = text.as_bytes();
@@ -60,6 +65,12 @@ mod tests {
         assert_eq!(decode("zz"), None);
         assert_eq!(decode("0x"), None);
         assert_eq!(decode("a "), None);
+    }
+
+    #[test]
+    fn encode_upper_uses_capital_letters() {
+        assert_eq!(encode_upper(b"\x00\xffAz"), "00FF417A");
+        assert_eq!(decode(&encode_upper(b"\xde\xad")), Some(vec![0xde, 0xad]));
     }
 
     #[test]
