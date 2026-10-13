@@ -141,9 +141,14 @@ impl<K: Hash + Eq, V> OpenAddressingMap<K, V> {
         (hash_of(key) % self.slots.len() as u64) as usize
     }
 
-    /// Doubles the slot count and rehashes every live entry into it.
+    /// Rebuilds the table, dropping tombstones and doubling only when entries need room.
     fn grow(&mut self) {
-        let new_len = self.slots.len() * 2;
+        let slots = self.slots.len();
+        let new_len = if (self.len + 1) * 2 > slots {
+            slots * 2
+        } else {
+            slots
+        };
         self.rehash(new_len);
     }
 
@@ -277,5 +282,16 @@ mod tests {
         assert_eq!(pairs.len(), 19);
         assert!(pairs.iter().all(|&(k, v)| v == k * k));
         assert!(!pairs.iter().any(|&(k, _)| k == 5));
+    }
+
+    #[test]
+    fn churn_does_not_grow_the_table() {
+        let mut map = OpenAddressingMap::new();
+        for key in 0..10_000 {
+            map.insert(key, key);
+            map.remove(&key);
+        }
+        assert!(map.is_empty());
+        assert!(map.slots.len() <= 16);
     }
 }
