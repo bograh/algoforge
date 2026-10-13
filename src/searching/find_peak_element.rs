@@ -20,3 +20,46 @@ pub fn find_peak<T: Ord>(data: &[T]) -> Option<usize> {
     }
     Some(lo)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn is_peak<T: Ord>(data: &[T], i: usize) -> bool {
+        (i == 0 || data[i - 1] < data[i]) && (i + 1 == data.len() || data[i] >= data[i + 1])
+    }
+
+    #[test]
+    fn single_element_is_a_peak() {
+        assert_eq!(find_peak(&[42]), Some(0));
+        let empty: [i32; 0] = [];
+        assert_eq!(find_peak(&empty), None);
+    }
+
+    #[test]
+    fn simple_mountain() {
+        let v = [1, 2, 3, 1];
+        assert_eq!(find_peak(&v), Some(2));
+    }
+
+    #[test]
+    fn monotone_input_has_an_endpoint_peak() {
+        assert_eq!(find_peak(&[1, 2, 3, 4, 5]), Some(4));
+        assert_eq!(find_peak(&[5, 4, 3, 2, 1]), Some(0));
+    }
+
+    #[test]
+    fn returned_index_is_always_a_peak() {
+        let inputs: [&[i32]; 5] = [
+            &[1, 2, 1, 3, 5, 6, 4],
+            &[9, 1, 9, 1, 9],
+            &[1, 2, 2, 1],
+            &[3, 3, 3],
+            &[0, 2, 4, 6, 5, 3, 1, 7, 8],
+        ];
+        for v in inputs {
+            let i = find_peak(v).expect("non-empty");
+            assert!(is_peak(v, i), "{v:?} -> {i}");
+        }
+    }
+}
