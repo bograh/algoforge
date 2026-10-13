@@ -1,4 +1,15 @@
 //! Least-recently-used cache with an index-based doubly linked list.
+//!
+//! Entries live in a `Vec` of nodes. Each node links to its neighbours by index,
+//! and a `HashMap` maps every key to the index of its node. Together they keep the
+//! entries in order from most to least recently used, so a lookup, an insert or an
+//! eviction costs one hash operation plus a few index updates. Eviction reuses the
+//! tail node's slot, so the arena never grows past the capacity.
+//!
+//! - get, put, peek and contains: O(1) expected time
+//! - iter: O(1) per item
+//! - Space: O(capacity)
+//! - No `unsafe`: the links are plain indices, not pointers
 
 use std::collections::HashMap;
 use std::hash::Hash;
@@ -13,6 +24,19 @@ struct Node<K, V> {
 }
 
 /// A fixed-capacity cache that evicts the least recently used entry when full.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::collections::lru_cache::LruCache;
+///
+/// let mut cache = LruCache::new(2);
+/// cache.put("a", 1);
+/// cache.put("b", 2);
+/// assert_eq!(cache.get(&"a"), Some(&1));
+/// assert_eq!(cache.put("c", 3), Some(("b", 2)));
+/// assert!(!cache.contains(&"b"));
+/// ```
 #[derive(Debug)]
 pub struct LruCache<K, V> {
     capacity: usize,
@@ -64,6 +88,18 @@ impl<K: Hash + Eq + Clone, V> LruCache<K, V> {
     }
 
     /// Returns the value for `key` and marks it as most recently used.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use algoforge::collections::lru_cache::LruCache;
+    ///
+    /// let mut cache = LruCache::new(2);
+    /// cache.put(1, "one");
+    /// cache.put(2, "two");
+    /// assert_eq!(cache.get(&1), Some(&"one"));
+    /// assert_eq!(cache.get(&3), None);
+    /// ```
     pub fn get(&mut self, key: &K) -> Option<&V> {
         let idx = *self.map.get(key)?;
         self.touch(idx);
@@ -144,6 +180,20 @@ impl<K: Hash + Eq + Clone, V> LruCache<K, V> {
 
 impl<K, V> LruCache<K, V> {
     /// Iterates over entries from most to least recently used, without changing recency.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use algoforge::collections::lru_cache::LruCache;
+    ///
+    /// let mut cache = LruCache::new(3);
+    /// for n in 1..=3 {
+    ///     cache.put(n, n * n);
+    /// }
+    /// cache.get(&1);
+    /// let order: Vec<i32> = cache.iter().map(|(key, _)| *key).collect();
+    /// assert_eq!(order, [1, 3, 2]);
+    /// ```
     pub fn iter(&self) -> Iter<'_, K, V> {
         Iter {
             cache: self,
