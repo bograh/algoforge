@@ -1,19 +1,24 @@
 //! Perimeter of a closed polygon.
 
+/// Returns an iterator over the closed polygon's edges as `(from, to)` pairs.
+///
+/// The last edge runs from the final vertex back to the first. A polygon with
+/// `n` vertices yields `n` edges, and an empty input yields none.
+pub fn polygon_edges(points: &[(f64, f64)]) -> impl Iterator<Item = ((f64, f64), (f64, f64))> + '_ {
+    let n = points.len();
+    (0..n).map(move |i| (points[i], points[(i + 1) % n]))
+}
+
 /// Returns the total length of the closed polygon through `points`.
 ///
 /// The last vertex is joined back to the first. Fewer than two vertices give `0.0`.
 pub fn polygon_perimeter(points: &[(f64, f64)]) -> f64 {
-    let n = points.len();
-    if n < 2 {
+    if points.len() < 2 {
         return 0.0;
     }
-    let mut total = 0.0;
-    for (i, &p) in points.iter().enumerate() {
-        let q = points[(i + 1) % n];
-        total += (q.0 - p.0).hypot(q.1 - p.1);
-    }
-    total
+    polygon_edges(points)
+        .map(|(p, q)| (q.0 - p.0).hypot(q.1 - p.1))
+        .sum()
 }
 
 #[cfg(test)]
@@ -58,5 +63,26 @@ mod tests {
             })
             .collect();
         assert_close(polygon_perimeter(&hex), 6.0);
+    }
+
+    #[test]
+    fn edges_wrap_around_to_first_vertex() {
+        let tri = [(0.0, 0.0), (3.0, 0.0), (0.0, 4.0)];
+        let edges: Vec<_> = polygon_edges(&tri).collect();
+        assert_eq!(edges.len(), 3);
+        assert!(edges[2].1 .0 == 0.0 && edges[2].1 .1 == 0.0);
+    }
+
+    #[test]
+    fn empty_and_single_vertex_edge_counts() {
+        assert_eq!(polygon_edges(&[]).count(), 0);
+        assert_eq!(polygon_edges(&[(1.0, 1.0)]).count(), 1);
+    }
+
+    #[test]
+    fn repeated_closing_vertex_adds_zero_length_edge() {
+        let closed = [(0.0, 0.0), (3.0, 0.0), (3.0, 4.0), (0.0, 0.0)];
+        assert_close(polygon_perimeter(&closed), 12.0);
+        assert_eq!(polygon_edges(&closed).count(), 4);
     }
 }
