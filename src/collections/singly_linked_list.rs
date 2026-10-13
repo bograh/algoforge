@@ -1,4 +1,14 @@
 //! Singly linked list.
+//!
+//! Each node owns the next one through `Option<Box<Node<T>>>`, so the list has
+//! a single owner at every point and needs no raw pointers. The head is the only
+//! entry point: `push_front`, `pop_front` and `front` touch just the head node.
+//! `push_back` has no tail pointer, so it walks to the end first.
+//!
+//! - `push_front`, `pop_front`, `front`, `len`: O(1)
+//! - `push_back`, `iter` setup: O(n) for `push_back`; `iter` yields in O(1) per step
+//! - `reverse`: O(n) time, O(1) extra space
+//! - Dropping unlinks nodes in a loop, so the stack depth stays constant
 
 /// A singly linked list that owns its nodes through `Option<Box<Node<T>>>`.
 #[derive(Debug)]
@@ -36,6 +46,17 @@ impl<T> List<T> {
     }
 
     /// Adds `elem` to the front of the list.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use algoforge::collections::singly_linked_list::List;
+    ///
+    /// let mut list = List::new();
+    /// list.push_front(2);
+    /// list.push_front(1);
+    /// assert_eq!(list.pop_front(), Some(1));
+    /// ```
     pub fn push_front(&mut self, elem: T) {
         let next = self.head.take();
         self.head = Some(Box::new(Node { elem, next }));
@@ -79,6 +100,18 @@ impl<T> List<T> {
     }
 
     /// Iterates over the elements from front to back.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use algoforge::collections::singly_linked_list::List;
+    ///
+    /// let mut list = List::new();
+    /// list.push_back(1);
+    /// list.push_back(2);
+    /// let values: Vec<i32> = list.iter().copied().collect();
+    /// assert_eq!(values, [1, 2]);
+    /// ```
     pub fn iter(&self) -> Iter<'_, T> {
         Iter {
             next: self.head.as_deref(),
