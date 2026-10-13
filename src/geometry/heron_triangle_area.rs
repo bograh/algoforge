@@ -1,5 +1,8 @@
 //! Triangle area from side lengths using Heron's formula.
 
+/// Relative slack allowed on the triangle inequality for rounding error.
+const TOLERANCE: f64 = 1e-12;
+
 /// Returns the area of the triangle with side lengths `a`, `b` and `c`.
 ///
 /// Returns `None` if a side is not a positive finite number or if the sides
@@ -8,12 +11,14 @@ pub fn heron_area(a: f64, b: f64, c: f64) -> Option<f64> {
     if [a, b, c].iter().any(|&s| !s.is_finite() || s <= 0.0) {
         return None;
     }
-    let s = (a + b + c) / 2.0;
-    let product = s * (s - a) * (s - b) * (s - c);
-    if product < 0.0 {
+    let mut sides = [a, b, c];
+    sides.sort_by(|x, y| y.total_cmp(x));
+    let [a, b, c] = sides;
+    if a > b + c + TOLERANCE * a {
         return None;
     }
-    Some(product.sqrt())
+    let product = (a + (b + c)) * (c - (a - b)) * (c + (a - b)) * (a + (b - c));
+    Some(product.max(0.0).sqrt() / 4.0)
 }
 
 #[cfg(test)]
@@ -52,5 +57,13 @@ mod tests {
         assert_eq!(heron_area(1.0, 1.0, 3.0), None);
         assert_eq!(heron_area(0.0, 1.0, 1.0), None);
         assert_eq!(heron_area(-1.0, 2.0, 2.0), None);
+        assert_eq!(heron_area(f64::NAN, 1.0, 1.0), None);
+    }
+
+    #[test]
+    fn thin_triangle_keeps_relative_precision() {
+        // Heron's naive product loses most digits here; the sorted form does not.
+        let area = heron_area(1.0, 1.0, 1e-9).unwrap();
+        assert!((area - 5e-10).abs() < 1e-20);
     }
 }
