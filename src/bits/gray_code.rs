@@ -17,6 +17,15 @@ pub fn gray_decode(g: u64) -> u64 {
     n
 }
 
+/// Returns the Gray codes for all `bits`-bit values, in order, or `None` when
+/// `bits` is more than 20 (the sequence would be too large to build).
+pub fn gray_sequence(bits: u32) -> Option<Vec<u64>> {
+    if bits > 20 {
+        return None;
+    }
+    Some((0..1u64 << bits).map(gray_encode).collect())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -46,5 +55,22 @@ mod tests {
     fn zero_maps_to_zero() {
         assert_eq!(gray_encode(0), 0);
         assert_eq!(gray_decode(0), 0);
+    }
+    #[test]
+    fn sequence_is_a_permutation_with_single_bit_steps() {
+        let seq = gray_sequence(5).expect("small width");
+        assert_eq!(seq.len(), 32);
+        let mut sorted = seq.clone();
+        sorted.sort();
+        assert_eq!(sorted, (0..32).collect::<Vec<u64>>());
+        for pair in seq.windows(2) {
+            assert_eq!((pair[0] ^ pair[1]).count_ones(), 1);
+        }
+    }
+
+    #[test]
+    fn wide_sequences_are_refused() {
+        assert_eq!(gray_sequence(21), None);
+        assert_eq!(gray_sequence(0), Some(vec![0]));
     }
 }
