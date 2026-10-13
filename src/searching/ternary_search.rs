@@ -1,9 +1,29 @@
 //! Ternary search.
-
+//!
+//! Each step probes two points that split the current range into thirds. Since the
+//! slice is sorted, a probe that is too large rules out everything from it onwards,
+//! and a probe that is too small rules out everything before it. Only one third
+//! survives, so the range shrinks by a factor of about 2/3 per step.
+//!
+//! Binary search does fewer comparisons on sorted arrays. This variant is included
+//! as a clear model of the ternary idea, and it is the same shape used for
+//! searching unimodal functions.
+//!
+//! - Time: O(log n) with about 2 log3 n comparisons
+//! - Space: O(1)
 use std::cmp::Ordering;
 
 /// Like [`ternary_search`], but `cmp(x)` gives the ordering of element `x`
 /// relative to the target.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::searching::ternary_search::ternary_search_by;
+///
+/// let desc = [9, 7, 5, 3, 1];
+/// assert_eq!(ternary_search_by(&desc, |x| 3.cmp(x)), Some(3));
+/// ```
 pub fn ternary_search_by<T, F>(data: &[T], mut cmp: F) -> Option<usize>
 where
     F: FnMut(&T) -> Ordering,
@@ -31,6 +51,16 @@ where
 }
 
 /// Returns the index of an element equal to `target` in a slice sorted ascending.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::searching::ternary_search::ternary_search;
+///
+/// let v = ["ant", "bee", "cat", "dog"];
+/// assert_eq!(ternary_search(&v, &"dog"), Some(3));
+/// assert_eq!(ternary_search(&v, &"emu"), None);
+/// ```
 pub fn ternary_search<T: Ord>(data: &[T], target: &T) -> Option<usize> {
     ternary_search_by(data, |x| x.cmp(target))
 }
