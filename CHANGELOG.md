@@ -254,3 +254,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `collections::sorted_vec_set`: Sorted vec set
 - `sorting::intro_sort`: Introspective sort
 - `graph::hierholzer_euler_path`: Hierholzer Euler path
+- `geometry::manhattan_chebyshev`: Manhattan and Chebyshev distances
