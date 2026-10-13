@@ -74,6 +74,7 @@
 - [`aho_corasick`](../src/strings/aho_corasick.rs): Multi-pattern substring search over a trie with failure links, O(n + z) search after O(total pattern length) build.
 - [`boyer_moore_horspool`](../src/strings/boyer_moore_horspool.rs): Right-to-left substring search with a bad-character shift table, O(n * m) worst case and sublinear on typical text.
 - [`damerau_levenshtein`](../src/strings/damerau_levenshtein.rs): Edit distance that also counts adjacent transpositions as one edit, O(n * m) time and O(n * m) space.
+- [`hamming_str`](../src/strings/hamming_str.rs): Counts differing positions between equal-length strings by Unicode scalar value, O(n) time and O(1) space.
 - [`kmp`](../src/strings/kmp.rs): Linear-time substring search driven by a prefix failure table, O(n + m) time and O(m) space.
 - [`lcp_array`](../src/strings/lcp_array.rs): Longest-common-prefix array of adjacent suffixes via Kasai's algorithm, O(n) time given the suffix array.
 - [`levenshtein`](../src/strings/levenshtein.rs): Minimum insertions, deletions and substitutions between two sequences, O(n * m) time and O(min(n, m)) space.
