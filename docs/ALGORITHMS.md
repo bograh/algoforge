@@ -115,6 +115,7 @@
 - [`columnar_transposition`](../src/cipher/columnar_transposition.rs): Keyed transposition that writes text in rows under a key and reads the columns in alphabetical key order, O(n) time for a key of length k.
 - [`hex`](../src/cipher/hex.rs): Byte to hexadecimal text conversion in both directions, linear time with a 2x size expansion.
 - [`playfair`](../src/cipher/playfair.rs): Digraph substitution over a 5x5 key square with J folded into I, encrypt and decrypt in O(n) time for a 25-letter square.
+- [`polybius`](../src/cipher/polybius.rs): Encodes letters as row and column digit pairs on a 5x5 grid with J folded into I, linear time in the text length.
 - [`rail_fence`](../src/cipher/rail_fence.rs): Zig-zag transposition across a number of rails, encrypted by reading rails in turn, in O(n) time and space.
 - [`rot13`](../src/cipher/rot13.rs): Self-inverse letter rotation by 13 places, applied to text or bytes in O(n) time.
 - [`vigenere`](../src/cipher/vigenere.rs): Polyalphabetic substitution that shifts each letter by a repeating keyword, with O(n + k) encryption and decryption.
