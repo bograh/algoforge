@@ -56,20 +56,50 @@ pub fn bwt_decode(last: &[u8], primary: usize) -> Option<Vec<u8>> {
     Some(out)
 }
 
+/// Sorts all cyclic rotations of `input` by prefix doubling.
+///
+/// After round `k` the ranks describe the first `2k` bytes of each rotation,
+/// so the loop stops once every rank is distinct or `k` covers the whole
+/// input. Periodic inputs keep equal ranks for identical rotations, and the
+/// `k >= n` bound stops the loop for them.
 fn sorted_rotations(input: &[u8]) -> Vec<usize> {
     let n = input.len();
-    let mut rotations: Vec<usize> = (0..n).collect();
-    rotations.sort_by(|&a, &b| {
-        (0..n)
-            .map(|k| input[(a + k) % n])
-            .cmp((0..n).map(|k| input[(b + k) % n]))
-    });
-    rotations
+    let mut order: Vec<usize> = (0..n).collect();
+    let mut rank: Vec<usize> = input.iter().map(|&b| usize::from(b)).collect();
+    let mut next = vec![0usize; n];
+    let mut k = 1;
+    loop {
+        let key = |i: usize| (rank[i], rank[(i + k) % n]);
+        order.sort_unstable_by_key(|&i| key(i));
+        next[order[0]] = 0;
+        for w in 1..n {
+            let bump = usize::from(key(order[w - 1]) != key(order[w]));
+            next[order[w]] = next[order[w - 1]] + bump;
+        }
+        std::mem::swap(&mut rank, &mut next);
+        if rank[order[n - 1]] == n - 1 || k >= n {
+            return order;
+        }
+        k *= 2;
+    }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn naive_encode(input: &[u8]) -> (Vec<u8>, usize) {
+        let n = input.len();
+        let mut rotations: Vec<usize> = (0..n).collect();
+        rotations.sort_by(|&a, &b| {
+            (0..n)
+                .map(|k| input[(a + k) % n])
+                .cmp((0..n).map(|k| input[(b + k) % n]))
+        });
+        let primary = rotations.iter().position(|&r| r == 0).unwrap();
+        let last = rotations.iter().map(|&r| input[(r + n - 1) % n]).collect();
+        (last, primary)
+    }
 
     #[test]
     fn encodes_banana() {
@@ -109,5 +139,28 @@ mod tests {
         last.sort_unstable();
         sorted.sort_unstable();
         assert_eq!(last, sorted);
+    }
+
+    #[test]
+    fn periodic_input_terminates_and_round_trips() {
+        let input = b"abababab";
+        let (last, primary) = bwt_encode(input);
+        assert_eq!(bwt_decode(&last, primary).as_deref(), Some(&input[..]));
+        assert_eq!(bwt_encode(&[7u8; 1000]).0, vec![7u8; 1000]);
+    }
+
+    #[test]
+    fn matches_naive_sort_on_pseudo_random_input() {
+        // Tiny fixed-seed LCG over a 3-letter alphabet to force many ties.
+        let mut state: u32 = 12345;
+        for len in 1..60 {
+            let input: Vec<u8> = (0..len)
+                .map(|_| {
+                    state = state.wrapping_mul(1_103_515_245).wrapping_add(12_345);
+                    b'a' + ((state >> 16) % 3) as u8
+                })
+                .collect();
+            assert_eq!(bwt_encode(&input), naive_encode(&input), "input {input:?}");
+        }
     }
 }
