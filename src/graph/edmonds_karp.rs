@@ -1,4 +1,13 @@
 //! Maximum flow with the Edmonds-Karp algorithm.
+//!
+//! Repeatedly finds a shortest augmenting path from source to sink in the
+//! residual network with BFS, and pushes as much flow as that path's bottleneck
+//! allows. Reverse arcs let later augmentations undo earlier decisions. Always
+//! choosing a shortest path (fewest arcs) bounds the number of augmentations by
+//! O(V * E).
+//!
+//! - Time: O(V * E^2)
+//! - Space: O(V + E)
 
 use std::collections::VecDeque;
 
@@ -6,6 +15,15 @@ use std::collections::VecDeque;
 ///
 /// `edges` are `(from, to, capacity)`. Returns `None` for out-of-range
 /// vertices or if the total flow overflows `u64`.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::graph::edmonds_karp::max_flow;
+///
+/// let edges = [(0, 1, 3), (0, 2, 2), (1, 3, 2), (2, 3, 3)];
+/// assert_eq!(max_flow(4, &edges, 0, 3), Some(4));
+/// ```
 pub fn max_flow(
     n: usize,
     edges: &[(usize, usize, u64)],
@@ -117,6 +135,18 @@ pub(crate) fn run(
 /// The cut is a `Vec<bool>` where `true` marks vertices on the source side
 /// after the flow saturates. Arcs from `true` to `false` vertices sum to the
 /// flow value.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::graph::edmonds_karp::min_cut;
+///
+/// let edges = [(0, 1, 3), (0, 2, 2), (1, 3, 2), (2, 3, 3)];
+/// let (flow, side) = min_cut(4, &edges, 0, 3).unwrap();
+/// assert_eq!(flow, 4);
+/// // 0->2 and 1->3 are saturated, so only {0, 1} stay reachable.
+/// assert_eq!(side, vec![true, true, false, false]);
+/// ```
 pub fn min_cut(
     n: usize,
     edges: &[(usize, usize, u64)],
