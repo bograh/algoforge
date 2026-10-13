@@ -1,8 +1,24 @@
 //! Longest common prefix of a list of strings.
+//!
+//! The first word is the candidate. Each other word shrinks the candidate to the
+//! number of leading bytes they agree on. Comparing bytes is safe because UTF-8
+//! encodes the same character identically, so the agreed prefix can only be cut
+//! at a character boundary after the final back-off.
+//!
+//! - Time: O(S) where S is the total length of the words compared with the first
+//! - Space: O(1) besides the returned slice, which borrows from the first word
 
 /// Returns the longest prefix shared by every string in `words`. An empty list
 /// yields an empty prefix. Accepts any element type that views as `str`, such as
 /// `&str`, `String` or `Cow<str>`.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::strings::longest_common_prefix::longest_common_prefix;
+///
+/// assert_eq!(longest_common_prefix(&["flower", "flow", "flight"]), "fl");
+/// ```
 pub fn longest_common_prefix<S: AsRef<str>>(words: &[S]) -> &str {
     let Some((first, rest)) = words.split_first() else {
         return "";
