@@ -59,6 +59,20 @@ impl KdTree {
         best.map(|(_, index)| index)
     }
 
+    /// Returns the indices of the `k` points closest to `query`, nearest first.
+    ///
+    /// Returns fewer than `k` indices if the tree holds fewer points, and an
+    /// empty list if `k` is zero or `query` contains NaN.
+    pub fn k_nearest(&self, query: [f64; 2], k: usize) -> Vec<usize> {
+        if k == 0 || has_nan(query) {
+            return Vec::new();
+        }
+        // Kept sorted by distance, with at most `k` entries.
+        let mut best: Vec<(f64, usize)> = Vec::with_capacity(k + 1);
+        self.search_k_nearest(self.root, query, k, &mut best);
+        best.into_iter().map(|(_, index)| index).collect()
+    }
+
     /// Returns how many points lie inside the closed rectangle from `min` to `max`.
     pub fn count_in_rect(&self, min: [f64; 2], max: [f64; 2]) -> usize {
         let mut count = 0;
@@ -108,6 +122,35 @@ impl KdTree {
         };
         if may_hide_closer {
             self.search_nearest(far, query, best);
+        }
+    }
+
+    /// Recursively keeps the `k` closest points under `node` in `best`.
+    fn search_k_nearest(
+        &self,
+        node: Option<usize>,
+        query: [f64; 2],
+        k: usize,
+        best: &mut Vec<(f64, usize)>,
+    ) {
+        let Some(id) = node else { return };
+        let current = &self.nodes[id];
+        let point = self.points[current.point];
+        let dist = dist_sq(point, query);
+        if best.len() < k || dist < best[best.len() - 1].0 {
+            let pos = best.partition_point(|&(d, _)| d <= dist);
+            best.insert(pos, (dist, current.point));
+            best.truncate(k);
+        }
+        let diff = query[current.axis] - point[current.axis];
+        let (near, far) = if diff < 0.0 {
+            (current.left, current.right)
+        } else {
+            (current.right, current.left)
+        };
+        self.search_k_nearest(near, query, k, best);
+        if best.len() < k || diff * diff < best[best.len() - 1].0 {
+            self.search_k_nearest(far, query, k, best);
         }
     }
 
@@ -258,5 +301,28 @@ mod tests {
         let tree = KdTree::new(vec![[1.0, 1.0], [2.0, 2.0], [3.0, 3.0]]).unwrap();
         assert_eq!(tree.report_in_rect([1.0, 1.0], [2.0, 2.0]), [0, 1]);
         assert_eq!(tree.count_in_rect([1.0, 1.0], [2.0, 2.0]), 2);
+    }
+
+    #[test]
+    fn k_nearest_matches_brute_force_distances() {
+        let points = random_points(300, 0x9E37_79B9_7F4A_7C15);
+        let tree = KdTree::new(points.clone()).unwrap();
+        for query in random_points(40, 0x2545_F491_4F6C_DD1D) {
+            let found = tree.k_nearest(query, 5);
+            let mut all: Vec<f64> = points.iter().map(|&p| dist_sq(p, query)).collect();
+            all.sort_by(f64::total_cmp);
+            all.truncate(5);
+            let got: Vec<f64> = found.iter().map(|&i| dist_sq(points[i], query)).collect();
+            assert_eq!(got, all);
+        }
+    }
+
+    #[test]
+    fn k_nearest_handles_small_k_and_short_trees() {
+        let tree = KdTree::new(vec![[0.0, 0.0], [4.0, 0.0]]).unwrap();
+        assert!(tree.k_nearest([1.0, 0.0], 0).is_empty());
+        assert_eq!(tree.k_nearest([1.0, 0.0], 5), [0, 1]);
+        assert_eq!(tree.k_nearest([3.0, 0.0], 1), [1]);
+        assert!(tree.k_nearest([f64::NAN, 0.0], 2).is_empty());
     }
 }
