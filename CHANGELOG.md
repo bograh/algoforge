@@ -135,3 +135,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `math::matrix_fibonacci`: Fibonacci by matrix exponentiation
 - `numeric::matrix_inverse`: Matrix inverse
 - `dp::subset_sum`: Subset sum
+- `collections::skip_list`: Skip list
