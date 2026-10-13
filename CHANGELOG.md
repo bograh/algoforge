@@ -202,3 +202,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `geometry::haversine`: Haversine distance
 - `strings::word_frequency`: Word frequency
 - `cipher::crc32`: CRC-32 checksum
+- `math::perfect_number`: Perfect numbers
