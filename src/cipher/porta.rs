@@ -1,4 +1,12 @@
 //! Porta cipher.
+//!
+//! A polyalphabetic cipher from 1563. Key letters are grouped in pairs (AB, CD,
+//! ..., YZ), giving 13 alphabets. Each alphabet swaps the two halves of the
+//! alphabet with a shift, so encryption and decryption are the same operation.
+//! The alphabet for each letter is chosen by cycling through the key.
+//!
+//! - Time: O(n + k) for a text of n letters and key of k letters
+//! - Space: O(n) for the output, plus a fixed 13 x 26 table
 
 /// Maps a plain letter index `p` (0..26) under key pair `k` (0..13).
 ///
@@ -27,6 +35,14 @@ fn tableau() -> [[u8; 26]; 13] {
 ///
 /// Returns `None` if `key` is empty or contains a non-letter. The output is upper-case
 /// and non-letters in `text` are dropped.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::cipher::porta::encrypt;
+///
+/// assert_eq!(encrypt("ABC", "A").as_deref(), Some("NOP"));
+/// ```
 pub fn encrypt(text: &str, key: &str) -> Option<String> {
     let key = key.to_ascii_uppercase();
     if key.is_empty() || !key.bytes().all(|b| b.is_ascii_uppercase()) {
@@ -47,6 +63,14 @@ pub fn encrypt(text: &str, key: &str) -> Option<String> {
 
 /// Decrypts `text` with the Porta cipher. The cipher is its own inverse, so this is
 /// the same operation as [`encrypt`].
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::cipher::porta::decrypt;
+///
+/// assert_eq!(decrypt("NOP", "A").as_deref(), Some("ABC"));
+/// ```
 pub fn decrypt(text: &str, key: &str) -> Option<String> {
     encrypt(text, key)
 }
