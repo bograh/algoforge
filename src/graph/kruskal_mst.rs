@@ -68,3 +68,41 @@ impl DisjointSet {
         true
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn finds_minimum_total_weight() {
+        let edges = [(0, 1, 1), (1, 2, 2), (2, 3, 3), (0, 3, 10), (0, 2, 5)];
+        let (total, tree) = kruskal_mst(4, &edges).unwrap();
+        assert_eq!(total, 6);
+        assert_eq!(tree.len(), 3);
+    }
+
+    #[test]
+    fn skips_edges_that_form_cycles() {
+        // Triangle with equal weights: exactly two edges are kept.
+        let edges = [(0, 1, 5), (1, 2, 5), (2, 0, 5)];
+        let (total, tree) = kruskal_mst(3, &edges).unwrap();
+        assert_eq!(total, 10);
+        assert_eq!(tree.len(), 2);
+    }
+
+    #[test]
+    fn disconnected_graph_has_no_spanning_tree() {
+        assert_eq!(kruskal_mst(4, &[(0, 1, 1), (2, 3, 1)]), None);
+    }
+
+    #[test]
+    fn trivial_graphs() {
+        assert_eq!(kruskal_mst(0, &[]), Some((0, vec![])));
+        assert_eq!(kruskal_mst(1, &[]), Some((0, vec![])));
+    }
+
+    #[test]
+    fn invalid_endpoint_is_rejected() {
+        assert_eq!(kruskal_mst(2, &[(0, 2, 1)]), None);
+    }
+}
