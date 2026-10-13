@@ -6,6 +6,19 @@ pub fn tree_sort<T: Ord>(data: &mut [T]) {
     apply_order(data, &order);
 }
 
+/// Sorts a slice in ascending order by a key extracted from each element.
+///
+/// Keys are computed once per element. Elements with equal keys keep their order.
+pub fn tree_sort_by_key<T, K, F>(data: &mut [T], mut key: F)
+where
+    K: Ord,
+    F: FnMut(&T) -> K,
+{
+    let keys: Vec<K> = data.iter().map(&mut key).collect();
+    let order = tree_order(data.len(), |a, b| keys[a] < keys[b]);
+    apply_order(data, &order);
+}
+
 /// A binary search tree node. `index` refers to an element of the input.
 struct Node {
     index: usize,
@@ -141,5 +154,19 @@ mod tests {
         expected.sort();
         tree_sort(&mut v);
         assert_eq!(v, expected);
+    }
+
+    #[test]
+    fn by_key_is_stable() {
+        let mut v = vec![(2, 'a'), (1, 'b'), (2, 'c'), (1, 'd')];
+        tree_sort_by_key(&mut v, |p| p.0);
+        assert_eq!(v, [(1, 'b'), (1, 'd'), (2, 'a'), (2, 'c')]);
+    }
+
+    #[test]
+    fn by_key_sorts_descending_with_reversed_key() {
+        let mut v = vec![3, 9, 1];
+        tree_sort_by_key(&mut v, |x| std::cmp::Reverse(*x));
+        assert_eq!(v, [9, 3, 1]);
     }
 }
