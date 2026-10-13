@@ -1,4 +1,17 @@
 //! Sparse vector.
+//!
+//! A vector whose zero entries are not stored. The non-zero entries live in a
+//! `Vec` of `(index, value)` pairs kept sorted by index, and a zero value is
+//! never stored. Lookups binary-search that list, and `add` and `dot` walk two
+//! sorted lists side by side, so the cost depends on how many entries are
+//! non-zero rather than on the dimension.
+//!
+//! - `get` and `set`: O(log nnz) to find an entry; `set` also shifts the list
+//!   to insert or remove, which is O(nnz)
+//! - `add` and `dot`: O(nnz(a) + nnz(b))
+//! - `from_entries`: O(k log k) for k input pairs
+//! - Space: O(nnz)
+//! - Results that overflow `i64` are reported as `None`
 
 use std::cmp::Ordering;
 
@@ -6,6 +19,19 @@ use std::cmp::Ordering;
 ///
 /// Entries are kept sorted by index and zero values are never stored, so two
 /// vectors are equal exactly when they have the same dimension and values.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::collections::sparse_vector::SparseVector;
+///
+/// let mut v = SparseVector::with_dimension(1_000);
+/// v.set(3, 4);
+/// v.set(999, -2);
+/// assert_eq!(v.nnz(), 2);
+/// assert_eq!(v.get(3), Some(4));
+/// assert_eq!(v.get(4), Some(0));
+/// ```
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SparseVector {
     dimension: usize,
@@ -25,6 +51,17 @@ impl SparseVector {
     ///
     /// Repeated indices are summed and entries that end up zero are dropped.
     /// Returns `None` if an index is out of range or a sum overflows.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use algoforge::collections::sparse_vector::SparseVector;
+    ///
+    /// let v = SparseVector::from_entries(5, [(2, 1), (2, 4), (0, 3)]).unwrap();
+    /// assert_eq!(v.get(2), Some(5));
+    /// assert_eq!(v.nnz(), 2);
+    /// assert!(SparseVector::from_entries(5, [(5, 1)]).is_none());
+    /// ```
     pub fn from_entries<I>(dimension: usize, entries: I) -> Option<Self>
     where
         I: IntoIterator<Item = (usize, i64)>,
@@ -92,6 +129,19 @@ impl SparseVector {
     }
 
     /// Returns the element-wise sum, or `None` if the dimensions differ or a sum overflows.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use algoforge::collections::sparse_vector::SparseVector;
+    ///
+    /// let a = SparseVector::from_entries(4, [(0, 1), (2, 2)]).unwrap();
+    /// let b = SparseVector::from_entries(4, [(2, -2), (3, 5)]).unwrap();
+    /// let sum = a.add(&b).unwrap();
+    /// assert_eq!(sum.nnz(), 2);
+    /// assert_eq!(sum.get(2), Some(0));
+    /// assert_eq!(sum.get(3), Some(5));
+    /// ```
     pub fn add(&self, other: &Self) -> Option<Self> {
         if self.dimension != other.dimension {
             return None;
@@ -138,6 +188,16 @@ impl SparseVector {
     }
 
     /// Returns the dot product, or `None` if the dimensions differ or the result overflows.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use algoforge::collections::sparse_vector::SparseVector;
+    ///
+    /// let a = SparseVector::from_entries(4, [(1, 2), (3, 5)]).unwrap();
+    /// let b = SparseVector::from_entries(4, [(3, 3)]).unwrap();
+    /// assert_eq!(a.dot(&b), Some(15));
+    /// ```
     pub fn dot(&self, other: &Self) -> Option<i64> {
         if self.dimension != other.dimension {
             return None;
