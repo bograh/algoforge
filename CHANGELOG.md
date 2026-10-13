@@ -130,3 +130,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `searching::median_of_medians`: Median of medians
 - `graph::kruskal_mst`: Kruskal's minimum spanning tree
 - `geometry::line_intersection`: Line intersection
+- `strings::longest_common_substring`: Longest common substring
