@@ -1,4 +1,18 @@
 //! AVL tree.
+//!
+//! An AVL tree is a binary search tree in which the heights of the two subtrees
+//! of any node differ by at most one. Each node stores its own height, so the
+//! balance of a node is known without walking its subtrees. After an insert or a
+//! removal, the operation walks back up the search path and recomputes heights.
+//! Any node whose balance factor reaches +2 or -2 is repaired with one rotation
+//! (left-left or right-right) or two (left-right or right-left).
+//!
+//! Because of the balance rule, a tree with n entries has height at most about
+//! 1.44 log2(n), which keeps every operation logarithmic even for sorted input.
+//!
+//! - `insert`, `get`, `contains_key`, `remove`: O(log n)
+//! - `iter`: O(n) total, with an explicit stack
+//! - Space: O(n) for the nodes plus O(log n) recursion depth
 
 use std::cmp::Ordering;
 
@@ -49,6 +63,19 @@ impl<K: Ord, V> AvlTree<K, V> {
     }
 
     /// Inserts `value` under `key`, returning the previous value if the key existed.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use algoforge::collections::avl_tree::AvlTree;
+    ///
+    /// let mut tree = AvlTree::new();
+    /// for key in 1..=7 {
+    ///     tree.insert(key, ());
+    /// }
+    /// // Sorted inserts would give a chain of height 7; rebalancing keeps it at 3.
+    /// assert_eq!(tree.height(), 3);
+    /// ```
     pub fn insert(&mut self, key: K, value: V) -> Option<V> {
         let (root, previous) = insert_node(self.root.take(), key, value);
         self.root = Some(root);
@@ -93,6 +120,18 @@ impl<K: Ord, V> AvlTree<K, V> {
     }
 
     /// Iterates over the entries in ascending key order.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use algoforge::collections::avl_tree::AvlTree;
+    ///
+    /// let mut tree = AvlTree::new();
+    /// tree.insert(2, 'b');
+    /// tree.insert(1, 'a');
+    /// let keys: Vec<i32> = tree.iter().map(|(k, _)| *k).collect();
+    /// assert_eq!(keys, [1, 2]);
+    /// ```
     pub fn iter(&self) -> Iter<'_, K, V> {
         let mut iter = Iter { stack: Vec::new() };
         iter.push_left_spine(self.root.as_deref());
