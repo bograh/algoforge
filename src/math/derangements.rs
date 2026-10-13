@@ -1,7 +1,23 @@
 //! Derangements.
+//!
+//! A derangement is a permutation with no fixed point, so no element stays in its
+//! own position. The counts satisfy D(n) = (n - 1) * (D(n - 1) + D(n - 2)), which
+//! gives roughly n!/e. Listing uses a backtracking search that skips the value
+//! equal to each position, so no branch is spent on a fixed point.
+//!
+//! - Count time: O(n), space: O(1)
+//! - Listing time: O(n * D(n)) for the output, space: O(n) for the search state
 
 /// Counts the derangements of `n`: permutations of `0..n` with no fixed point.
 /// Returns `None` if the count does not fit in a `u64`.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::math::derangements::count;
+///
+/// assert_eq!(count(4), Some(9));
+/// ```
 pub fn count(n: usize) -> Option<u64> {
     count_u128(n).and_then(|value| u64::try_from(value).ok())
 }
@@ -24,6 +40,14 @@ pub fn count_u128(n: usize) -> Option<u128> {
 }
 
 /// Lists every derangement of `0..n`, where entry `i` is the image of `i`.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::math::derangements::derangements;
+///
+/// assert_eq!(derangements(3), vec![vec![1, 2, 0], vec![2, 0, 1]]);
+/// ```
 pub fn derangements(n: usize) -> Vec<Vec<usize>> {
     let mut out = Vec::new();
     let mut used = vec![false; n];
