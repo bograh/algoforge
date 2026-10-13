@@ -164,6 +164,7 @@
 - [`base32`](../src/cipher/base32.rs): RFC 4648 Base32 encoding and decoding with padding, linear time and a 8/5 size expansion.
 - [`base64`](../src/cipher/base64.rs): RFC 4648 standard Base64 encoding and decoding with padding, linear time and a 4/3 size expansion.
 - [`beaufort`](../src/cipher/beaufort.rs): Reciprocal polyalphabetic substitution C = K - P mod 26 over a repeating key, self-inverse, in O(n) time.
+- [`bifid`](../src/cipher/bifid.rs): Polybius-square cipher that mixes row and column coordinates across the message; O(n) time and space.
 - [`caesar`](../src/cipher/caesar.rs): Shifts ASCII letters by a fixed amount modulo 26, with decryption and brute-force search, in O(n) time.
 - [`columnar_transposition`](../src/cipher/columnar_transposition.rs): Keyed transposition that writes text in rows under a key and reads the columns in alphabetical key order, O(n) time for a key of length k.
 - [`crc32`](../src/cipher/crc32.rs): IEEE 802.3 CRC-32 with the reflected polynomial 0xEDB88320, bitwise then table-driven, O(n) time and O(1) state.
