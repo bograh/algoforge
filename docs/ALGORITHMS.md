@@ -56,6 +56,8 @@
 
 ## cipher
 
+- [`caesar`](../src/cipher/caesar.rs): Shifts ASCII letters by a fixed amount modulo 26, with decryption and brute-force search, in O(n) time.
+
 ## math
 
 - [`euler_totient`](../src/math/euler_totient.rs): Euler's totient by trial-division factorisation in O(sqrt(n)) time, plus a sieve that tabulates phi up to a limit in O(limit log log limit).
