@@ -1,7 +1,26 @@
 //! Bit set.
-
+//!
+//! A bit set stores membership of `0..capacity` as one bit per index, packed into
+//! `u64` words. Insert, remove and lookup touch a single word. Counting uses the
+//! hardware popcount per word.
+//!
+//! - Time: O(1) for `set`, `clear` and `get`; O(capacity / 64) for `count_ones`;
+//!   O(capacity / 64 + k) to list `k` members
+//! - Space: O(capacity / 64) words
 /// A fixed-capacity set of indices `0..capacity`, stored as packed 64-bit words.
 #[derive(Debug, Clone, PartialEq, Eq)]
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::bits::bit_set::BitSet;
+///
+/// let mut s = BitSet::new(100);
+/// s.set(42);
+/// s.set(99);
+/// assert_eq!(s.get(42), Some(true));
+/// assert_eq!(s.count_ones(), 2);
+/// ```
 pub struct BitSet {
     words: Vec<u64>,
     capacity: usize,
@@ -53,6 +72,17 @@ impl BitSet {
     }
 
     /// Iterates over the indices in the set, in increasing order.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use algoforge::bits::bit_set::BitSet;
+    ///
+    /// let mut s = BitSet::new(70);
+    /// s.set(69);
+    /// s.set(3);
+    /// assert_eq!(s.iter_ones().collect::<Vec<_>>(), [3, 69]);
+    /// ```
     pub fn iter_ones(&self) -> impl Iterator<Item = usize> + '_ {
         self.words.iter().enumerate().flat_map(|(w, &word)| {
             let mut bits = word;
