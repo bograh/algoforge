@@ -1,6 +1,7 @@
 //! String processing and pattern matching.
 
 pub mod aho_corasick;
+pub mod anagram;
 pub mod boyer_moore_horspool;
 pub mod damerau_levenshtein;
 pub mod hamming_str;
