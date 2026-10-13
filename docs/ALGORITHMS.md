@@ -81,6 +81,7 @@
 - [`circumcircle`](../src/geometry/circumcircle.rs): Circle through three points via the determinant formula, with a scale-aware degeneracy check, O(1).
 - [`closest_pair`](../src/geometry/closest_pair.rs): Minimum distance between any two points via divide and conquer on x-sorted input, O(n log n).
 - [`graham_scan`](../src/geometry/graham_scan.rs): Convex hull by sorting around the lowest point and a stack walk, in O(n log n) time.
+- [`heron_triangle_area`](../src/geometry/heron_triangle_area.rs): Area of a triangle from its three sides via Heron's formula, in O(1) time.
 - [`is_convex_polygon`](../src/geometry/is_convex_polygon.rs): Checks whether a polygon's vertices turn one way and wind once, in O(n) time.
 - [`jarvis_march`](../src/geometry/jarvis_march.rs): Gift wrapping convex hull that walks hull vertices one at a time, O(nh) time where h is the hull size.
 - [`line_intersection`](../src/geometry/line_intersection.rs): Intersection of two infinite lines or closed segments using parametric form with a relative parallel tolerance, O(1).
