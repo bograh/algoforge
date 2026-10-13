@@ -1,4 +1,12 @@
 //! Prefix tree (trie) of words.
+//!
+//! Each node represents a prefix and has one child per next character, so words
+//! that share a prefix share nodes. A flag on each node marks where an inserted
+//! word ends, which lets prefixes and whole words be distinguished. Children are
+//! kept in a `BTreeMap`, so enumeration yields words in sorted order.
+//!
+//! - Insert and lookup: O(L) for a word of length L (times log of the alphabet)
+//! - Space: O(total characters) in the worst case
 
 use std::collections::BTreeMap;
 
@@ -31,6 +39,17 @@ impl Trie {
     }
 
     /// Returns `true` when `word` was inserted.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use algoforge::strings::trie::Trie;
+    ///
+    /// let mut trie = Trie::new();
+    /// trie.insert("car");
+    /// assert!(trie.contains("car"));
+    /// assert!(!trie.contains("ca"));
+    /// ```
     pub fn contains(&self, word: &str) -> bool {
         self.find(word).is_some_and(|node| node.is_word)
     }
@@ -41,6 +60,17 @@ impl Trie {
     }
 
     /// Returns every inserted word that starts with `prefix`, in sorted order.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use algoforge::strings::trie::Trie;
+    ///
+    /// let mut trie = Trie::new();
+    /// trie.insert("care");
+    /// trie.insert("car");
+    /// assert_eq!(trie.words_with_prefix("car"), ["car", "care"]);
+    /// ```
     pub fn words_with_prefix(&self, prefix: &str) -> Vec<String> {
         let mut words = Vec::new();
         if let Some(node) = self.find(prefix) {
