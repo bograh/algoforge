@@ -176,3 +176,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `numeric::runge_kutta`: Runge-Kutta 4
 - `dp::max_product_subarray`: Maximum product subarray
 - `collections::fenwick_tree`: Fenwick tree
+- `sorting::comb_sort`: Comb sort
