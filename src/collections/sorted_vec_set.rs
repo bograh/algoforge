@@ -1,8 +1,32 @@
-//! Sorted vector set.
+//! An ordered set of unique values, kept in a sorted `Vec`.
+//!
+//! The values live in a `Vec` in ascending order with no duplicates. Lookups
+//! use binary search. Inserts and removes find their position with binary
+//! search, then shift the tail of the vector to make room. Set operations walk
+//! both sorted inputs together in a single merge pass, so they never need a
+//! hash or a comparison sort.
+//!
+//! - Contains, insert position and remove position: O(log n) comparisons
+//! - Insert and remove: O(n) element moves in the worst case
+//! - Union, intersection and difference: O(n + m) comparisons
+//! - Construction from an iterator: O(n log n) for the sort
+//! - Space: O(n)
 
 use std::cmp::Ordering;
 
 /// An ordered set of unique values, backed by a sorted `Vec`.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::collections::sorted_vec_set::SortedVecSet;
+///
+/// let mut set = SortedVecSet::new();
+/// assert!(set.insert(5));
+/// assert!(set.insert(2));
+/// assert!(!set.insert(5));
+/// assert_eq!(set.iter().copied().collect::<Vec<i32>>(), [2, 5]);
+/// ```
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SortedVecSet<T> {
     items: Vec<T>,
@@ -15,6 +39,17 @@ impl<T: Ord> SortedVecSet<T> {
     }
 
     /// Adds `value`. Returns `false` if an equal value was already present.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use algoforge::collections::sorted_vec_set::SortedVecSet;
+    ///
+    /// let mut set = SortedVecSet::from(vec![1, 3]);
+    /// assert!(set.insert(2));
+    /// assert!(!set.insert(3));
+    /// assert_eq!(set.len(), 3);
+    /// ```
     pub fn insert(&mut self, value: T) -> bool {
         match self.items.binary_search(&value) {
             Ok(_) => false,
@@ -42,6 +77,8 @@ impl<T: Ord> SortedVecSet<T> {
     }
 
     /// Removes and returns the smallest value.
+    ///
+    /// This shifts the remaining values, so it costs O(n).
     pub fn pop_first(&mut self) -> Option<T> {
         if self.items.is_empty() {
             return None;
@@ -49,7 +86,7 @@ impl<T: Ord> SortedVecSet<T> {
         Some(self.items.remove(0))
     }
 
-    /// Removes and returns the largest value.
+    /// Removes and returns the largest value in O(1).
     pub fn pop_last(&mut self) -> Option<T> {
         self.items.pop()
     }
