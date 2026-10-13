@@ -2,29 +2,36 @@
 
 use std::cmp::Ordering;
 
-/// Returns the index of an element equal to `target` in a slice sorted ascending.
-pub fn exponential_search<T: Ord>(data: &[T], target: &T) -> Option<usize> {
+/// Like [`exponential_search`], but `cmp(x)` gives the ordering of element `x`
+/// relative to the target.
+pub fn exponential_search_by<T, F>(data: &[T], mut cmp: F) -> Option<usize>
+where
+    F: FnMut(&T) -> Ordering,
+{
     let n = data.len();
     if n == 0 {
         return None;
     }
-    // Double the probe until it reaches an element that is not less than target.
     let mut bound = 1;
-    while bound < n && data[bound] < *target {
+    while bound < n && cmp(&data[bound]) == Ordering::Less {
         bound *= 2;
     }
-    // Index bound / 2 was already below target, so any match is in this window.
     let mut lo = bound / 2;
     let mut hi = bound.min(n - 1) + 1;
     while lo < hi {
         let mid = lo + (hi - lo) / 2;
-        match data[mid].cmp(target) {
+        match cmp(&data[mid]) {
             Ordering::Less => lo = mid + 1,
             Ordering::Greater => hi = mid,
             Ordering::Equal => return Some(mid),
         }
     }
     None
+}
+
+/// Returns the index of an element equal to `target` in a slice sorted ascending.
+pub fn exponential_search<T: Ord>(data: &[T], target: &T) -> Option<usize> {
+    exponential_search_by(data, |x| x.cmp(target))
 }
 
 #[cfg(test)]
@@ -60,5 +67,11 @@ mod tests {
         let v = [1, 5, 5, 5, 5, 9];
         let i = exponential_search(&v, &5).expect("5 is present");
         assert_eq!(v[i], 5);
+    }
+    #[test]
+    fn by_comparator_searches_descending_data() {
+        let desc = [100, 80, 60, 40, 20, 10];
+        assert_eq!(exponential_search_by(&desc, |x| 60.cmp(x)), Some(2));
+        assert_eq!(exponential_search_by(&desc, |x| 55.cmp(x)), None);
     }
 }
