@@ -231,3 +231,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `strings::regex_match`: Regex matching
 - `cipher::luhn`: Luhn checksum
 - `math::roman_numerals`: Roman numerals
+- `numeric::exponential_smoothing`: Exponential smoothing
