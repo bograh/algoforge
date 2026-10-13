@@ -14,6 +14,19 @@ pub fn max_loot(values: &[u64]) -> u64 {
     taken.max(skipped)
 }
 
+/// Returns the largest total when the houses form a ring, so the first and last
+/// houses are also neighbours.
+///
+/// Either the first house or the last house must be skipped, so the answer is
+/// the better of the two linear problems that remain.
+pub fn max_loot_circular(values: &[u64]) -> u64 {
+    match values {
+        [] => 0,
+        [only] => *only,
+        _ => max_loot(&values[1..]).max(max_loot(&values[..values.len() - 1])),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -43,5 +56,23 @@ mod tests {
     #[test]
     fn equal_values_take_every_other_house() {
         assert_eq!(max_loot(&[4, 4, 4, 4, 4]), 12);
+    }
+
+    #[test]
+    fn circular_empty_and_single() {
+        assert_eq!(max_loot_circular(&[]), 0);
+        assert_eq!(max_loot_circular(&[7]), 7);
+    }
+
+    #[test]
+    fn circular_first_and_last_are_neighbours() {
+        // Robbing both ends (2 + 2) is not allowed in a ring.
+        assert_eq!(max_loot_circular(&[2, 3, 2]), 3);
+        assert_eq!(max_loot_circular(&[1, 2, 3, 1]), 4);
+    }
+
+    #[test]
+    fn circular_can_take_both_ends_when_not_adjacent() {
+        assert_eq!(max_loot_circular(&[200, 3, 140, 20, 10]), 340);
     }
 }
