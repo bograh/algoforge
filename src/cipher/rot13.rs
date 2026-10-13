@@ -1,6 +1,28 @@
 //! ROT13 letter rotation.
+//!
+//! ROT13 rotates each ASCII letter by 13 places in a 26 letter alphabet. Since
+//! `13 + 13 = 26`, the rotation is its own inverse: the same function
+//! encrypts and decrypts. It is used to hide spoilers and punchlines, not for
+//! security, because anyone can apply it again.
+//!
+//! Only `a` to `z` and `A` to `Z` change. Digits, punctuation and non-ASCII
+//! characters pass through. [`rot13`] works on `&str` and returns a new
+//! `String`. [`rot13_in_place`] works on bytes and allocates nothing. Both
+//! give the same result on ASCII input.
+//!
+//! - Time: O(n) in the length of the input
+//! - Space: O(n) for [`rot13`], O(1) for [`rot13_in_place`]
 
 /// Rotates each ASCII letter by 13 places. Applying it twice gives the input back.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::cipher::rot13::rot13;
+///
+/// assert_eq!(rot13("Hello, World!"), "Uryyb, Jbeyq!");
+/// assert_eq!(rot13(&rot13("round trip")), "round trip");
+/// ```
 pub fn rot13(text: &str) -> String {
     text.chars()
         .map(|c| match c {
@@ -15,6 +37,16 @@ pub fn rot13(text: &str) -> String {
 ///
 /// Bytes outside `a-z` and `A-Z` are left unchanged, so UTF-8 sequences
 /// survive intact.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::cipher::rot13::rot13_in_place;
+///
+/// let mut buf = *b"Uryyb";
+/// rot13_in_place(&mut buf);
+/// assert_eq!(&buf, b"Hello");
+/// ```
 pub fn rot13_in_place(bytes: &mut [u8]) {
     for b in bytes.iter_mut() {
         *b = match *b {
