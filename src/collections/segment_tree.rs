@@ -1,6 +1,33 @@
 //! Segment tree.
+//!
+//! A segment tree answers range queries over a sequence in logarithmic time by
+//! keeping the combination of every aligned block of values. The tree is stored
+//! in a flat `Vec` in bottom-up layout: the leaves occupy `n..2n` and node `i`
+//! covers its children `2i` and `2i + 1`. A query walks up from both ends of the
+//! range, taking at most two nodes per level, and an update rewrites the path
+//! from one leaf up to the root.
+//!
+//! The combine function must be associative. It does not need to be commutative,
+//! because query results keep the left-to-right order of the input.
+//!
+//! - Build: O(n)
+//! - Point update: O(log n)
+//! - Range query: O(log n)
+//! - Space: O(n)
 
 /// A segment tree over `T` that answers range queries with an associative `combine`.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::collections::segment_tree::SegmentTree;
+///
+/// let mut tree = SegmentTree::new(&[5, 2, 8, 1], |a: &i32, b: &i32| (*a).min(*b));
+/// assert_eq!(tree.query(0, 3), Some(2));
+/// tree.update(1, 9);
+/// assert_eq!(tree.query(0, 3), Some(5));
+/// assert_eq!(tree.query(2, 2), None);
+/// ```
 ///
 /// Stored bottom-up in a flat `Vec`: the leaves sit at `n..2n` and each internal node `i`
 /// holds the combination of its children `2i` and `2i + 1`.
@@ -70,6 +97,16 @@ impl<T: Clone, F: Fn(&T, &T) -> T> SegmentTree<T, F> {
 
     /// Combines the values in `start..end`, or returns `None` if the range is empty or
     /// extends past the end of the tree.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use algoforge::collections::segment_tree::SegmentTree;
+    ///
+    /// let tree = SegmentTree::new(&[1, 2, 3, 4], |a: &i32, b: &i32| a + b);
+    /// assert_eq!(tree.query(1, 4), Some(9));
+    /// assert_eq!(tree.query(4, 4), None);
+    /// ```
     pub fn query(&self, start: usize, end: usize) -> Option<T> {
         if start >= end || end > self.n {
             return None;
