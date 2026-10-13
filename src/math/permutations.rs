@@ -27,3 +27,43 @@ pub fn permutations<T: Clone>(items: &[T]) -> Vec<Vec<T>> {
     }
     out
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn empty_input_has_one_empty_permutation() {
+        let empty: Vec<i32> = Vec::new();
+        assert_eq!(permutations(&empty), vec![Vec::<i32>::new()]);
+    }
+
+    #[test]
+    fn counts_are_factorials() {
+        let factorials = [1, 1, 2, 6, 24, 120];
+        for (n, &f) in factorials.iter().enumerate() {
+            let items: Vec<usize> = (0..n).collect();
+            assert_eq!(permutations(&items).len(), f, "{n}!");
+        }
+    }
+
+    #[test]
+    fn every_result_is_distinct_and_complete() {
+        let mut perms = permutations(&[1, 2, 3, 4]);
+        perms.sort();
+        perms.dedup();
+        assert_eq!(perms.len(), 24);
+        for p in &perms {
+            let mut sorted = p.clone();
+            sorted.sort();
+            assert_eq!(sorted, [1, 2, 3, 4]);
+        }
+    }
+
+    #[test]
+    fn works_with_non_copy_items() {
+        let perms = permutations(&["a".to_string(), "b".to_string()]);
+        assert_eq!(perms.len(), 2);
+        assert!(perms.contains(&vec!["b".to_string(), "a".to_string()]));
+    }
+}
