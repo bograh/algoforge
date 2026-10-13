@@ -5,6 +5,11 @@ pub fn is_power_of_two(x: u64) -> bool {
     x != 0 && (x & (x - 1)) == 0
 }
 
+/// Returns `true` if `x` is a power of four (1, 4, 16, ...).
+pub fn is_power_of_four(x: u64) -> bool {
+    is_power_of_two(x) && x.trailing_zeros() % 2 == 0
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -39,5 +44,13 @@ mod tests {
         for x in [3u64, 6, 12, 1000, 0x5555_5555_5555_5555] {
             assert!(!is_power_of_two(x), "x = {x}");
         }
+    }
+    #[test]
+    fn power_of_four_exponents_are_even() {
+        for k in 0..64 {
+            assert_eq!(is_power_of_four(1u64 << k), k % 2 == 0, "k = {k}");
+        }
+        assert!(!is_power_of_four(0));
+        assert!(!is_power_of_four(6));
     }
 }
