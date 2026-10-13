@@ -154,3 +154,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `cipher::hex`: Hexadecimal encoding
 - `math::catalan`: Catalan numbers
 - `numeric::horner`: Horner's method
+- `dp::word_break`: Word break
