@@ -28,7 +28,9 @@ pub fn from_base(s: &str, base: u32) -> Option<u64> {
     let mut n = 0u64;
     for c in s.chars() {
         let digit = c.to_digit(base)?;
-        n = n * u64::from(base) + u64::from(digit);
+        n = n
+            .checked_mul(u64::from(base))?
+            .checked_add(u64::from(digit))?;
     }
     Some(n)
 }
@@ -59,6 +61,13 @@ mod tests {
         assert_eq!(from_base("FF", 16), Some(255));
         assert_eq!(from_base("1010", 2), Some(10));
         assert_eq!(from_base("Z", 36), Some(35));
+    }
+
+    #[test]
+    fn overflow_is_reported_as_none() {
+        assert_eq!(from_base("ffffffffffffffff", 16), Some(u64::MAX));
+        assert_eq!(from_base("10000000000000000", 16), None);
+        assert_eq!(from_base("zzzzzzzzzzzzz", 36), None);
     }
 
     #[test]
