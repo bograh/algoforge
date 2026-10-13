@@ -99,6 +99,7 @@
 - [`matrix`](../src/numeric/matrix.rs): Dense row-major matrix type with shape-checked multiplication, transpose and fast exponentiation; O(m k n) per product, O(log e) products for a power.
 - [`newton_raphson`](../src/numeric/newton_raphson.rs): Finds a root of a differentiable function by following tangent lines; quadratic convergence near simple roots, O(k) evaluations.
 - [`secant`](../src/numeric/secant.rs): Derivative-free root finder that replaces Newton's slope with a secant through the last two iterates; superlinear convergence, O(k) evaluations.
+- [`trapezoidal`](../src/numeric/trapezoidal.rs): Numerical integration by joining samples with straight chords; O(h^2) error, O(n) evaluations.
 - [`variance`](../src/numeric/variance.rs): Population and sample variance computed in one pass with Welford's update, O(n) time and O(1) space.
 
 ## dp
