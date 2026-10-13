@@ -1,9 +1,22 @@
 //! Reverse bits.
 //!
-//! Reverses the bit order of a 32-bit word. Each step swaps neighbouring groups
-//! of bits of growing size: single bits, then pairs, nibbles, bytes and halves.
-
+//! Bit reversal appears in FFT index permutations and some hashing and coding
+//! schemes. A naive loop moves one bit per iteration. The mask-and-swap method
+//! exchanges bits in parallel: each stage swaps the two halves of every group, so
+//! five stages reverse 32 bits.
+//!
+//! - Time: O(log w) for a w-bit word (5 stages), O(w) for the loop
+//! - Space: O(1)
 /// Returns `x` with its 32 bits in reverse order.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::bits::reverse_bits::reverse_bits;
+///
+/// assert_eq!(reverse_bits(1), 0x8000_0000);
+/// assert_eq!(reverse_bits(reverse_bits(42)), 42);
+/// ```
 pub fn reverse_bits(x: u32) -> u32 {
     let x = ((x >> 1) & 0x5555_5555) | ((x & 0x5555_5555) << 1);
     let x = ((x >> 2) & 0x3333_3333) | ((x & 0x3333_3333) << 2);
