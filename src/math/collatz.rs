@@ -1,9 +1,31 @@
 //! Collatz sequence.
+//!
+//! The Collatz map sends an even `n` to `n / 2` and an odd `n` to `3n + 1`.
+//! The conjecture that every positive start eventually reaches 1 is unproven,
+//! but for any number that does reach 1, the number of steps is easy to count
+//! by iterating the map.
+//!
+//! The step count is returned as `Option<u32>`: `None` for `0`, which the map
+//! never reaches 1 from, and for any trajectory whose intermediate value would
+//! overflow `u64`.
+//!
+//! - Time: O(steps) per call, which is small for practical inputs
+//! - Space: O(1)
 
 /// Returns the number of steps for `n` to reach 1 under the Collatz map, or `None` for `0`.
 ///
 /// The map sends an even `n` to `n / 2` and an odd `n` to `3n + 1`. Returns
 /// `None` as well if an intermediate value would not fit in a `u64`.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::math::collatz::collatz_steps;
+///
+/// assert_eq!(collatz_steps(6), Some(8));
+/// assert_eq!(collatz_steps(27), Some(111));
+/// assert_eq!(collatz_steps(0), None);
+/// ```
 pub fn collatz_steps(mut n: u64) -> Option<u32> {
     if n == 0 {
         return None;
