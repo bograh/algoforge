@@ -44,3 +44,41 @@ pub fn mean(values: &[f64]) -> Option<f64> {
     }
     Some(sum(values) / values.len() as f64)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn close(a: f64, b: f64) -> bool {
+        (a - b).abs() < 1e-9
+    }
+
+    #[test]
+    fn empty_input() {
+        assert_eq!(sum(&[]), 0.0);
+        assert_eq!(mean(&[]), None);
+    }
+
+    #[test]
+    fn exact_small_sums() {
+        assert!(close(sum(&[1.0, 2.0, 3.0]), 6.0));
+        assert!(close(mean(&[1.0, 2.0, 3.0, 4.0]).unwrap(), 2.5));
+    }
+
+    #[test]
+    fn many_tenths_stay_close_to_exact() {
+        // Plain left-to-right summation drifts visibly over a million additions.
+        let values = vec![0.1; 1_000_000];
+        assert!(close(sum(&values), 100_000.0));
+    }
+
+    #[test]
+    fn running_sum_matches_slice_sum() {
+        let values = [0.25, -1.5, 3.75, 1e-3];
+        let mut acc = KahanSum::new();
+        for &v in &values {
+            acc.push(v);
+        }
+        assert!(close(acc.value(), sum(&values)));
+    }
+}
