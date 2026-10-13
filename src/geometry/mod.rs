@@ -5,6 +5,7 @@ pub mod closest_pair;
 pub mod graham_scan;
 pub mod jarvis_march;
 pub mod line_intersection;
+pub mod minimum_enclosing_circle;
 pub mod monotone_chain_hull;
 pub mod orientation;
 pub mod point;
