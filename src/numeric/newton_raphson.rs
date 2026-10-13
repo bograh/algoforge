@@ -1,9 +1,30 @@
 //! Newton-Raphson root finding.
+//!
+//! Solves `f(x) = 0` by repeatedly following the tangent line at the current
+//! iterate: `x <- x - f(x) / f'(x)`. Near a simple root the number of correct
+//! digits roughly doubles each step, but the method needs a derivative, a
+//! reasonable starting guess, and can diverge or stall for poor starts.
+//!
+//! The iteration stops when the residual `|f(x)|` or the relative step size is
+//! below `tol`. Returns `None` on a vanishing derivative, non-finite iterates,
+//! or when `max_iter` is exhausted.
+//!
+//! - Time: O(k) evaluations of `f` and `f'`, where k is the iteration count
+//! - Space: O(1)
 
 /// Finds a root of `f` starting from `x0`, using its derivative `df`.
 ///
 /// Returns `None` if the derivative vanishes, the iterates stop being finite,
 /// or the iteration does not converge within `max_iter` steps.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::numeric::newton_raphson::newton_raphson;
+///
+/// let root = newton_raphson(|x| x * x - 2.0, |x| 2.0 * x, 1.0, 1e-12, 50).unwrap();
+/// assert!((root - 2f64.sqrt()).abs() < 1e-9);
+/// ```
 pub fn newton_raphson<F, D>(mut f: F, mut df: D, x0: f64, tol: f64, max_iter: usize) -> Option<f64>
 where
     F: FnMut(f64) -> f64,
@@ -36,6 +57,16 @@ where
 
 /// Runs [`newton_raphson`] from each starting point in turn and returns the
 /// first root found, which is handy when a good initial guess is unknown.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::numeric::newton_raphson::newton_raphson_multistart;
+///
+/// // The derivative is zero at x = 0, so that start fails and x = 3 wins.
+/// let root = newton_raphson_multistart(|x| x * x - 4.0, |x| 2.0 * x, &[0.0, 3.0], 1e-12, 50);
+/// assert!((root.unwrap() - 2.0).abs() < 1e-9);
+/// ```
 pub fn newton_raphson_multistart<F, D>(
     mut f: F,
     mut df: D,
