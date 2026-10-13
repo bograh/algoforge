@@ -1,13 +1,52 @@
 //! Affine cipher over the Latin alphabet.
+//!
+//! Each letter is turned into its index `x` (`a` is 0, `z` is 25). The
+//! ciphertext index is `(a * x + b) mod 26`, and the letter at that index is
+//! written out. The shift `b` moves the alphabet and the multiplier `a`
+//! scrambles its order. The Caesar cipher is the special case `a = 1`.
+//!
+//! Decryption needs `a` to have a multiplicative inverse modulo 26. That holds
+//! exactly when `a` is coprime with 26, so the valid multipliers are 1, 3, 5,
+//! 7, 9, 11, 15, 17, 19, 21, 23 and 25. Any other `a` makes the mapping
+//! many-to-one, and [`encrypt`] and [`decrypt`] return `None` for it.
+//!
+//! Case is kept, and digits, punctuation and non-ASCII characters pass through
+//! unchanged. The inverse is found with the extended Euclidean algorithm, and
+//! the cipher still falls to frequency analysis since each letter always maps
+//! to the same letter.
+//!
+//! - Time: O(n) for the text, plus O(log 26) to find the inverse
+//! - Space: O(n) for the output string
 
-/// Encrypts letters with `x -> a*x + b (mod 26)`. Returns `None` if `a` is not coprime with 26.
+/// Encrypts letters with `x -> a*x + b (mod 26)`.
+///
+/// Returns `None` if `a` is not coprime with 26. `b` is reduced modulo 26.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::cipher::affine::encrypt;
+///
+/// assert_eq!(encrypt("AFFINECIPHER", 5, 8).as_deref(), Some("IHHWVCSWFRCP"));
+/// assert_eq!(encrypt("abc", 2, 0), None);
+/// ```
 pub fn encrypt(text: &str, a: u8, b: u8) -> Option<String> {
     mod_inverse(a)?;
     let (a, b) = (u32::from(a), u32::from(b) % 26);
     Some(map_letters(text, |x| (a * x + b) % 26))
 }
 
-/// Reverses [`encrypt`]. Returns `None` if `a` is not coprime with 26.
+/// Reverses [`encrypt`] for the same `a` and `b`.
+///
+/// Returns `None` if `a` is not coprime with 26.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::cipher::affine::decrypt;
+///
+/// assert_eq!(decrypt("IHHWVCSWFRCP", 5, 8).as_deref(), Some("AFFINECIPHER"));
+/// ```
 pub fn decrypt(text: &str, a: u8, b: u8) -> Option<String> {
     let inverse = mod_inverse(a)?;
     let b = u32::from(b) % 26;
@@ -15,6 +54,15 @@ pub fn decrypt(text: &str, a: u8, b: u8) -> Option<String> {
 }
 
 /// Returns the multiplicative inverse of `a` modulo 26, if it exists.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::cipher::affine::mod_inverse;
+///
+/// assert_eq!(mod_inverse(5), Some(21));
+/// assert_eq!(mod_inverse(4), None);
+/// ```
 pub fn mod_inverse(a: u8) -> Option<u32> {
     let (mut old_r, mut r) = (i64::from(a) % 26, 26i64);
     let (mut old_s, mut s) = (1i64, 0i64);
