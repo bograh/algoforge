@@ -1,6 +1,23 @@
 //! Pascal's triangle.
+//!
+//! Entry `k` of row `n` is the binomial coefficient `C(n, k)`, and each entry is the
+//! sum of the two entries above it. Rows are built from the previous row, so one
+//! buffer holds the current row and is updated from right to left, which keeps the
+//! old values needed for each sum.
+//!
+//! - Time: O(n^2) to build row n, O(rows^3) for the first `rows` rows
+//! - Space: O(n) for a single row
+//! - Overflow: all functions return `None` once an entry no longer fits in a `u64`
 
 /// Returns row `n` of Pascal's triangle, where row 0 is `[1]`. Returns `None` on overflow.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::math::pascal_triangle::row;
+///
+/// assert_eq!(row(4), Some(vec![1, 4, 6, 4, 1]));
+/// ```
 pub fn row(n: usize) -> Option<Vec<u64>> {
     // One buffer is updated in place, right to left, so each row needs no new allocation.
     let mut values = vec![1u64; n + 1];
@@ -18,6 +35,14 @@ pub fn triangle(rows: usize) -> Option<Vec<Vec<u64>>> {
 }
 
 /// Returns the binomial coefficient `C(n, k)`, or `None` if `k > n` or on overflow.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::math::pascal_triangle::binomial;
+///
+/// assert_eq!(binomial(5, 2), Some(10));
+/// ```
 pub fn binomial(n: usize, k: usize) -> Option<u64> {
     row(n)?.get(k).copied()
 }
