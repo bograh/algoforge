@@ -44,3 +44,40 @@ fn digit(c: char) -> Option<u8> {
         _ => Some(0),
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn standard_test_vectors() {
+        assert_eq!(soundex("Robert").as_deref(), Some("R163"));
+        assert_eq!(soundex("Rupert").as_deref(), Some("R163"));
+        assert_eq!(soundex("Rubin").as_deref(), Some("R150"));
+        assert_eq!(soundex("Tymczak").as_deref(), Some("T522"));
+        assert_eq!(soundex("Pfister").as_deref(), Some("P236"));
+    }
+
+    #[test]
+    fn h_and_w_do_not_separate_duplicates() {
+        // S and C share code 2 and are joined by H, so they collapse.
+        assert_eq!(soundex("Ashcraft").as_deref(), Some("A261"));
+    }
+
+    #[test]
+    fn short_names_are_padded_with_zeros() {
+        assert_eq!(soundex("Lee").as_deref(), Some("L000"));
+        assert_eq!(soundex("A").as_deref(), Some("A000"));
+    }
+
+    #[test]
+    fn non_letters_are_ignored() {
+        assert_eq!(soundex("O'Hara").as_deref(), Some("O600"));
+    }
+
+    #[test]
+    fn names_without_letters_have_no_code() {
+        assert_eq!(soundex(""), None);
+        assert_eq!(soundex("1234 -"), None);
+    }
+}
