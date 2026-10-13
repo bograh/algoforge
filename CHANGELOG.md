@@ -215,3 +215,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `math::collatz`: Collatz sequence
 - `numeric::xorshift`: Xorshift generator
 - `dp::longest_palindromic_subsequence`: Longest palindromic subsequence
+- `collections::open_addressing_map`: Open addressing map
