@@ -41,6 +41,29 @@ pub fn two_sat(num_vars: usize, clauses: &[(i64, i64)]) -> Result<Option<Vec<boo
     Ok(Some(assignment))
 }
 
+/// Returns `true` if `assignment` satisfies every clause.
+///
+/// Literals outside `1..=assignment.len()` never satisfy a clause, so a clause
+/// that uses one is only satisfied by its other literal.
+pub fn satisfies(clauses: &[(i64, i64)], assignment: &[bool]) -> bool {
+    clauses
+        .iter()
+        .all(|&(a, b)| literal_true(a, assignment) || literal_true(b, assignment))
+}
+
+fn literal_true(lit: i64, assignment: &[bool]) -> bool {
+    let var = lit.unsigned_abs();
+    if lit == 0 || var > assignment.len() as u64 {
+        return false;
+    }
+    let value = assignment[(var - 1) as usize];
+    if lit > 0 {
+        value
+    } else {
+        !value
+    }
+}
+
 /// Node index of a literal: variable `v` is `2v` and its negation is `2v + 1`.
 fn literal_node(lit: i64, num_vars: usize) -> Result<usize, TwoSatError> {
     let var = lit.unsigned_abs();
@@ -117,28 +140,9 @@ mod tests {
     /// Brute force over all assignments, used as the reference.
     fn brute_force_satisfiable(num_vars: usize, clauses: &[(i64, i64)]) -> bool {
         (0u32..(1 << num_vars)).any(|mask| {
-            let value = |lit: i64| {
-                let v = (mask >> (lit.unsigned_abs() - 1)) & 1 == 1;
-                if lit > 0 {
-                    v
-                } else {
-                    !v
-                }
-            };
-            clauses.iter().all(|&(a, b)| value(a) || value(b))
+            let assignment: Vec<bool> = (0..num_vars).map(|i| (mask >> i) & 1 == 1).collect();
+            satisfies(clauses, &assignment)
         })
-    }
-
-    fn satisfies(clauses: &[(i64, i64)], assignment: &[bool]) -> bool {
-        let value = |lit: i64| {
-            let v = assignment[lit.unsigned_abs() as usize - 1];
-            if lit > 0 {
-                v
-            } else {
-                !v
-            }
-        };
-        clauses.iter().all(|&(a, b)| value(a) || value(b))
     }
 
     #[test]
@@ -204,5 +208,15 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn satisfies_checks_every_clause() {
+        let clauses = [(1, 2), (-1, 2)];
+        assert!(satisfies(&clauses, &[false, true]));
+        assert!(!satisfies(&clauses, &[true, false]));
+        // A literal outside the assignment never satisfies a clause.
+        assert!(!satisfies(&[(5, -1)], &[true]));
+        assert!(satisfies(&[(5, -2)], &[true, false]));
     }
 }
