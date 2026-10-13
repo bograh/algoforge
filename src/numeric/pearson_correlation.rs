@@ -29,3 +29,38 @@ pub fn correlation(x: &[f64], y: &[f64]) -> Option<f64> {
     }
     Some((sxy / (sxx.sqrt() * syy.sqrt())).clamp(-1.0, 1.0))
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn close(a: f64, b: f64) -> bool {
+        (a - b).abs() < 1e-9
+    }
+
+    #[test]
+    fn perfect_positive_and_negative_lines() {
+        let x = [1.0, 2.0, 3.0, 4.0];
+        assert!(close(correlation(&x, &[2.0, 4.0, 6.0, 8.0]).unwrap(), 1.0));
+        assert!(close(correlation(&x, &[8.0, 6.0, 4.0, 2.0]).unwrap(), -1.0));
+    }
+
+    #[test]
+    fn known_partial_correlation() {
+        // Means are 3 and 3, the sums of products are 8, and both sums of squares are 10.
+        let r = correlation(&[1.0, 2.0, 3.0, 4.0, 5.0], &[2.0, 1.0, 4.0, 3.0, 5.0]);
+        assert!(close(r.unwrap(), 0.8));
+    }
+
+    #[test]
+    fn rejects_bad_shapes() {
+        assert_eq!(correlation(&[1.0, 2.0], &[1.0]), None);
+        assert_eq!(correlation(&[1.0], &[1.0]), None);
+        assert_eq!(correlation(&[], &[]), None);
+    }
+
+    #[test]
+    fn rejects_constant_series() {
+        assert_eq!(correlation(&[3.0, 3.0, 3.0], &[1.0, 2.0, 3.0]), None);
+    }
+}
