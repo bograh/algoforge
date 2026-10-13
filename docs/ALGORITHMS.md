@@ -107,5 +107,6 @@
 ## collections
 
 - [`circular_buffer`](../src/collections/circular_buffer.rs): Fixed-capacity ring buffer that overwrites its oldest element when full, with O(1) push and pop at both ends of the logical queue.
+- [`deque`](../src/collections/deque.rs): Growable ring-buffer deque with amortised O(1) push and pop at both ends and O(1) indexed access.
 - [`stack`](../src/collections/stack.rs): Last-in, first-out stack backed by a Vec with O(1) push, pop and peek.
 - [`two_stack_queue`](../src/collections/two_stack_queue.rs): First-in, first-out queue built from two stacks, with amortised O(1) enqueue and dequeue.
