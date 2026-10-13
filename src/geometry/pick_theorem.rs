@@ -47,3 +47,52 @@ fn gcd(mut a: i64, mut b: i64) -> i64 {
     }
     a
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn unit_square_has_no_interior_points() {
+        let square = [(0, 0), (1, 0), (1, 1), (0, 1)];
+        assert_eq!(
+            lattice_counts(&square),
+            Some(LatticeCounts {
+                boundary: 4,
+                interior: 0,
+            })
+        );
+    }
+
+    #[test]
+    fn right_triangle_counts() {
+        let triangle = [(0, 0), (4, 0), (0, 3)];
+        assert_eq!(
+            lattice_counts(&triangle),
+            Some(LatticeCounts {
+                boundary: 8,
+                interior: 3,
+            })
+        );
+    }
+
+    #[test]
+    fn square_with_centre_point() {
+        let square = [(0, 0), (2, 0), (2, 2), (0, 2)];
+        let counts = lattice_counts(&square).unwrap();
+        assert_eq!((counts.boundary, counts.interior), (8, 1));
+    }
+
+    #[test]
+    fn vertex_order_does_not_matter() {
+        let clockwise = [(0, 0), (0, 2), (2, 2), (2, 0)];
+        let counts = lattice_counts(&clockwise).unwrap();
+        assert_eq!((counts.boundary, counts.interior), (8, 1));
+    }
+
+    #[test]
+    fn degenerate_inputs_return_none() {
+        assert_eq!(lattice_counts(&[(0, 0), (1, 1)]), None);
+        assert_eq!(lattice_counts(&[(0, 0), (1, 1), (2, 2)]), None);
+    }
+}
