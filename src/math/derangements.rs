@@ -3,14 +3,20 @@
 /// Counts the derangements of `n`: permutations of `0..n` with no fixed point.
 /// Returns `None` if the count does not fit in a `u64`.
 pub fn count(n: usize) -> Option<u64> {
+    count_u128(n).and_then(|value| u64::try_from(value).ok())
+}
+
+/// Counts the derangements of `n` in a `u128`, which holds values up to `n = 33`.
+/// Returns `None` on overflow.
+pub fn count_u128(n: usize) -> Option<u128> {
     // D(n) = (n - 1) * (D(n - 1) + D(n - 2)), with D(0) = 1 and D(1) = 0.
     if n == 0 {
         return Some(1);
     }
-    let mut below = 1u64; // D(k - 2)
-    let mut current = 0u64; // D(k - 1)
+    let mut below = 1u128; // D(k - 2)
+    let mut current = 0u128; // D(k - 1)
     for k in 2..=n {
-        let next = (k as u64 - 1).checked_mul(current.checked_add(below)?)?;
+        let next = (k as u128 - 1).checked_mul(current.checked_add(below)?)?;
         below = current;
         current = next;
     }
@@ -91,5 +97,11 @@ mod tests {
     fn reports_overflow() {
         assert_eq!(count(20), Some(895_014_631_192_902_121));
         assert_eq!(count(25), None);
+    }
+
+    #[test]
+    fn wide_count_holds_values_beyond_u64() {
+        assert_eq!(count_u128(25).map(|v| v > u128::from(u64::MAX)), Some(true));
+        assert_eq!(count_u128(20), Some(895_014_631_192_902_121));
     }
 }
