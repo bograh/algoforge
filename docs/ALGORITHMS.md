@@ -93,6 +93,7 @@
 - [`affine`](../src/cipher/affine.rs): Monoalphabetic cipher x -> a*x + b mod 26 over letters, with keys validated by gcd and decryption via modular inverse, O(n) time.
 - [`atbash`](../src/cipher/atbash.rs): Monoalphabetic cipher that maps A to Z and B to Y, self-inverse, in O(n) time.
 - [`autokey`](../src/cipher/autokey.rs): Polyalphabetic cipher whose key stream is the keyword followed by the plaintext itself, O(n) time.
+- [`base64`](../src/cipher/base64.rs): RFC 4648 standard Base64 encoding and decoding with padding, linear time and a 4/3 size expansion.
 - [`beaufort`](../src/cipher/beaufort.rs): Reciprocal polyalphabetic substitution C = K - P mod 26 over a repeating key, self-inverse, in O(n) time.
 - [`caesar`](../src/cipher/caesar.rs): Shifts ASCII letters by a fixed amount modulo 26, with decryption and brute-force search, in O(n) time.
 - [`columnar_transposition`](../src/cipher/columnar_transposition.rs): Keyed transposition that writes text in rows under a key and reads the columns in alphabetical key order, O(n) time for a key of length k.

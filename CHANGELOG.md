@@ -131,3 +131,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `graph::kruskal_mst`: Kruskal's minimum spanning tree
 - `geometry::line_intersection`: Line intersection
 - `strings::longest_common_substring`: Longest common substring
+- `cipher::base64`: Base64 encoding
