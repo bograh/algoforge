@@ -234,6 +234,7 @@
 - [`avl_tree`](../src/collections/avl_tree.rs): Self-balancing ordered map where every node's subtree heights differ by at most one, giving O(log n) insert, get and remove.
 - [`binary_heap`](../src/collections/binary_heap.rs): Array-backed max-heap with O(log n) push and pop, O(1) peek and O(n) construction from a vector.
 - [`binary_search_tree`](../src/collections/binary_search_tree.rs): Unbalanced ordered map from keys to values built on boxed nodes, with O(h) insert, get and remove where h is the tree height.
+- [`chained_hash_map`](../src/collections/chained_hash_map.rs): Hash map with separate chaining in Vec buckets, doubling when chains average above two; O(1) expected operations.
 - [`circular_buffer`](../src/collections/circular_buffer.rs): Fixed-capacity ring buffer that overwrites its oldest element when full, with O(1) push and pop at both ends of the logical queue.
 - [`deque`](../src/collections/deque.rs): Growable ring-buffer deque with amortised O(1) push and pop at both ends and O(1) indexed access.
 - [`fenwick_tree`](../src/collections/fenwick_tree.rs): Binary indexed tree over i64 with O(log n) point add and prefix sums, built in O(n) from a slice.
