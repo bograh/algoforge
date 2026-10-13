@@ -158,3 +158,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `collections::segment_tree`: Segment tree
 - `sorting::bucket_sort`: Bucket sort
 - `searching::search_sorted_matrix`: Search sorted matrix
+- `graph::kosaraju_scc`: Kosaraju's strongly connected components
