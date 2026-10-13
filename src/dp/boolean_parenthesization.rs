@@ -3,7 +3,8 @@
 /// Returns how many ways the expression `expr` can be parenthesized so it evaluates to `true`.
 ///
 /// `expr` alternates operands (`T` or `F`) and operators (`&`, `|` or `^`), starting and
-/// ending with an operand. Returns `None` if the expression is malformed.
+/// ending with an operand. Returns `None` if the expression is malformed, or if an
+/// intermediate count does not fit in a `u64`.
 pub fn count_true(expr: &str) -> Option<u64> {
     let (operands, operators) = parse(expr)?;
     let n = operands.len();
@@ -22,24 +23,24 @@ pub fn count_true(expr: &str) -> Option<u64> {
             for k in i..j {
                 let (lt, lf) = (true_ways[i][k], false_ways[i][k]);
                 let (rt, rf) = (true_ways[k + 1][j], false_ways[k + 1][j]);
-                let total = (lt + lf) * (rt + rf);
+                let total = lt.checked_add(lf)?.checked_mul(rt.checked_add(rf)?)?;
                 let (tt, ff) = match operators[k] {
                     b'&' => {
-                        let tt = lt * rt;
-                        (tt, total - tt)
+                        let tt = lt.checked_mul(rt)?;
+                        (tt, total.checked_sub(tt)?)
                     }
                     b'|' => {
-                        let ff = lf * rf;
-                        (total - ff, ff)
+                        let ff = lf.checked_mul(rf)?;
+                        (total.checked_sub(ff)?, ff)
                     }
                     // '^' is the only operator left after parsing.
                     _ => {
-                        let tt = lt * rf + lf * rt;
-                        (tt, total - tt)
+                        let tt = lt.checked_mul(rf)?.checked_add(lf.checked_mul(rt)?)?;
+                        (tt, total.checked_sub(tt)?)
                     }
                 };
-                true_ways[i][j] += tt;
-                false_ways[i][j] += ff;
+                true_ways[i][j] = true_ways[i][j].checked_add(tt)?;
+                false_ways[i][j] = false_ways[i][j].checked_add(ff)?;
             }
         }
     }
@@ -113,5 +114,20 @@ mod tests {
     #[test]
     fn all_false_and_chain() {
         assert_eq!(count_true("F&F&F"), Some(0));
+    }
+
+    #[test]
+    fn counts_every_parenthesization_of_an_or_chain() {
+        // Every parenthesization of 20 true operands joined by | is true, and there are
+        // Catalan(19) of them.
+        let expr = format!("T{}", "|T".repeat(19));
+        assert_eq!(count_true(&expr), Some(1_767_263_190));
+    }
+
+    #[test]
+    fn overflow_is_reported_as_none() {
+        // Catalan(37) is larger than u64::MAX.
+        let expr = format!("T{}", "|T".repeat(37));
+        assert_eq!(count_true(&expr), None);
     }
 }
