@@ -2,18 +2,22 @@
 
 use std::cmp::Ordering;
 
-/// Returns the index of an element equal to `target` in a slice sorted ascending.
-pub fn ternary_search<T: Ord>(data: &[T], target: &T) -> Option<usize> {
+/// Like [`ternary_search`], but `cmp(x)` gives the ordering of element `x`
+/// relative to the target.
+pub fn ternary_search_by<T, F>(data: &[T], mut cmp: F) -> Option<usize>
+where
+    F: FnMut(&T) -> Ordering,
+{
     let mut lo = 0;
     let mut hi = data.len();
     while hi - lo >= 3 {
         let third = (hi - lo) / 3;
         let m1 = lo + third;
         let m2 = hi - third;
-        match data[m1].cmp(target) {
+        match cmp(&data[m1]) {
             Ordering::Greater => hi = m1,
             Ordering::Equal => return Some(m1),
-            Ordering::Less => match data[m2].cmp(target) {
+            Ordering::Less => match cmp(&data[m2]) {
                 Ordering::Less => lo = m2 + 1,
                 Ordering::Equal => return Some(m2),
                 Ordering::Greater => {
@@ -23,7 +27,12 @@ pub fn ternary_search<T: Ord>(data: &[T], target: &T) -> Option<usize> {
             },
         }
     }
-    (lo..hi).find(|&i| data[i] == *target)
+    (lo..hi).find(|&i| cmp(&data[i]) == Ordering::Equal)
+}
+
+/// Returns the index of an element equal to `target` in a slice sorted ascending.
+pub fn ternary_search<T: Ord>(data: &[T], target: &T) -> Option<usize> {
+    ternary_search_by(data, |x| x.cmp(target))
 }
 
 #[cfg(test)]
@@ -61,5 +70,11 @@ mod tests {
         let v = ["ant", "bee", "cat", "dog"];
         assert_eq!(ternary_search(&v, &"cat"), Some(2));
         assert_eq!(ternary_search(&v, &"cow"), None);
+    }
+    #[test]
+    fn by_comparator_searches_descending_data() {
+        let desc = [90, 70, 50, 30, 10];
+        assert_eq!(ternary_search_by(&desc, |x| 30.cmp(x)), Some(3));
+        assert_eq!(ternary_search_by(&desc, |x| 40.cmp(x)), None);
     }
 }
