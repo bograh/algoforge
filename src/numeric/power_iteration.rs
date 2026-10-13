@@ -22,11 +22,27 @@ pub fn dominant_eigen(matrix: &[Vec<f64>], max_iter: usize, tol: f64) -> Option<
         let next = dot(&v, &w);
         v = w.iter().map(|x| x / norm).collect();
         if (next - lambda).abs() < tol {
-            return Some((next, v));
+            return Some((next, orient(v)));
         }
         lambda = next;
     }
     None
+}
+
+/// Flips the sign so that the component with the largest magnitude is positive.
+///
+/// An eigenvector is only defined up to sign, and the iteration can settle on either.
+fn orient(mut v: Vec<f64>) -> Vec<f64> {
+    let pivot = v.iter().copied().fold(
+        0.0_f64,
+        |best, x| if x.abs() > best.abs() { x } else { best },
+    );
+    if pivot < 0.0 {
+        for x in &mut v {
+            *x = -*x;
+        }
+    }
+    v
 }
 
 fn mat_vec(matrix: &[Vec<f64>], v: &[f64]) -> Vec<f64> {
@@ -60,6 +76,15 @@ mod tests {
         let m = vec![vec![2.0, 1.0], vec![1.0, 2.0]];
         let (lambda, _) = dominant_eigen(&m, 1000, 1e-12).unwrap();
         assert!(close(lambda, 3.0));
+    }
+
+    #[test]
+    fn negative_dominant_eigenvalue_is_found() {
+        // Eigenvalues are -3 and 1, so the largest magnitude is -3 with eigenvector e1.
+        let m = vec![vec![-3.0, 0.0], vec![0.0, 1.0]];
+        let (lambda, v) = dominant_eigen(&m, 1000, 1e-12).unwrap();
+        assert!(close(lambda, -3.0));
+        assert!(close(v[0], 1.0));
     }
 
     #[test]
