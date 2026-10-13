@@ -45,6 +45,7 @@
 
 - [`orientation`](../src/geometry/orientation.rs): Classifies the turn of three points as clockwise, counter-clockwise or collinear in O(1).
 - [`point`](../src/geometry/point.rs): 2D point and vector type with arithmetic, dot and cross products, and distances in O(1).
+- [`segment_intersection`](../src/geometry/segment_intersection.rs): Tests whether two line segments intersect using orientation tests, in O(1).
 
 ## strings
 
