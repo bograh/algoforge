@@ -8,6 +8,9 @@ pub fn comb_sort<T: Ord>(data: &mut [T]) {
 }
 
 /// Sorts a slice with a custom comparator using comb sort.
+///
+/// The gap shrinks by a factor of about 1.3 per pass. It is computed as
+/// `gap * 10 / 13` without forming the product, so huge slices cannot overflow.
 pub fn comb_sort_by<T, F>(data: &mut [T], mut compare: F)
 where
     F: FnMut(&T, &T) -> Ordering,
@@ -16,7 +19,7 @@ where
     let mut gap = n;
     let mut swapped = true;
     while gap > 1 || swapped {
-        gap = (gap * 10 / 13).max(1);
+        gap = shrink(gap);
         swapped = false;
         for i in 0..n.saturating_sub(gap) {
             if compare(&data[i], &data[i + gap]) == Ordering::Greater {
@@ -25,6 +28,11 @@ where
             }
         }
     }
+}
+
+/// Returns `gap * 10 / 13` (never below 1) computed without overflow.
+fn shrink(gap: usize) -> usize {
+    ((gap / 13) * 10 + (gap % 13) * 10 / 13).max(1)
 }
 
 #[cfg(test)]
@@ -77,5 +85,18 @@ mod tests {
         expected.sort();
         comb_sort(&mut v);
         assert_eq!(v, expected);
+    }
+
+    #[test]
+    fn shrink_matches_exact_ratio_and_stops_at_one() {
+        assert_eq!(shrink(13), 10);
+        assert_eq!(shrink(100), 76);
+        assert_eq!(shrink(1), 1);
+        assert_eq!(shrink(2), 1);
+        let mut gap = usize::MAX;
+        for _ in 0..200 {
+            gap = shrink(gap);
+        }
+        assert_eq!(gap, 1);
     }
 }
