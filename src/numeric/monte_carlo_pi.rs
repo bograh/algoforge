@@ -20,6 +20,23 @@ impl Lcg {
 /// Estimates pi from `samples` random points in the unit square, using a
 /// generator seeded with `seed`. Returns `None` if `samples` is zero.
 pub fn monte_carlo_pi(samples: usize, seed: u64) -> Option<f64> {
+    monte_carlo_pi_with_error(samples, seed).map(|estimate| estimate.value)
+}
+
+/// A Monte Carlo estimate of pi together with its standard error.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct PiEstimate {
+    /// The estimated value of pi.
+    pub value: f64,
+    /// Estimated standard error of `value`, from the binomial variance of the hit count.
+    pub standard_error: f64,
+}
+
+/// Estimates pi like [`monte_carlo_pi`] and also reports the standard error,
+/// so callers can judge how precise the estimate is.
+///
+/// Returns `None` if `samples` is zero.
+pub fn monte_carlo_pi_with_error(samples: usize, seed: u64) -> Option<PiEstimate> {
     if samples == 0 {
         return None;
     }
@@ -31,7 +48,12 @@ pub fn monte_carlo_pi(samples: usize, seed: u64) -> Option<f64> {
             x * x + y * y <= 1.0
         })
         .count();
-    Some(4.0 * inside as f64 / samples as f64)
+    let n = samples as f64;
+    let p = inside as f64 / n;
+    Some(PiEstimate {
+        value: 4.0 * p,
+        standard_error: 4.0 * (p * (1.0 - p) / n).sqrt(),
+    })
 }
 
 #[cfg(test)]
@@ -41,6 +63,7 @@ mod tests {
     #[test]
     fn zero_samples_gives_none() {
         assert_eq!(monte_carlo_pi(0, 1), None);
+        assert_eq!(monte_carlo_pi_with_error(0, 1), None);
     }
 
     #[test]
@@ -71,5 +94,20 @@ mod tests {
     fn single_sample_is_zero_or_four() {
         let estimate = monte_carlo_pi(1, 99).unwrap();
         assert!(estimate == 0.0 || estimate == 4.0);
+    }
+
+    #[test]
+    fn error_matches_the_true_deviation_scale() {
+        let e = monte_carlo_pi_with_error(200_000, 2024).unwrap();
+        // The estimate should be within about four standard errors of pi.
+        assert!((e.value - std::f64::consts::PI).abs() < 4.0 * e.standard_error);
+        assert!(e.standard_error > 0.0 && e.standard_error < 0.01);
+    }
+
+    #[test]
+    fn error_is_zero_when_every_point_hits() {
+        // With one sample, p is 0 or 1, so the binomial standard error vanishes.
+        let e = monte_carlo_pi_with_error(1, 99).unwrap();
+        assert_eq!(e.standard_error, 0.0);
     }
 }
