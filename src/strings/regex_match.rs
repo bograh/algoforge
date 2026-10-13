@@ -47,6 +47,10 @@ pub fn regex_match(pattern: &str, text: &str) -> Result<bool, RegexError> {
                 next[j + 1] = true;
             }
         }
+        // Once no position is reachable, the remaining atoms cannot help.
+        if !next.iter().any(|&r| r) {
+            return Ok(false);
+        }
         reach = next;
     }
     Ok(reach[n])
@@ -117,6 +121,12 @@ mod tests {
     fn rejects_dangling_stars() {
         assert_eq!(regex_match("*a", "a"), Err(RegexError::DanglingStar));
         assert_eq!(regex_match("a**", "a"), Err(RegexError::DanglingStar));
+    }
+
+    #[test]
+    fn stops_early_when_no_match_is_possible() {
+        // The first atom already fails, so the rest of the pattern is irrelevant.
+        assert_eq!(regex_match("xyz*.*", "abc"), Ok(false));
     }
 
     #[test]
