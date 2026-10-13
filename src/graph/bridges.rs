@@ -61,3 +61,40 @@ fn incidence(n: usize, edges: &[(usize, usize)]) -> Option<Vec<Vec<(usize, usize
     }
     Some(adj)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn every_edge_of_a_path_is_a_bridge() {
+        assert_eq!(bridges(4, &[(0, 1), (1, 2), (2, 3)]), Some(vec![0, 1, 2]));
+    }
+
+    #[test]
+    fn cycle_has_no_bridges() {
+        assert_eq!(bridges(3, &[(0, 1), (1, 2), (2, 0)]), Some(vec![]));
+    }
+
+    #[test]
+    fn parallel_edges_are_not_bridges() {
+        // Two parallel edges between 0 and 1, then a single edge to 2.
+        assert_eq!(bridges(3, &[(0, 1), (0, 1), (1, 2)]), Some(vec![2]));
+    }
+
+    #[test]
+    fn two_triangles_joined_by_one_edge() {
+        let edges = [(0, 1), (1, 2), (2, 0), (3, 4), (4, 5), (5, 3), (2, 3)];
+        assert_eq!(bridges(6, &edges), Some(vec![6]));
+    }
+
+    #[test]
+    fn disconnected_components_are_handled() {
+        assert_eq!(bridges(4, &[(0, 1), (2, 3)]), Some(vec![0, 1]));
+    }
+
+    #[test]
+    fn invalid_endpoint_is_rejected() {
+        assert_eq!(bridges(2, &[(0, 5)]), None);
+    }
+}
