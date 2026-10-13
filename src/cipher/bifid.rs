@@ -1,4 +1,16 @@
 //! Bifid cipher.
+//!
+//! Letters are placed in a 5x5 Polybius square built from a keyword, with `J`
+//! folded into `I`. The row and column of each letter are written out as two
+//! rows of numbers, then read back off in pairs to produce the ciphertext. Because
+//! each output letter depends on coordinates from across the message, the cipher
+//! spreads information between neighbouring letters, which a plain substitution
+//! cannot do.
+//!
+//! - Time: O(n) for a message of n letters, plus O(1) to build the square
+//! - Space: O(n) for the coordinate stream
+//! - Round trip: `decrypt(encrypt(m, k), k)` equals `m` with non-letters removed
+//!   and `J` replaced by `I`
 
 const SIZE: usize = 5;
 
@@ -48,6 +60,14 @@ impl Square {
 /// Encrypts `text` with the Bifid cipher over a 5x5 Polybius square built from `key`.
 ///
 /// Letters are upper-cased, `J` is folded into `I`, and other characters are dropped.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::cipher::bifid::encrypt;
+///
+/// assert_eq!(encrypt("ABC", ""), "AAH");
+/// ```
 pub fn encrypt(text: &str, key: &str) -> String {
     let square = Square::new(key);
     let plain: Vec<u8> = text.bytes().filter_map(normalize).collect();
@@ -66,6 +86,14 @@ pub fn encrypt(text: &str, key: &str) -> String {
 }
 
 /// Decrypts `text` produced by [`encrypt`] with the same `key`.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::cipher::bifid::decrypt;
+///
+/// assert_eq!(decrypt("AAH", ""), "ABC");
+/// ```
 pub fn decrypt(text: &str, key: &str) -> String {
     let square = Square::new(key);
     let cipher: Vec<u8> = text.bytes().filter_map(normalize).collect();
