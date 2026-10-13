@@ -1,4 +1,19 @@
 //! Regular expression matching with `.` and `*`.
+//!
+//! A small regex engine for two operators: `.` matches any character and `x*`
+//! matches zero or more copies of `x`. Matching is anchored at both ends, so the
+//! whole text must match.
+//!
+//! The pattern is parsed into atoms. The matcher keeps the set of text positions
+//! reachable after each atom, one bit per position, instead of backtracking. A
+//! starred atom closes that set under repetition in a single left-to-right pass.
+//! The search stops early once the set is empty.
+//!
+//! - Time: O(p * t), where `p` is the number of atoms and `t` the text length
+//! - Space: O(t) for the position set
+//!
+//! Patterns can be pathological for backtracking engines. This approach never
+//! takes exponential time.
 
 /// Errors reported for malformed patterns.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -26,7 +41,18 @@ impl Atom {
 /// Returns whether the whole `text` matches `pattern`.
 ///
 /// `.` matches any single character and `x*` matches zero or more copies of
-/// the character `x`. Every other character matches itself.
+/// the character `x`. Every other character matches itself. Returns an error
+/// if a `*` is not preceded by a character, or follows another `*`.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::strings::regex_match::regex_match;
+///
+/// assert_eq!(regex_match("ab*c", "abbbc"), Ok(true));
+/// assert_eq!(regex_match("a.c", "ac"), Ok(false));
+/// assert_eq!(regex_match(".*", ""), Ok(true));
+/// ```
 pub fn regex_match(pattern: &str, text: &str) -> Result<bool, RegexError> {
     let atoms = parse(pattern)?;
     let chars: Vec<char> = text.chars().collect();
