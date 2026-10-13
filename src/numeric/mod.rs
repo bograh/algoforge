@@ -4,3 +4,4 @@ pub mod central_tendency;
 pub mod gaussian_elimination;
 pub mod lu_decomposition;
 pub mod matrix;
+pub mod variance;
