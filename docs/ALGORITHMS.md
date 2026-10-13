@@ -144,6 +144,7 @@
 - [`reverse_words`](../src/strings/reverse_words.rs): Reverses word order in a string by splitting on whitespace, O(n) time and O(n) space.
 - [`rotation_check`](../src/strings/rotation_check.rs): Tests whether one sequence is a cyclic rotation of another, O(n) time via a KMP search over the doubled input.
 - [`run_length_encoding`](../src/strings/run_length_encoding.rs): Count-prefixed run compression for text with checked decoding, O(n) time to encode and decode.
+- [`soundex`](../src/strings/soundex.rs): American Soundex phonetic code: a letter plus three digits that group similar-sounding names, in O(n) time.
 - [`suffix_array`](../src/strings/suffix_array.rs): Lexicographically sorted suffix start positions by prefix doubling, O(n log^2 n) time and O(n) space.
 - [`trie`](../src/strings/trie.rs): Prefix tree of words with membership, prefix tests and sorted completion, O(L) per word of length L.
 - [`wildcard_match`](../src/strings/wildcard_match.rs): Glob-style matching with ? and * using star backtracking, O(n * m) worst case with no recursion.
