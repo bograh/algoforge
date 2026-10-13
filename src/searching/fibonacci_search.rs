@@ -1,9 +1,28 @@
 //! Fibonacci search.
-
+//!
+//! Like binary search, but the window is split at Fibonacci offsets rather than at
+//! its midpoint. For a window of length F(k), the probe is at offset F(k-2) and the
+//! two sides have lengths F(k-1) and F(k-2). Moving the window only needs additions
+//! and subtractions of the three tracked Fibonacci numbers, so no division is used.
+//! This suits platforms where division is expensive.
+//!
+//! The slice is sorted; out-of-range probes are clamped to the last index.
+//!
+//! - Time: O(log n) comparisons
+//! - Space: O(1)
 use std::cmp::Ordering;
 
 /// Like [`fibonacci_search`], but `cmp(x)` gives the ordering of element `x`
 /// relative to the target.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::searching::fibonacci_search::fibonacci_search_by;
+///
+/// let desc = [9, 7, 5, 3];
+/// assert_eq!(fibonacci_search_by(&desc, |x| 7.cmp(x)), Some(1));
+/// ```
 pub fn fibonacci_search_by<T, F>(data: &[T], mut cmp: F) -> Option<usize>
 where
     F: FnMut(&T) -> Ordering,
@@ -47,6 +66,16 @@ where
 }
 
 /// Returns the index of an element equal to `target` in a slice sorted ascending.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::searching::fibonacci_search::fibonacci_search;
+///
+/// let v = [10, 20, 30, 40, 50, 60];
+/// assert_eq!(fibonacci_search(&v, &40), Some(3));
+/// assert_eq!(fibonacci_search(&v, &45), None);
+/// ```
 pub fn fibonacci_search<T: Ord>(data: &[T], target: &T) -> Option<usize> {
     fibonacci_search_by(data, |x| x.cmp(target))
 }
