@@ -79,15 +79,17 @@ fn transform(input: &[Complex], sign: f64) -> Option<Vec<Complex>> {
     let mut data = bit_reverse_copy(input);
     let mut len = 2;
     while len <= n {
-        let step = Complex::from_angle(sign * 2.0 * PI / len as f64);
+        // Each factor is computed directly rather than by repeated multiplication,
+        // so rounding error does not build up across a stage.
+        let twiddles: Vec<Complex> = (0..len / 2)
+            .map(|k| Complex::from_angle(sign * 2.0 * PI * k as f64 / len as f64))
+            .collect();
         for start in (0..n).step_by(len) {
-            let mut twiddle = Complex::new(1.0, 0.0);
-            for k in 0..len / 2 {
+            for (k, &w) in twiddles.iter().enumerate() {
                 let even = data[start + k];
-                let odd = twiddle * data[start + k + len / 2];
+                let odd = w * data[start + k + len / 2];
                 data[start + k] = even + odd;
                 data[start + k + len / 2] = even - odd;
-                twiddle = twiddle * step;
             }
         }
         len <<= 1;
@@ -165,6 +167,19 @@ mod tests {
                 assert!(close(z, Complex::new(0.0, 0.0)), "bin {k}");
             }
         }
+    }
+
+    #[test]
+    fn long_round_trip_is_accurate() {
+        let mut x: u64 = 99;
+        let input: Vec<Complex> = (0..64)
+            .map(|_| {
+                x = x.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1);
+                Complex::new((x >> 40) as f64 / 1e6, 0.0)
+            })
+            .collect();
+        let back = ifft(&fft(&input).unwrap()).unwrap();
+        assert!(input.iter().zip(&back).all(|(&a, &b)| close(a, b)));
     }
 
     #[test]
