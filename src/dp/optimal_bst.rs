@@ -6,23 +6,29 @@
 /// `d` (the root has depth 1) costs `d * freq`.
 pub fn min_search_cost(freq: &[u64]) -> u64 {
     let n = freq.len();
-    // prefix[i] is the sum of freq[..i], so a range sum is a subtraction.
     let mut prefix = vec![0u64; n + 1];
     for (i, f) in freq.iter().enumerate() {
         prefix[i + 1] = prefix[i] + f;
     }
-    // cost[i][j] is the best cost for the keys in the half-open range i..j.
     let mut cost = vec![vec![0u64; n + 1]; n + 1];
-    for len in 1..=n {
+    // root[i][j] is the root chosen for the range i..j.
+    let mut root = vec![vec![0usize; n + 1]; n + 1];
+    for i in 0..n {
+        cost[i][i + 1] = freq[i];
+        root[i][i + 1] = i;
+    }
+    for len in 2..=n {
         for i in 0..=n - len {
             let j = i + len;
-            // Try every key r in i..j as the root of this range.
-            let best = (i..j)
-                .map(|r| cost[i][r] + cost[r + 1][j])
+            // Knuth's bound: the optimal root of i..j lies between the roots of
+            // i..j-1 and i+1..j, which cuts the scan from O(n) to amortised O(1).
+            let (lo, hi) = (root[i][j - 1], root[i + 1][j]);
+            let (best_cost, best_root) = (lo..=hi)
+                .map(|r| (cost[i][r] + cost[r + 1][j], r))
                 .min()
-                .unwrap_or(0);
-            // Every key in the range sits one level deeper under the root.
-            cost[i][j] = best + prefix[j] - prefix[i];
+                .unwrap_or((0, lo));
+            cost[i][j] = best_cost + prefix[j] - prefix[i];
+            root[i][j] = best_root;
         }
     }
     cost[0][n]
@@ -31,6 +37,24 @@ pub fn min_search_cost(freq: &[u64]) -> u64 {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The plain O(n^3) recurrence, used as a reference.
+    fn cubic(freq: &[u64]) -> u64 {
+        let n = freq.len();
+        let mut cost = vec![vec![0u64; n + 1]; n + 1];
+        for len in 1..=n {
+            for i in 0..=n - len {
+                let j = i + len;
+                let sum: u64 = freq[i..j].iter().sum();
+                let best = (i..j)
+                    .map(|r| cost[i][r] + cost[r + 1][j])
+                    .min()
+                    .unwrap_or(0);
+                cost[i][j] = best + sum;
+            }
+        }
+        cost[0][n]
+    }
 
     #[test]
     fn empty_and_single_key() {
@@ -58,5 +82,21 @@ mod tests {
     #[test]
     fn zero_frequencies_cost_nothing() {
         assert_eq!(min_search_cost(&[0, 0, 0, 0]), 0);
+    }
+
+    #[test]
+    fn knuth_bound_matches_cubic_reference() {
+        let mut state: u64 = 7;
+        for len in 0..=12 {
+            let freq: Vec<u64> = (0..len)
+                .map(|_| {
+                    state = state
+                        .wrapping_mul(6_364_136_223_846_793_005)
+                        .wrapping_add(1_442_695_040_888_963_407);
+                    (state >> 33) % 100
+                })
+                .collect();
+            assert_eq!(min_search_cost(&freq), cubic(&freq), "{freq:?}");
+        }
     }
 }
