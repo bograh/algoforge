@@ -1,9 +1,31 @@
 //! Perimeter of a closed polygon.
+//!
+//! The perimeter is the sum of the lengths of the edges `v[i] -> v[i + 1]`,
+//! where the index wraps so the last vertex connects back to the first. The
+//! edges are produced by `polygon_edges`, an iterator, so callers can also
+//! inspect each edge without building a vector. Each edge length is computed
+//! with `hypot`, which avoids overflow in the squared terms.
+//!
+//! - Time: O(n) in the number of vertices
+//! - Space: O(1), since the edge iterator borrows the input
 
 /// Returns an iterator over the closed polygon's edges as `(from, to)` pairs.
 ///
 /// The last edge runs from the final vertex back to the first. A polygon with
 /// `n` vertices yields `n` edges, and an empty input yields none.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::geometry::polygon_perimeter::polygon_edges;
+///
+/// let tri = [(0.0, 0.0), (3.0, 0.0), (0.0, 4.0)];
+/// let lengths: Vec<f64> = polygon_edges(&tri)
+///     .map(|(p, q)| (q.0 - p.0).hypot(q.1 - p.1))
+///     .collect();
+/// assert_eq!(lengths.len(), 3);
+/// assert!((lengths[1] - 5.0).abs() < 1e-9);
+/// ```
 pub fn polygon_edges(points: &[(f64, f64)]) -> impl Iterator<Item = ((f64, f64), (f64, f64))> + '_ {
     let n = points.len();
     (0..n).map(move |i| (points[i], points[(i + 1) % n]))
@@ -12,6 +34,15 @@ pub fn polygon_edges(points: &[(f64, f64)]) -> impl Iterator<Item = ((f64, f64),
 /// Returns the total length of the closed polygon through `points`.
 ///
 /// The last vertex is joined back to the first. Fewer than two vertices give `0.0`.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::geometry::polygon_perimeter::polygon_perimeter;
+///
+/// let rect = [(0.0, 0.0), (3.0, 0.0), (3.0, 4.0), (0.0, 4.0)];
+/// assert!((polygon_perimeter(&rect) - 14.0).abs() < 1e-9);
+/// ```
 pub fn polygon_perimeter(points: &[(f64, f64)]) -> f64 {
     if points.len() < 2 {
         return 0.0;
