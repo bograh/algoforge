@@ -54,6 +54,24 @@ pub fn centroid_decomposition(adj: &[Vec<usize>]) -> Option<Vec<Option<usize>>> 
     Some(tree_parent)
 }
 
+/// Depth of each vertex in the centroid tree (the root is at depth 0), or
+/// `None` under the same conditions as [`centroid_decomposition`].
+pub fn centroid_depths(adj: &[Vec<usize>]) -> Option<Vec<usize>> {
+    let parents = centroid_decomposition(adj)?;
+    let depths = (0..parents.len())
+        .map(|v| {
+            let mut depth = 0;
+            let mut u = v;
+            while let Some(p) = parents[u] {
+                depth += 1;
+                u = p;
+            }
+            depth
+        })
+        .collect();
+    Some(depths)
+}
+
 /// Returns a centroid of the component containing `start`, skipping removed
 /// vertices. `par` and `size` are scratch buffers reused across calls.
 fn find_centroid(
@@ -189,5 +207,14 @@ mod tests {
                 assert!(centroid_depth(&parents, v) < limit, "n = {n}, v = {v}");
             }
         }
+    }
+
+    #[test]
+    fn depths_match_parent_chains() {
+        let depths = centroid_depths(&path(7)).unwrap();
+        assert_eq!(depths[3], 0);
+        assert_eq!(depths[1], 1);
+        assert_eq!(depths[0], 2);
+        assert_eq!(centroid_depths(&[]), None);
     }
 }
