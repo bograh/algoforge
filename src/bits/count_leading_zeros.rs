@@ -4,14 +4,18 @@
 ///
 /// Returns 32 when `x` is zero.
 pub fn count_leading_zeros(x: u32) -> u32 {
-    let mut count = 0;
-    for shift in (0..u32::BITS).rev() {
-        if (x >> shift) & 1 != 0 {
-            return count;
-        }
-        count += 1;
+    if x == 0 {
+        return 32;
     }
-    count
+    let mut n = 0;
+    let mut value = x;
+    for half in [16u32, 8, 4, 2, 1] {
+        if (value >> (32 - half)) == 0 {
+            n += half;
+            value <<= half;
+        }
+    }
+    n
 }
 
 #[cfg(test)]
@@ -41,6 +45,14 @@ mod tests {
     fn matches_bit_position_for_powers_of_two() {
         for k in 0u32..32 {
             assert_eq!(count_leading_zeros(1 << k), 31 - k);
+        }
+    }
+
+    #[test]
+    fn all_ones_prefixes() {
+        for k in 1u32..=32 {
+            let x = u32::MAX >> (32 - k);
+            assert_eq!(count_leading_zeros(x), 32 - k);
         }
     }
 }
