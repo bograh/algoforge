@@ -171,3 +171,4 @@
 - [`stack`](../src/collections/stack.rs): Last-in, first-out stack backed by a Vec with O(1) push, pop and peek.
 - [`treap`](../src/collections/treap.rs): Randomised balanced ordered map: a binary search tree on keys that is a max-heap on random priorities, giving expected O(log n) insert, get and remove.
 - [`two_stack_queue`](../src/collections/two_stack_queue.rs): First-in, first-out queue built from two stacks, with amortised O(1) enqueue and dequeue.
+- [`union_find`](../src/collections/union_find.rs): Disjoint-set forest with path halving and union by size, near-constant O(alpha(n)) amortised find and union.
