@@ -1,8 +1,27 @@
 //! Base conversion.
+//!
+//! Writes a number in any base from 2 to 36 by repeatedly taking remainders and
+//! reading them back in reverse order. Parsing runs the other way: each digit
+//! multiplies the running total by the base and is added. Digits above 9 use
+//! the letters `a` to `z`; parsing accepts either case.
+//!
+//! Parsing uses checked arithmetic, so an invalid digit or a value above
+//! `u64::MAX` yields `None` rather than wrapping or panicking.
+//!
+//! - Time: O(number of digits)
+//! - Space: O(number of digits) for the output string
 
 const DIGITS: &[u8] = b"0123456789abcdefghijklmnopqrstuvwxyz";
 
 /// Writes `n` in `base` (2 to 36), using lowercase letters for digits above 9.
+/// # Examples
+///
+/// ```
+/// use algoforge::math::base_conversion::to_base;
+///
+/// assert_eq!(to_base(255, 16).as_deref(), Some("ff"));
+/// assert_eq!(to_base(10, 1), None);
+/// ```
 pub fn to_base(mut n: u64, base: u32) -> Option<String> {
     if !(2..=36).contains(&base) {
         return None;
@@ -21,6 +40,14 @@ pub fn to_base(mut n: u64, base: u32) -> Option<String> {
 }
 
 /// Parses `s` as a number in `base` (2 to 36), or returns `None` if it is invalid.
+/// # Examples
+///
+/// ```
+/// use algoforge::math::base_conversion::from_base;
+///
+/// assert_eq!(from_base("1010", 2), Some(10));
+/// assert_eq!(from_base("2", 2), None);
+/// ```
 pub fn from_base(s: &str, base: u32) -> Option<u64> {
     if !(2..=36).contains(&base) || s.is_empty() {
         return None;
