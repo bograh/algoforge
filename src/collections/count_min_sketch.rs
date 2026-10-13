@@ -1,9 +1,38 @@
 //! Count-min sketch.
+//!
+//! A fixed-size table of counters that estimates how often each item was added,
+//! using far less memory than one counter per distinct item. The table has
+//! `depth` rows of `width` counters. Each row hashes an item to one column with
+//! its own hash function, which is made by hashing the row number first.
+//! `add` increments one counter per row, and `estimate` returns the smallest of
+//! the counters an item maps to.
+//!
+//! Collisions only ever add counts to a counter, never remove them, so an
+//! estimate never undercounts. Other items that share every counter with an
+//! item can still push its estimate up.
+//!
+//! - `add` and `estimate`: O(depth) hashes each, independent of the item count
+//! - Space: O(width * depth), fixed when the sketch is created
+//! - Hashing uses `DefaultHasher::new()`, so results are repeatable within a
+//!   Rust release, but the hash function is not guaranteed across releases
 
 use std::collections::hash_map::DefaultHasher;
 use std::hash::{Hash, Hasher};
 
 /// A fixed-size table of counters that estimates how often each item was added.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::collections::count_min_sketch::CountMinSketch;
+///
+/// let mut sketch = CountMinSketch::new(256, 4).unwrap();
+/// for word in "the cat and the hat".split(' ') {
+///     sketch.add(word, 1);
+/// }
+/// assert!(sketch.estimate("the") >= 2);
+/// assert_eq!(sketch.total(), 5);
+/// ```
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CountMinSketch {
     width: usize,
@@ -16,6 +45,16 @@ impl CountMinSketch {
     /// Creates a sketch with `depth` rows of `width` counters each.
     ///
     /// Returns `None` if either dimension is zero or the table size overflows.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use algoforge::collections::count_min_sketch::CountMinSketch;
+    ///
+    /// assert!(CountMinSketch::new(0, 4).is_none());
+    /// let sketch = CountMinSketch::new(64, 3).unwrap();
+    /// assert_eq!((sketch.width(), sketch.depth()), (64, 3));
+    /// ```
     pub fn new(width: usize, depth: usize) -> Option<Self> {
         if width == 0 || depth == 0 {
             return None;
@@ -35,6 +74,16 @@ impl CountMinSketch {
     /// estimate exceeds the true count by at most `epsilon * total()` with
     /// probability at least `1 - delta`. Returns `None` unless `epsilon` and
     /// `delta` are both in the open interval `(0, 1)`.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use algoforge::collections::count_min_sketch::CountMinSketch;
+    ///
+    /// let sketch = CountMinSketch::with_error_bounds(0.01, 0.01).unwrap();
+    /// assert_eq!((sketch.width(), sketch.depth()), (272, 5));
+    /// assert!(CountMinSketch::with_error_bounds(0.0, 0.01).is_none());
+    /// ```
     pub fn with_error_bounds(epsilon: f64, delta: f64) -> Option<Self> {
         let valid = epsilon > 0.0 && epsilon < 1.0 && delta > 0.0 && delta < 1.0;
         if !valid {
@@ -58,6 +107,16 @@ impl CountMinSketch {
     ///
     /// The estimate never undercounts. Other items that share a counter can
     /// make it too high, so taking the minimum over the rows keeps that small.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use algoforge::collections::count_min_sketch::CountMinSketch;
+    ///
+    /// let mut sketch = CountMinSketch::new(128, 4).unwrap();
+    /// sketch.add(&7u64, 5);
+    /// assert!(sketch.estimate(&7u64) >= 5);
+    /// ```
     pub fn estimate<T: Hash + ?Sized>(&self, item: &T) -> u64 {
         (0..self.depth)
             .map(|row| self.counters[self.cell(row, item)])
