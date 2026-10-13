@@ -69,6 +69,12 @@ impl<K: Hash + Eq + Clone, V> LfuCache<K, V> {
         Some(&self.nodes[idx].value)
     }
 
+    /// Returns how many reads and writes `key` has seen, or `None` if it is not cached.
+    pub fn frequency(&self, key: &K) -> Option<u64> {
+        let idx = *self.map.get(key)?;
+        Some(self.nodes[idx].freq)
+    }
+
     /// Returns the value for `key` and counts the read as an access.
     pub fn get(&mut self, key: &K) -> Option<&V> {
         let idx = *self.map.get(key)?;
@@ -311,5 +317,18 @@ mod tests {
             }
             assert_eq!(cache.len(), model.len());
         }
+    }
+
+    #[test]
+    fn frequency_counts_reads_and_writes() {
+        let mut cache = LfuCache::new(2);
+        assert_eq!(cache.frequency(&1), None);
+        cache.put(1, "a");
+        assert_eq!(cache.frequency(&1), Some(1));
+        cache.get(&1);
+        cache.put(1, "b");
+        assert_eq!(cache.frequency(&1), Some(3));
+        cache.peek(&1);
+        assert_eq!(cache.frequency(&1), Some(3));
     }
 }
