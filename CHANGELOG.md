@@ -73,3 +73,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `numeric::variance`: Variance
 - `collections::two_stack_queue`: Queue from two stacks
 - `searching::lower_bound`: Lower bound
+- `bits::reverse_bits`: Reverse bits
