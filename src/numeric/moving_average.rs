@@ -9,11 +9,15 @@ pub fn simple_moving_average(data: &[f64], window: usize) -> Option<Vec<f64>> {
         return None;
     }
     let w = window as f64;
-    Some(
-        data.windows(window)
-            .map(|chunk| chunk.iter().sum::<f64>() / w)
-            .collect(),
-    )
+    // Rolling sum: add the entering value and drop the leaving one.
+    let mut sum: f64 = data[..window].iter().sum();
+    let mut out = Vec::with_capacity(data.len() - window + 1);
+    out.push(sum / w);
+    for i in window..data.len() {
+        sum += data[i] - data[i - window];
+        out.push(sum / w);
+    }
+    Some(out)
 }
 
 #[cfg(test)]
@@ -65,5 +69,15 @@ mod tests {
     #[test]
     fn empty_data_gives_none() {
         assert_eq!(simple_moving_average(&[], 1), None);
+    }
+
+    #[test]
+    fn rolling_sum_matches_direct_windows() {
+        let data: Vec<f64> = (0..200).map(|i| ((i * 37) % 101) as f64 * 0.25).collect();
+        let fast = simple_moving_average(&data, 7).unwrap();
+        for (i, &v) in fast.iter().enumerate() {
+            let direct: f64 = data[i..i + 7].iter().sum::<f64>() / 7.0;
+            assert!((v - direct).abs() < 1e-9);
+        }
     }
 }
