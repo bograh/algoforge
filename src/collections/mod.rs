@@ -7,6 +7,7 @@ pub mod binary_search_tree;
 pub mod circular_buffer;
 pub mod deque;
 pub mod indexed_priority_queue;
+pub mod lazy_segment_tree;
 pub mod segment_tree;
 pub mod singly_linked_list;
 pub mod skip_list;
