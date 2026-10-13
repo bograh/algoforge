@@ -29,6 +29,7 @@
 - [`exponential_search`](../src/searching/exponential_search.rs): Doubles a probe index until it passes the target, then binary searches that window; O(log i) time for a match at index i.
 - [`fibonacci_search`](../src/searching/fibonacci_search.rs): Searches a sorted slice by splitting it at Fibonacci offsets instead of halves; O(log n) time, O(1) space, no division.
 - [`find_peak_element`](../src/searching/find_peak_element.rs): Binary search for a local maximum, where an element is at least its right neighbour and greater than its left; O(log n) time.
+- [`golden_section_search`](../src/searching/golden_section_search.rs): Minimises a unimodal function on an interval by shrinking it by the golden ratio each step; O(log(1/tol)) evaluations.
 - [`interpolation_search`](../src/searching/interpolation_search.rs): Probes a sorted integer slice at the position its value would suggest by linear interpolation; O(log log n) expected on uniform data, O(n) worst case.
 - [`jump_search`](../src/searching/jump_search.rs): Jumps through a sorted slice in blocks of about sqrt(n), then scans one block linearly; O(sqrt n) time, O(1) space.
 - [`kth_smallest_two_sorted`](../src/searching/kth_smallest_two_sorted.rs): Finds the k-th smallest element across two sorted slices without merging them; O(log min(m, n)) time, O(1) space.

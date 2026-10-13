@@ -5,6 +5,7 @@ pub mod binary_search_on_answer;
 pub mod exponential_search;
 pub mod fibonacci_search;
 pub mod find_peak_element;
+pub mod golden_section_search;
 pub mod interpolation_search;
 pub mod jump_search;
 pub mod kth_smallest_two_sorted;
