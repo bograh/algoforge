@@ -173,3 +173,90 @@ fn dist_sq(a: [f64; 2], b: [f64; 2]) -> f64 {
     let dy = a[1] - b[1];
     dx * dx + dy * dy
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Deterministic xorshift64 coordinates in `[0, 100)`, with one decimal place.
+    fn random_points(count: usize, seed: u64) -> Vec<[f64; 2]> {
+        let mut state = seed;
+        let mut next = move || {
+            state ^= state << 13;
+            state ^= state >> 7;
+            state ^= state << 17;
+            (state % 1_000) as f64 / 10.0
+        };
+        (0..count).map(|_| [next(), next()]).collect()
+    }
+
+    fn brute_nearest_dist(points: &[[f64; 2]], query: [f64; 2]) -> f64 {
+        points
+            .iter()
+            .map(|&p| dist_sq(p, query))
+            .fold(f64::INFINITY, f64::min)
+    }
+
+    fn inside(point: [f64; 2], min: [f64; 2], max: [f64; 2]) -> bool {
+        (0..2).all(|k| min[k] <= point[k] && point[k] <= max[k])
+    }
+
+    #[test]
+    fn empty_tree_answers_queries_with_nothing() {
+        let tree = KdTree::new(Vec::new()).unwrap();
+        assert!(tree.is_empty());
+        assert_eq!(tree.len(), 0);
+        assert_eq!(tree.nearest([0.0, 0.0]), None);
+        assert_eq!(tree.count_in_rect([0.0, 0.0], [1.0, 1.0]), 0);
+        assert!(tree.report_in_rect([0.0, 0.0], [1.0, 1.0]).is_empty());
+    }
+
+    #[test]
+    fn rejects_nan_coordinates_and_queries() {
+        assert!(KdTree::new(vec![[1.0, f64::NAN]]).is_none());
+        let tree = KdTree::new(vec![[1.0, 2.0]]).unwrap();
+        assert_eq!(tree.nearest([f64::NAN, 0.0]), None);
+    }
+
+    #[test]
+    fn nearest_returns_index_into_the_input() {
+        let tree = KdTree::new(vec![[0.0, 0.0], [10.0, 10.0], [5.0, 5.0]]).unwrap();
+        assert_eq!(tree.len(), 3);
+        assert_eq!(tree.nearest([9.0, 9.0]), Some(1));
+        assert_eq!(tree.nearest([4.0, 6.0]), Some(2));
+        assert_eq!(tree.nearest([-3.0, -1.0]), Some(0));
+    }
+
+    #[test]
+    fn nearest_matches_brute_force_on_random_points() {
+        let points = random_points(300, 0x9E37_79B9_7F4A_7C15);
+        let tree = KdTree::new(points.clone()).unwrap();
+        let queries = random_points(100, 0x2545_F491_4F6C_DD1D);
+        for query in queries {
+            let index = tree.nearest(query).unwrap();
+            assert_eq!(
+                dist_sq(points[index], query),
+                brute_nearest_dist(&points, query)
+            );
+        }
+    }
+
+    #[test]
+    fn rectangle_queries_match_brute_force() {
+        let points = random_points(300, 0xDEAD_BEEF_1234_5678);
+        let tree = KdTree::new(points.clone()).unwrap();
+        let (min, max) = ([20.0, 20.0], [60.0, 70.0]);
+        let expected: Vec<usize> = (0..points.len())
+            .filter(|&i| inside(points[i], min, max))
+            .collect();
+        assert_eq!(tree.report_in_rect(min, max), expected);
+        assert_eq!(tree.count_in_rect(min, max), expected.len());
+    }
+
+    #[test]
+    fn rectangle_bounds_are_inclusive() {
+        let tree = KdTree::new(vec![[1.0, 1.0], [2.0, 2.0], [3.0, 3.0]]).unwrap();
+        assert_eq!(tree.report_in_rect([1.0, 1.0], [2.0, 2.0]), [0, 1]);
+        assert_eq!(tree.count_in_rect([1.0, 1.0], [2.0, 2.0]), 2);
+    }
+}
