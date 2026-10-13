@@ -1,8 +1,31 @@
 //! Binomial coefficients.
+//!
+//! `n choose k` counts the `k`-element subsets of an `n`-element set. It is
+//! computed with the multiplicative formula
+//! `C(n, k) = prod_{i=1..k} (n - k + i) / i`, using the symmetry
+//! `C(n, k) = C(n, n - k)` to keep `k` small. After step `i` the running value
+//! is `C(n - k + i, i)`, an integer, so each division is exact.
+//!
+//! Intermediate values are kept in `u128`. A checked multiplication turns
+//! overflow into `None`, so a result that does not fit in `u64` is reported
+//! rather than wrapped.
+//!
+//! - Time: O(min(k, n - k)) multiplications and divisions
+//! - Space: O(1)
 
 /// Returns `n choose k`, or `0` when `k > n`.
 ///
 /// Returns `None` when the coefficient does not fit in a `u64`.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::math::binomial::binomial;
+///
+/// assert_eq!(binomial(5, 2), Some(10));
+/// assert_eq!(binomial(3, 4), Some(0));
+/// assert_eq!(binomial(100, 50), None);
+/// ```
 pub fn binomial(n: u64, k: u64) -> Option<u64> {
     if k > n {
         return Some(0);
