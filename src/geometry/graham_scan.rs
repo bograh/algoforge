@@ -54,3 +54,67 @@ pub fn convex_hull(points: &[(f64, f64)]) -> Vec<(f64, f64)> {
     }
     hull
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Shoelace area, used to check winding direction of the hull.
+    fn signed_area(poly: &[(f64, f64)]) -> f64 {
+        let n = poly.len();
+        let sum: f64 = (0..n)
+            .map(|i| {
+                let (a, b) = (poly[i], poly[(i + 1) % n]);
+                a.0 * b.1 - b.0 * a.1
+            })
+            .sum();
+        sum / 2.0
+    }
+
+    #[test]
+    fn empty_input_gives_empty_hull() {
+        assert!(convex_hull(&[]).is_empty());
+    }
+
+    #[test]
+    fn interior_points_are_removed() {
+        let pts = [(0.0, 0.0), (2.0, 0.0), (2.0, 2.0), (0.0, 2.0), (1.0, 1.0)];
+        let hull = convex_hull(&pts);
+        assert_eq!(hull.len(), 4);
+        assert!(!hull.contains(&(1.0, 1.0)));
+    }
+
+    #[test]
+    fn hull_is_counter_clockwise() {
+        let pts = [(3.0, 1.0), (0.0, 0.0), (2.0, 4.0), (5.0, 3.0), (1.0, 2.0)];
+        let hull = convex_hull(&pts);
+        assert!(signed_area(&hull) > 0.0);
+    }
+
+    #[test]
+    fn collinear_midpoint_is_dropped() {
+        let pts = [(0.0, 0.0), (2.0, 0.0), (4.0, 0.0), (2.0, 3.0)];
+        let hull = convex_hull(&pts);
+        assert_eq!(hull.len(), 3);
+        assert!(!hull.contains(&(2.0, 0.0)));
+    }
+
+    #[test]
+    fn every_input_point_is_inside_hull() {
+        // Fixed-seed LCG so the test is deterministic.
+        let mut state: u64 = 42;
+        let mut next = || {
+            state = state
+                .wrapping_mul(6364136223846793005)
+                .wrapping_add(1442695040888963407);
+            (state >> 33) as f64 / (1u64 << 31) as f64 * 100.0
+        };
+        let pts: Vec<(f64, f64)> = (0..200).map(|_| (next(), next())).collect();
+        let hull = convex_hull(&pts);
+        for p in &pts {
+            for (&a, &b) in hull.iter().zip(hull.iter().cycle().skip(1)) {
+                assert!(cross(a, b, *p) >= -1e-9);
+            }
+        }
+    }
+}
