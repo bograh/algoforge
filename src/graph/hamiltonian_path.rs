@@ -33,6 +33,42 @@ fn extend(adj: &[Vec<usize>], visited: &mut [bool], path: &mut Vec<usize>, u: us
     false
 }
 
+/// Returns a directed Hamiltonian cycle as a vertex list starting at vertex `0`
+/// (the closing edge back to `0` is implied), or `None` if none exists. A single
+/// vertex needs a self-loop to close.
+pub fn hamiltonian_cycle(adj: &[Vec<usize>]) -> Option<Vec<usize>> {
+    let n = adj.len();
+    if n == 0 || adj.iter().flatten().any(|&v| v >= n) {
+        return None;
+    }
+    let mut visited = vec![false; n];
+    let mut path = vec![0];
+    visited[0] = true;
+    extend_cycle(adj, &mut visited, &mut path).then_some(path)
+}
+
+/// Extends `path` to a Hamiltonian cycle through vertex 0.
+fn extend_cycle(adj: &[Vec<usize>], visited: &mut [bool], path: &mut Vec<usize>) -> bool {
+    let Some(&u) = path.last() else {
+        return false;
+    };
+    if path.len() == adj.len() {
+        return adj[u].contains(&0);
+    }
+    for &v in &adj[u] {
+        if !visited[v] {
+            visited[v] = true;
+            path.push(v);
+            if extend_cycle(adj, visited, path) {
+                return true;
+            }
+            path.pop();
+            visited[v] = false;
+        }
+    }
+    false
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -78,5 +114,12 @@ mod tests {
     fn invalid_neighbour_or_empty_input() {
         assert_eq!(hamiltonian_path(&[vec![4], vec![]]), None);
         assert_eq!(hamiltonian_path(&[]), None);
+    }
+    #[test]
+    fn cycle_closes_back_to_zero() {
+        let adj = vec![vec![1], vec![2], vec![3], vec![0]];
+        assert_eq!(hamiltonian_cycle(&adj), Some(vec![0, 1, 2, 3]));
+        let path_only = vec![vec![1], vec![2], vec![3], vec![]];
+        assert_eq!(hamiltonian_cycle(&path_only), None);
     }
 }
