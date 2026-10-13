@@ -15,3 +15,45 @@ pub fn signed_area(polygon: &[(f64, f64)]) -> f64 {
         .sum();
     sum / 2.0
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn unit_square_area() {
+        let square = [(0.0, 0.0), (1.0, 0.0), (1.0, 1.0), (0.0, 1.0)];
+        assert!((signed_area(&square) - 1.0).abs() < 1e-9);
+    }
+
+    #[test]
+    fn clockwise_order_is_negative() {
+        let square = [(0.0, 0.0), (0.0, 1.0), (1.0, 1.0), (1.0, 0.0)];
+        assert!((signed_area(&square) + 1.0).abs() < 1e-9);
+    }
+
+    #[test]
+    fn triangle_area() {
+        let triangle = [(0.0, 0.0), (4.0, 0.0), (0.0, 3.0)];
+        assert!((signed_area(&triangle) - 6.0).abs() < 1e-9);
+    }
+
+    #[test]
+    fn fewer_than_three_vertices_is_zero() {
+        assert!(signed_area(&[]).abs() < 1e-9);
+        assert!(signed_area(&[(1.0, 1.0)]).abs() < 1e-9);
+        assert!(signed_area(&[(0.0, 0.0), (5.0, 5.0)]).abs() < 1e-9);
+    }
+
+    #[test]
+    fn translation_does_not_change_area() {
+        let shape = [(0.0, 0.0), (3.0, 0.0), (3.0, 2.0), (0.0, 2.0)];
+        let moved = [
+            (100.0, -50.0),
+            (103.0, -50.0),
+            (103.0, -48.0),
+            (100.0, -48.0),
+        ];
+        assert!((signed_area(&shape) - signed_area(&moved)).abs() < 1e-6);
+    }
+}
