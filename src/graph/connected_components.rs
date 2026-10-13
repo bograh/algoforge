@@ -34,6 +34,19 @@ pub fn connected_components(adj: &[Vec<usize>]) -> Option<Vec<usize>> {
     Some(label)
 }
 
+/// Returns the number of vertices in each component, indexed by label.
+///
+/// Returns `None` for out-of-range neighbours.
+pub fn component_sizes(adj: &[Vec<usize>]) -> Option<Vec<usize>> {
+    let label = connected_components(adj)?;
+    let count = label.iter().map(|&c| c + 1).max().unwrap_or(0);
+    let mut sizes = vec![0; count];
+    for &c in &label {
+        sizes[c] += 1;
+    }
+    Some(sizes)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -66,5 +79,16 @@ mod tests {
     fn empty_graph_and_invalid_neighbour() {
         assert_eq!(connected_components(&[]), Some(vec![]));
         assert_eq!(connected_components(&[vec![9]]), None);
+    }
+
+    #[test]
+    fn sizes_match_labels() {
+        let adj = vec![vec![1], vec![0], vec![3], vec![2], vec![]];
+        assert_eq!(component_sizes(&adj), Some(vec![2, 2, 1]));
+    }
+
+    #[test]
+    fn sizes_of_empty_graph_are_empty() {
+        assert_eq!(component_sizes(&[]), Some(vec![]));
     }
 }
