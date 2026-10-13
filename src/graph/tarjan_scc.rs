@@ -62,6 +62,34 @@ pub fn tarjan_scc(adj: &[Vec<usize>]) -> Vec<Vec<usize>> {
     components
 }
 
+/// Returns the component id of every vertex and the condensation DAG.
+///
+/// Component ids follow the order of [`tarjan_scc`]: every edge of the DAG
+/// goes from a higher id to a lower id. Parallel edges between components are
+/// merged, and edges inside a component are dropped.
+pub fn condensation(adj: &[Vec<usize>]) -> (Vec<usize>, Vec<Vec<usize>>) {
+    let components = tarjan_scc(adj);
+    let mut id = vec![0; adj.len()];
+    for (c, members) in components.iter().enumerate() {
+        for &v in members {
+            id[v] = c;
+        }
+    }
+    let mut dag = vec![Vec::new(); components.len()];
+    for (u, targets) in adj.iter().enumerate() {
+        for &v in targets {
+            if id[u] != id[v] {
+                dag[id[u]].push(id[v]);
+            }
+        }
+    }
+    for targets in &mut dag {
+        targets.sort_unstable();
+        targets.dedup();
+    }
+    (id, dag)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -109,5 +137,26 @@ mod tests {
     #[test]
     fn empty_graph() {
         assert!(tarjan_scc(&[]).is_empty());
+    }
+
+    #[test]
+    fn condensation_collapses_cycles() {
+        let adj = vec![vec![1], vec![0, 2], vec![3], vec![2]];
+        let (id, dag) = condensation(&adj);
+        assert_eq!(id[0], id[1]);
+        assert_eq!(id[2], id[3]);
+        assert_ne!(id[0], id[2]);
+        let src = id[0];
+        assert_eq!(dag[src], vec![id[2]]);
+        assert!(dag[id[2]].is_empty());
+    }
+
+    #[test]
+    fn condensation_edges_point_to_lower_ids() {
+        let adj = vec![vec![1, 2], vec![2], vec![0, 3], vec![]];
+        let (_, dag) = condensation(&adj);
+        for (c, targets) in dag.iter().enumerate() {
+            assert!(targets.iter().all(|&t| t < c));
+        }
     }
 }
