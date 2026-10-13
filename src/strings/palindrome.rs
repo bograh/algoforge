@@ -1,7 +1,23 @@
-//! Palindrome checks over slices.
+//! Palindrome checks over slices and text.
+//!
+//! [`is_palindrome`] compares mirrored positions from both ends and stops at the
+//! first mismatch. [`is_phrase_palindrome`] first normalises the text by dropping
+//! non-alphanumeric characters and lowercasing, then applies the same test.
+//!
+//! - Time: O(n) for both functions, where n is the input length
+//! - Space: O(1) for slices; O(n) for phrases, which collect normalised characters
 
 /// Returns `true` when `s` reads the same forwards and backwards.
 /// The empty slice and single elements are palindromes.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::strings::palindrome::is_palindrome;
+///
+/// assert!(is_palindrome(b"racecar"));
+/// assert!(!is_palindrome(b"rust"));
+/// ```
 pub fn is_palindrome<T: PartialEq>(s: &[T]) -> bool {
     let (mut left, mut right) = (0, s.len());
     while left + 1 < right {
