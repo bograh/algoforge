@@ -49,6 +49,14 @@ fn partition<T>(data: &mut [T], keep: impl Fn(&T) -> bool) -> usize {
     store
 }
 
+/// Returns the lower median (rank `(len - 1) / 2`) of `data`, reordering it.
+pub fn lower_median<T: Ord + Copy>(data: &mut [T]) -> Option<T> {
+    if data.is_empty() {
+        return None;
+    }
+    select_kth(data, (data.len() - 1) / 2)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -95,5 +103,11 @@ mod tests {
             let mut v = original.clone();
             assert_eq!(select_kth(&mut v, k), Some(sorted[k]));
         }
+    }
+    #[test]
+    fn lower_median_of_odd_and_even_lengths() {
+        assert_eq!(lower_median(&mut [5, 1, 9]), Some(5));
+        assert_eq!(lower_median(&mut [4, 1, 3, 2]), Some(2));
+        assert_eq!(lower_median::<i32>(&mut []), None);
     }
 }
