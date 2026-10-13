@@ -1,4 +1,19 @@
-//! Bloom filter.
+//! A Bloom filter: a compact probabilistic set.
+//!
+//! Each inserted item sets `k` bits in a bit array of `m` bits. A membership
+//! check looks at the same `k` bits. If any of them is clear, the item was
+//! definitely never inserted, so there are no false negatives. If all of them
+//! are set, the answer may be a false positive. The `k` positions come from two
+//! base hashes using double hashing, `h1 + i * h2`, so each item costs only two
+//! hash computations however large `k` is.
+//!
+//! Sizing for `n` items at false positive rate `p` uses
+//! `m = -n ln p / (ln 2)^2` bits and `k = (m / n) ln 2` hash functions.
+//!
+//! - Insert and contains: O(k) time, independent of how many items are stored
+//! - Estimated false positive rate after `n` inserts: (1 - e^(-kn/m))^k
+//! - Space: m bits, stored in 64-bit words
+//! - Items cannot be removed, and the filter does not grow
 
 use std::collections::hash_map::DefaultHasher;
 use std::hash::{Hash, Hasher};
@@ -7,6 +22,17 @@ use std::hash::{Hash, Hasher};
 const SALT: u64 = 0x9E37_79B9_7F4A_7C15;
 
 /// A probabilistic set with no false negatives and tunable false positives.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::collections::bloom_filter::BloomFilter;
+///
+/// let mut filter = BloomFilter::new(100, 0.01).unwrap();
+/// filter.insert("apple");
+/// assert!(filter.contains("apple"));
+/// assert!(!filter.contains("banana"));
+/// ```
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct BloomFilter {
     bits: Vec<u64>,
@@ -19,6 +45,16 @@ impl BloomFilter {
     /// Sizes a filter for `expected_items` at the target `false_positive_rate`.
     ///
     /// Returns `None` if the rate is not strictly between 0 and 1.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use algoforge::collections::bloom_filter::BloomFilter;
+    ///
+    /// let filter = BloomFilter::new(1000, 0.01).unwrap();
+    /// assert_eq!(filter.hash_count(), 7);
+    /// assert!(BloomFilter::new(1000, 1.5).is_none());
+    /// ```
     pub fn new(expected_items: usize, false_positive_rate: f64) -> Option<Self> {
         let valid = false_positive_rate > 0.0 && false_positive_rate < 1.0;
         if !valid {
@@ -47,6 +83,17 @@ impl BloomFilter {
     }
 
     /// Adds `item` to the filter.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use algoforge::collections::bloom_filter::BloomFilter;
+    ///
+    /// let mut filter = BloomFilter::with_bits_and_hashes(256, 3).unwrap();
+    /// filter.insert(&42u32);
+    /// assert!(filter.contains(&42u32));
+    /// assert_eq!(filter.len(), 1);
+    /// ```
     pub fn insert<T: Hash + ?Sized>(&mut self, item: &T) {
         let (first, second) = hash_pair(item);
         for i in 0..self.hash_count {
