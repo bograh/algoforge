@@ -21,6 +21,15 @@ impl LazySegmentTree {
         }
     }
 
+    /// Builds a tree holding the values of `values`, in O(n) time.
+    pub fn from_slice(values: &[i64]) -> Self {
+        let mut tree = Self::with_len(values.len());
+        if !values.is_empty() {
+            tree.build(1, 0, values.len(), values);
+        }
+        tree
+    }
+
     /// Returns the number of values in the tree.
     pub fn len(&self) -> usize {
         self.n
@@ -54,6 +63,18 @@ impl LazySegmentTree {
     /// Returns the value at `index`, or `None` if `index` is out of range.
     pub fn point_get(&self, index: usize) -> Option<i64> {
         self.range_sum(index, index.checked_add(1)?)
+    }
+
+    /// Fills the sums under `node` from the values in `lo..hi`.
+    fn build(&mut self, node: usize, lo: usize, hi: usize, values: &[i64]) {
+        if hi - lo == 1 {
+            self.sum[node] = values[lo];
+            return;
+        }
+        let mid = lo + (hi - lo) / 2;
+        self.build(2 * node, lo, mid, values);
+        self.build(2 * node + 1, mid, hi, values);
+        self.sum[node] = self.sum[2 * node] + self.sum[2 * node + 1];
     }
 
     /// Records `delta` for all `len` values under `node`, without touching the children.
@@ -190,5 +211,26 @@ mod tests {
         for (i, &expected) in naive.iter().enumerate() {
             assert_eq!(tree.point_get(i), Some(expected));
         }
+    }
+
+    #[test]
+    fn from_slice_matches_repeated_adds() {
+        let values = [4_i64, -2, 7, 0, 3];
+        let built = LazySegmentTree::from_slice(&values);
+        let mut added = LazySegmentTree::with_len(values.len());
+        for (i, &value) in values.iter().enumerate() {
+            assert!(added.range_add(i, i + 1, value));
+        }
+        assert_eq!(built.len(), 5);
+        assert_eq!(built.range_sum(0, 5), added.range_sum(0, 5));
+        assert_eq!(built.range_sum(1, 4), Some(5));
+        assert_eq!(built.point_get(2), Some(7));
+    }
+
+    #[test]
+    fn from_empty_slice_is_empty() {
+        let tree = LazySegmentTree::from_slice(&[]);
+        assert!(tree.is_empty());
+        assert_eq!(tree.range_sum(0, 0), None);
     }
 }
