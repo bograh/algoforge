@@ -2,6 +2,7 @@
 
 pub mod arena_linked_list;
 pub mod binary_heap;
+pub mod binary_search_tree;
 pub mod circular_buffer;
 pub mod deque;
 pub mod indexed_priority_queue;
