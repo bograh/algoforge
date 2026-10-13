@@ -23,6 +23,7 @@ pub mod singly_linked_list;
 pub mod skip_list;
 pub mod sorted_vec_set;
 pub mod sparse_table;
+pub mod sparse_vector;
 pub mod stack;
 pub mod treap;
 pub mod two_stack_queue;
