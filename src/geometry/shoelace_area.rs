@@ -16,6 +16,18 @@ pub fn signed_area(polygon: &[(f64, f64)]) -> f64 {
     sum / 2.0
 }
 
+/// Unsigned area of the polygon, independent of vertex order.
+pub fn area(polygon: &[(f64, f64)]) -> f64 {
+    signed_area(polygon).abs()
+}
+
+/// Returns `true` if the vertices wind counter-clockwise.
+///
+/// Degenerate polygons with zero signed area return `false`.
+pub fn is_counter_clockwise(polygon: &[(f64, f64)]) -> bool {
+    signed_area(polygon) > 0.0
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -55,5 +67,22 @@ mod tests {
             (100.0, -48.0),
         ];
         assert!((signed_area(&shape) - signed_area(&moved)).abs() < 1e-6);
+    }
+
+    #[test]
+    fn area_ignores_winding_direction() {
+        let ccw = [(0.0, 0.0), (4.0, 0.0), (0.0, 3.0)];
+        let cw = [(0.0, 0.0), (0.0, 3.0), (4.0, 0.0)];
+        assert!((area(&ccw) - 6.0).abs() < 1e-9);
+        assert!((area(&cw) - 6.0).abs() < 1e-9);
+    }
+
+    #[test]
+    fn winding_helper_detects_direction() {
+        let ccw = [(0.0, 0.0), (1.0, 0.0), (1.0, 1.0)];
+        let cw = [(0.0, 0.0), (1.0, 1.0), (1.0, 0.0)];
+        assert!(is_counter_clockwise(&ccw));
+        assert!(!is_counter_clockwise(&cw));
+        assert!(!is_counter_clockwise(&[(0.0, 0.0), (1.0, 1.0), (2.0, 2.0)]));
     }
 }
