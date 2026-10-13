@@ -267,3 +267,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `cipher::scytale`: Scytale cipher
 - `math::integer_partitions`: Integer partitions
 - `numeric::fft`: Fast Fourier transform
+- `dp::maximal_square`: Maximal square
