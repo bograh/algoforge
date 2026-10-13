@@ -14,6 +14,7 @@ pub mod dinic;
 pub mod directed_cycle_detection;
 pub mod edmonds_karp;
 pub mod floyd_warshall;
+pub mod greedy_coloring;
 pub mod hamiltonian_path;
 pub mod held_karp_tsp;
 pub mod hierholzer_euler_path;
