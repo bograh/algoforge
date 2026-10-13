@@ -213,6 +213,7 @@
 - [`fenwick_tree`](../src/collections/fenwick_tree.rs): Binary indexed tree over i64 with O(log n) point add and prefix sums, built in O(n) from a slice.
 - [`indexed_priority_queue`](../src/collections/indexed_priority_queue.rs): Min-priority queue over keys 0..capacity with O(log n) insert and pop, O(1) membership checks and O(log n) priority updates.
 - [`lazy_segment_tree`](../src/collections/lazy_segment_tree.rs): Segment tree over i64 with range add and range sum via lazy propagation, O(log n) per operation.
+- [`lru_cache`](../src/collections/lru_cache.rs): Least-recently-used cache on an index-linked list with O(1) expected get, put and eviction.
 - [`segment_tree`](../src/collections/segment_tree.rs): Bottom-up segment tree over any associative combine, O(log n) point update and range query.
 - [`singly_linked_list`](../src/collections/singly_linked_list.rs): Owning singly linked list built from Option<Box<Node>>, with O(1) push and pop at the front, O(n) push at the back and iterative drop.
 - [`skip_list`](../src/collections/skip_list.rs): Ordered map built on a randomised multi-level linked list, O(log n) expected get, insert and remove.
