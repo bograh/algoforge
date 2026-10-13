@@ -1,9 +1,28 @@
 //! Distance from a point to a line segment.
+//!
+//! The segment is parametrised as `start + t * (end - start)`. The point is
+//! projected onto that line to get `t = (p - start) . dir / |dir|^2`, then `t`
+//! is clamped to `[0, 1]` so the nearest location stays on the segment. A
+//! zero-length segment would divide by zero, so it is handled as the single
+//! point `start`.
+//!
+//! - Time: O(1)
+//! - Space: O(1)
 
 /// Returns the point on the segment `start..end` that is closest to `point`.
 ///
 /// The projection parameter is clamped to `[0, 1]`, so the result is always an
 /// endpoint or a point between them. A zero-length segment returns `start`.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::geometry::point_segment_distance::closest_point_on_segment;
+///
+/// let (x, y) = closest_point_on_segment((3.0, 1.0), (0.0, 0.0), (2.0, 0.0));
+/// assert!((x - 2.0).abs() < 1e-9);
+/// assert!(y.abs() < 1e-9);
+/// ```
 pub fn closest_point_on_segment(
     point: (f64, f64),
     start: (f64, f64),
@@ -24,6 +43,15 @@ pub fn closest_point_on_segment(
 /// Returns the shortest distance from `point` to the segment `start..end`.
 ///
 /// A zero-length segment is treated as a single point.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::geometry::point_segment_distance::point_segment_distance;
+///
+/// let d = point_segment_distance((0.0, 1.0), (-1.0, 0.0), (1.0, 0.0));
+/// assert!((d - 1.0).abs() < 1e-9);
+/// ```
 pub fn point_segment_distance(point: (f64, f64), start: (f64, f64), end: (f64, f64)) -> f64 {
     let (cx, cy) = closest_point_on_segment(point, start, end);
     // `hypot` avoids overflow when the coordinates are very large.
