@@ -25,3 +25,37 @@ where
     }
     lo
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn counts_duplicate_runs() {
+        let v = [1, 2, 2, 2, 3, 5, 5];
+        assert_eq!(count_occurrences(&v, &2), 3);
+        assert_eq!(count_occurrences(&v, &5), 2);
+        assert_eq!(count_occurrences(&v, &1), 1);
+    }
+
+    #[test]
+    fn absent_values_count_zero() {
+        let v = [1, 2, 4, 8];
+        assert_eq!(count_occurrences(&v, &3), 0);
+        assert_eq!(count_occurrences(&v, &0), 0);
+        assert_eq!(count_occurrences(&v, &9), 0);
+    }
+
+    #[test]
+    fn empty_slice_counts_zero() {
+        let empty: [i32; 0] = [];
+        assert_eq!(count_occurrences(&empty, &1), 0);
+    }
+
+    #[test]
+    fn works_on_strings() {
+        let words = ["apple", "fig", "fig", "fig", "plum"];
+        assert_eq!(count_occurrences(&words, &"fig"), 3);
+        assert_eq!(count_occurrences(&words, &"pear"), 0);
+    }
+}
