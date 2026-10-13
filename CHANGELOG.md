@@ -79,3 +79,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `numeric::newton_raphson`: Newton-Raphson method
 - `collections::circular_buffer`: Circular buffer
 - `searching::upper_bound`: Upper bound
+- `bits::next_power_of_two`: Next power of two
