@@ -94,3 +94,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `bits::single_number`: Single number
 - `geometry::graham_scan`: Graham scan
 - `cipher::rail_fence`: Rail fence cipher
+- `numeric::trapezoidal`: Trapezoidal rule
