@@ -58,3 +58,54 @@ fn combine(hash: u64, base: u64, value: u64, modulus: u64) -> u64 {
 fn mul_mod(a: u64, b: u64, modulus: u64) -> u64 {
     u64::try_from(u128::from(a) * u128::from(b) % u128::from(modulus)).unwrap_or(0)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const MOD: u64 = 1_000_000_007;
+
+    #[test]
+    fn single_byte_hash_is_byte_plus_one() {
+        let h = PolynomialHash::new(b"a", 31, MOD).unwrap();
+        assert_eq!(h.substring_hash(0, 1), Some(98));
+    }
+
+    #[test]
+    fn two_byte_hash_follows_horner_rule() {
+        // ('a' + 1) * 31 + ('b' + 1) = 98 * 31 + 99
+        let h = PolynomialHash::new(b"ab", 31, MOD).unwrap();
+        assert_eq!(h.substring_hash(0, 2), Some(3137));
+    }
+
+    #[test]
+    fn repeated_substrings_hash_equal() {
+        let h = PolynomialHash::new(b"abcabc", 131, MOD).unwrap();
+        assert_eq!(h.substring_hash(0, 3), h.substring_hash(3, 6));
+    }
+
+    #[test]
+    fn different_substrings_hash_differently() {
+        let h = PolynomialHash::new(b"abc", 131, MOD).unwrap();
+        assert_ne!(h.substring_hash(0, 1), h.substring_hash(1, 2));
+    }
+
+    #[test]
+    fn empty_substring_hashes_to_zero() {
+        let h = PolynomialHash::new(b"abc", 131, MOD).unwrap();
+        assert_eq!(h.substring_hash(2, 2), Some(0));
+    }
+
+    #[test]
+    fn invalid_ranges_return_none() {
+        let h = PolynomialHash::new(b"abc", 131, MOD).unwrap();
+        assert_eq!(h.substring_hash(2, 1), None);
+        assert_eq!(h.substring_hash(0, 4), None);
+    }
+
+    #[test]
+    fn invalid_parameters_return_none() {
+        assert!(PolynomialHash::new(b"x", 31, 1).is_none());
+        assert!(PolynomialHash::new(b"x", 31, 10).is_none());
+    }
+}
