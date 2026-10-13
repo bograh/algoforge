@@ -1,10 +1,37 @@
 //! Atbash reversed-alphabet cipher.
+//!
+//! Atbash is a substitution cipher from the Hebrew scribal tradition. The
+//! alphabet is written backwards, so the first letter maps to the last, the
+//! second to the second-last, and so on: `A` becomes `Z`, `B` becomes `Y`,
+//! and `M` and `N` swap in the middle. Because the mapping is its own mirror,
+//! applying it twice restores the original, and the same function both
+//! encrypts and decrypts.
+//!
+//! Case is kept. Digits, punctuation and non-ASCII characters pass through
+//! unchanged. Like every monoalphabetic cipher, Atbash falls to frequency
+//! analysis, so it is a teaching tool rather than real protection.
+//!
+//! The mapping is held in two 26-entry tables, one per case, so each character
+//! costs a single index.
+//!
+//! - Time: O(n) in the length of the text
+//! - Space: O(n) for the output string
 
 const LOWER: &[u8; 26] = b"zyxwvutsrqponmlkjihgfedcba";
 const UPPER: &[u8; 26] = b"ZYXWVUTSRQPONMLKJIHGFEDCBA";
 
 /// Maps each ASCII letter to its mirror in the alphabet (`a` to `z`, `B` to `Y`).
+///
 /// Applying it twice gives the input back.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::cipher::atbash::atbash;
+///
+/// assert_eq!(atbash("Hello, World!"), "Svool, Dliow!");
+/// assert_eq!(atbash(&atbash("round trip")), "round trip");
+/// ```
 pub fn atbash(text: &str) -> String {
     text.chars()
         .map(|c| match c {
