@@ -65,6 +65,13 @@ fn solve(points: &mut [(f64, f64)]) -> (f64, (f64, f64), (f64, f64)) {
     best
 }
 
+/// Returns the distance between the closest pair of points.
+///
+/// Returns `None` when fewer than two points are given.
+pub fn closest_pair_distance(points: &[(f64, f64)]) -> Option<f64> {
+    closest_pair(points).map(|(p, q)| distance(p, q))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -134,5 +141,14 @@ mod tests {
                 "seed {seed}"
             );
         }
+    }
+
+    #[test]
+    fn distance_helper_matches_pair() {
+        let pts = lcg_points(50, 9);
+        let (p, q) = closest_pair(&pts).expect("50 points");
+        let d = closest_pair_distance(&pts).expect("50 points");
+        assert!((d - distance(p, q)).abs() < 1e-12);
+        assert!(closest_pair_distance(&pts[..1]).is_none());
     }
 }
