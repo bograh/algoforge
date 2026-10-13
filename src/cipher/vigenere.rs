@@ -35,3 +35,51 @@ fn letter_base(c: char) -> Option<u8> {
         _ => None,
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn encrypts_textbook_example() {
+        assert_eq!(
+            encrypt("ATTACKATDAWN", "LEMON").as_deref(),
+            Some("LXFOPVEFRNHR")
+        );
+    }
+
+    #[test]
+    fn preserves_case_and_key_is_case_insensitive() {
+        assert_eq!(
+            encrypt("Attack at Dawn", "lemon").as_deref(),
+            Some("Lxfopv ef Rnhr")
+        );
+    }
+
+    #[test]
+    fn non_letters_do_not_consume_key_letters() {
+        let plain = encrypt("ATTACK", "LEMON");
+        let spaced = encrypt("ATT ACK!", "LEMON");
+        assert_eq!(plain.as_deref(), Some("LXFOPV"));
+        assert_eq!(spaced.as_deref(), Some("LXF OPV!"));
+    }
+
+    #[test]
+    fn key_without_letters_is_rejected() {
+        assert_eq!(encrypt("hello", ""), None);
+        assert_eq!(encrypt("hello", "123 !"), None);
+    }
+
+    #[test]
+    fn a_key_of_a_leaves_text_unchanged() {
+        assert_eq!(
+            encrypt("Hello, World", "a").as_deref(),
+            Some("Hello, World")
+        );
+    }
+
+    #[test]
+    fn long_key_wraps_around_correctly() {
+        assert_eq!(encrypt("aaaa", "bc").as_deref(), Some("bcbc"));
+    }
+}
