@@ -1,7 +1,26 @@
 //! Integer partitions.
+//!
+//! A partition of `n` is a multiset of positive integers that sums to `n`. The
+//! count `p(n)` is computed with a coin-change style table: each part size is
+//! added in turn, and `ways[s]` accumulates the partitions of `s` that use only
+//! the parts seen so far. Listing the partitions walks the same choices
+//! depth-first, choosing parts in non-increasing order so each partition appears
+//! exactly once.
+//!
+//! - Count time: O(n^2), space: O(n)
+//! - Listing time: O(total output size) plus the pruned search
+//! - Overflow: `count` returns `None` once a value no longer fits in a `u64`
 
 /// Counts the partitions of `n`: the ways to write it as a sum of positive integers,
 /// ignoring order. Returns `None` if the count does not fit in a `u64`.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::math::integer_partitions::count;
+///
+/// assert_eq!(count(5), Some(7));
+/// ```
 pub fn count(n: usize) -> Option<u64> {
     // ways[s] counts partitions of s using only the part sizes seen so far.
     let mut ways = vec![0u64; n + 1];
@@ -15,6 +34,14 @@ pub fn count(n: usize) -> Option<u64> {
 }
 
 /// Lists every partition of `n` as a non-increasing vector of parts.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::math::integer_partitions::partitions;
+///
+/// assert_eq!(partitions(3), vec![vec![3], vec![2, 1], vec![1, 1, 1]]);
+/// ```
 pub fn partitions(n: usize) -> Vec<Vec<usize>> {
     partitions_into_at_most(n, n)
 }
