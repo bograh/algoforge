@@ -10,6 +10,15 @@ pub fn decrypt(text: &str, shift: u8) -> String {
     shift_letters(text, (26 - u32::from(shift % 26)) % 26)
 }
 
+/// Tries every shift from 0 to 25 and returns `(shift, plaintext)` pairs.
+///
+/// The caller picks the readable candidate. Nothing here scores the candidates.
+pub fn brute_force(ciphertext: &str) -> Vec<(u8, String)> {
+    (0..26u8)
+        .map(|shift| (shift, decrypt(ciphertext, shift)))
+        .collect()
+}
+
 fn shift_letters(text: &str, shift: u32) -> String {
     text.chars()
         .map(|c| {
@@ -62,5 +71,13 @@ mod tests {
     #[test]
     fn leaves_non_ascii_untouched() {
         assert_eq!(encrypt("héllo", 1), "iémmp");
+    }
+
+    #[test]
+    fn brute_force_contains_the_plaintext() {
+        let candidates = brute_force("Khoor");
+        assert_eq!(candidates.len(), 26);
+        assert!(candidates.contains(&(3, "Hello".to_string())));
+        assert_eq!(candidates[0], (0, "Khoor".to_string()));
     }
 }
