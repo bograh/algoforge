@@ -18,12 +18,26 @@ pub fn min_max(values: &[f64]) -> Option<(f64, f64)> {
 ///
 /// Returns `None` for an empty slice. A constant slice maps to all zeros.
 pub fn normalize(values: &[f64]) -> Option<Vec<f64>> {
+    rescale(values, 0.0, 1.0)
+}
+
+/// Scales `values` linearly so that their minimum maps to `new_min` and their maximum to
+/// `new_max`.
+///
+/// Returns `None` for an empty slice. A constant slice maps to all `new_min`.
+pub fn rescale(values: &[f64], new_min: f64, new_max: f64) -> Option<Vec<f64>> {
     let (lo, hi) = min_max(values)?;
     let span = hi - lo;
     if span < EPSILON {
-        return Some(vec![0.0; values.len()]);
+        return Some(vec![new_min; values.len()]);
     }
-    Some(values.iter().map(|&x| (x - lo) / span).collect())
+    let factor = (new_max - new_min) / span;
+    Some(
+        values
+            .iter()
+            .map(|&x| new_min + (x - lo) * factor)
+            .collect(),
+    )
 }
 
 #[cfg(test)]
@@ -55,6 +69,14 @@ mod tests {
     fn handles_negative_values() {
         let out = normalize(&[-10.0, 0.0, 10.0]).unwrap();
         assert!(out.iter().zip([0.0, 0.5, 1.0]).all(|(a, b)| close(*a, b)));
+    }
+
+    #[test]
+    fn rescale_hits_requested_endpoints() {
+        let out = rescale(&[0.0, 5.0, 10.0], -1.0, 1.0).unwrap();
+        assert!(out.iter().zip([-1.0, 0.0, 1.0]).all(|(a, b)| close(*a, b)));
+        assert_eq!(rescale(&[7.0, 7.0], 2.0, 9.0), Some(vec![2.0, 2.0]));
+        assert_eq!(rescale(&[], 0.0, 1.0), None);
     }
 
     #[test]
