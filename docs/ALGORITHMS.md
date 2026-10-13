@@ -90,3 +90,5 @@
 - [`unbounded_knapsack`](../src/dp/unbounded_knapsack.rs): Maximum value from unlimited copies of weighted items under a capacity; O(n * W) time and O(W) space.
 
 ## collections
+
+- [`stack`](../src/collections/stack.rs): Last-in, first-out stack backed by a Vec with O(1) push, pop and peek.
