@@ -14,12 +14,34 @@ impl LinearFit {
     pub fn predict(&self, x: f64) -> f64 {
         self.intercept + self.slope * x
     }
+
+    /// Coefficient of determination of this fit on the data `(x, y)`.
+    ///
+    /// Returns `None` if the slices differ in length, are empty, or `y` is
+    /// constant (the total variance is then zero).
+    pub fn r_squared(&self, x: &[f64], y: &[f64]) -> Option<f64> {
+        if x.len() != y.len() || x.is_empty() {
+            return None;
+        }
+        let mean_y = y.iter().sum::<f64>() / y.len() as f64;
+        let ss_total: f64 = y.iter().map(|&yi| (yi - mean_y).powi(2)).sum();
+        if ss_total == 0.0 {
+            return None;
+        }
+        let ss_residual: f64 = x
+            .iter()
+            .zip(y)
+            .map(|(&xi, &yi)| (yi - self.predict(xi)).powi(2))
+            .sum();
+        Some(1.0 - ss_residual / ss_total)
+    }
 }
 
 /// Fits `y = intercept + slope * x` by ordinary least squares.
 ///
 /// Returns `None` if the slices differ in length, contain fewer than two points,
-/// or every `x` is the same value (the slope is then undefined).
+/// or the `x` values are constant, or constant to within rounding relative to
+/// their magnitude (the slope is then undefined).
 pub fn linear_regression(x: &[f64], y: &[f64]) -> Option<LinearFit> {
     if x.len() != y.len() || x.len() < 2 {
         return None;
@@ -28,7 +50,8 @@ pub fn linear_regression(x: &[f64], y: &[f64]) -> Option<LinearFit> {
     let mean_x = x.iter().sum::<f64>() / n;
     let mean_y = y.iter().sum::<f64>() / n;
     let sxx: f64 = x.iter().map(|&xi| (xi - mean_x).powi(2)).sum();
-    if sxx == 0.0 {
+    let magnitude = x.iter().fold(1.0_f64, |acc, &xi| acc.max(xi.abs()));
+    if sxx <= 1e-24 * n * magnitude * magnitude {
         return None;
     }
     let sxy: f64 = x
@@ -100,5 +123,38 @@ mod tests {
     #[test]
     fn constant_x_gives_none() {
         assert_eq!(linear_regression(&[2.0, 2.0, 2.0], &[1.0, 2.0, 3.0]), None);
+    }
+
+    #[test]
+    fn near_constant_x_gives_none() {
+        // The spread is at the level of rounding error for x near 1.
+        let x = [1.0, 1.0 + 1e-15, 1.0 + 2e-15];
+        assert_eq!(linear_regression(&x, &[1.0, 2.0, 3.0]), None);
+    }
+
+    #[test]
+    fn r_squared_is_one_for_exact_fit() {
+        let x = [0.0, 1.0, 2.0, 3.0];
+        let y = [1.0, 3.0, 5.0, 7.0];
+        let fit = linear_regression(&x, &y).unwrap();
+        assert!(close(fit.r_squared(&x, &y).unwrap(), 1.0));
+    }
+
+    #[test]
+    fn r_squared_reflects_noise() {
+        let x = [1.0, 2.0, 3.0, 4.0, 5.0];
+        let y = [2.8, 3.4, 4.2, 5.1, 5.5];
+        let fit = linear_regression(&x, &y).unwrap();
+        let r2 = fit.r_squared(&x, &y).unwrap();
+        assert!(r2 > 0.98 && r2 < 1.0);
+    }
+
+    #[test]
+    fn r_squared_needs_varying_y() {
+        let fit = LinearFit {
+            intercept: 1.0,
+            slope: 0.0,
+        };
+        assert_eq!(fit.r_squared(&[1.0, 2.0], &[5.0, 5.0]), None);
     }
 }
