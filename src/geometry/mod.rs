@@ -1,5 +1,6 @@
 //! Computational geometry primitives and algorithms.
 
+pub mod closest_pair;
 pub mod graham_scan;
 pub mod jarvis_march;
 pub mod monotone_chain_hull;
