@@ -124,3 +124,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `cipher::xor_cipher`: XOR cipher
 - `math::chinese_remainder`: Chinese remainder theorem
 - `numeric::determinant`: Determinant
+- `dp::egg_drop`: Egg drop
