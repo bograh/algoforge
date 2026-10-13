@@ -2,6 +2,7 @@
 
 pub mod bisection;
 pub mod central_tendency;
+pub mod complex;
 pub mod determinant;
 pub mod euler_method;
 pub mod exponential_smoothing;
