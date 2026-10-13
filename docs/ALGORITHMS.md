@@ -115,6 +115,7 @@
 - [`segment_intersection`](../src/geometry/segment_intersection.rs): Tests whether two line segments intersect using orientation tests, in O(1).
 - [`shoelace_area`](../src/geometry/shoelace_area.rs): Signed and unsigned polygon area via the shoelace formula, in O(n) time and O(1) space.
 - [`sutherland_hodgman`](../src/geometry/sutherland_hodgman.rs): Clips a polygon against a convex clip polygon one edge at a time, in O(n * m) time.
+- [`vector_angle`](../src/geometry/vector_angle.rs): Unsigned angle between two 2D vectors via atan2 of cross and dot products, in O(1) time.
 
 ## strings
 
