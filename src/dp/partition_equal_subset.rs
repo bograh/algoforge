@@ -1,6 +1,28 @@
 //! Partition into equal subsets.
+//!
+//! A multiset can be split into two equal-sum halves exactly when some subset
+//! sums to half of the total. The check is therefore a subset sum query on
+//! `total / 2`, answered with a one-dimensional table of reachable sums that is
+//! updated once per element, walking sums from high to low so each element is
+//! used at most once.
+//!
+//! Cheap rejections run first: an odd total, or an element larger than half the
+//! total, can never be split.
+//!
+//! - Time: O(n * total) worst case
+//! - Space: O(total) for the table
+//! - Totals are summed in `u128`; a half that does not fit `usize` is rejected
 
 /// Returns `true` if `nums` can be split into two groups with equal sums.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::dp::partition_equal_subset::can_partition;
+///
+/// assert!(can_partition(&[1, 5, 11, 5]));
+/// assert!(!can_partition(&[1, 2, 3, 5]));
+/// ```
 pub fn can_partition(nums: &[usize]) -> bool {
     // Sum in u128 so the total itself cannot overflow.
     let total: u128 = nums.iter().map(|&n| n as u128).sum();
