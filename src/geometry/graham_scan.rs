@@ -1,4 +1,16 @@
 //! Convex hull with the Graham scan.
+//!
+//! The hull is the smallest convex polygon containing all input points. The
+//! scan picks the lowest point (ties broken by smallest x) as a pivot, which is
+//! guaranteed to be on the hull. The remaining points are sorted by polar angle
+//! around the pivot, with ties broken by distance. Then a stack walks that
+//! order: each new point pops the top of the stack while the last two stack
+//! entries and the new point do not make a strict left turn. Popping on a zero
+//! cross product also removes collinear points on hull edges.
+//!
+//! - Time: O(n log n), dominated by the angular sort
+//! - Space: O(n) for the sorted copy and the output
+//! - Output: hull vertices in counter-clockwise order, starting at the pivot
 
 use std::cmp::Ordering;
 
@@ -20,6 +32,17 @@ fn dist_sq(a: (f64, f64), b: (f64, f64)) -> f64 {
 /// Collinear points on the hull boundary are dropped. Duplicate points are
 /// removed first, so all-identical input yields a single point. Empty input
 /// gives an empty vector.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::geometry::graham_scan::convex_hull;
+///
+/// let points = [(0.0, 0.0), (4.0, 0.0), (4.0, 4.0), (0.0, 4.0), (2.0, 2.0)];
+/// let hull = convex_hull(&points);
+/// assert_eq!(hull.len(), 4);
+/// assert!(!hull.contains(&(2.0, 2.0)));
+/// ```
 pub fn convex_hull(points: &[(f64, f64)]) -> Vec<(f64, f64)> {
     let mut pts = points.to_vec();
     // Duplicates would confuse the angular sort and the pivot removal.
