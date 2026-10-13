@@ -2,7 +2,7 @@
 
 use std::cmp::Ordering;
 
-/// Length of the fixed runs that are sorted with insertion sort before merging.
+/// Minimum length of a run. Shorter natural runs are extended with insertion sort.
 const MIN_RUN: usize = 32;
 
 /// Sorts a slice in ascending order with a hybrid of insertion sort and merging.
@@ -11,25 +11,58 @@ pub fn tim_sort<T: Ord + Clone>(data: &mut [T]) {
 }
 
 /// Sorts a slice with a custom comparator using Tim sort.
+///
+/// Natural runs are detected first: a non-decreasing run is kept as is, and a
+/// strictly descending run is reversed. Runs shorter than `MIN_RUN` are extended
+/// with insertion sort. The runs are then merged pairwise until one remains.
 pub fn tim_sort_by<T, F>(data: &mut [T], mut compare: F)
 where
     T: Clone,
     F: FnMut(&T, &T) -> Ordering,
 {
     let n = data.len();
-    for start in (0..n).step_by(MIN_RUN) {
-        let end = (start + MIN_RUN).min(n);
-        insertion_sort(&mut data[start..end], &mut compare);
-    }
-    let mut width = MIN_RUN;
-    while width < n {
-        let mut lo = 0;
-        while lo + width < n {
-            let hi = (lo + 2 * width).min(n);
-            merge_runs(&mut data[lo..hi], width, &mut compare);
-            lo = hi;
+    let mut runs: Vec<(usize, usize)> = Vec::new();
+    let mut lo = 0;
+    while lo < n {
+        let mut hi = (lo + 1).min(n);
+        if hi < n {
+            if compare(&data[hi], &data[lo]) == Ordering::Less {
+                // Strictly descending: extend, then reverse. Reversal keeps the order stable
+                // because no two elements in the run are equal.
+                while hi + 1 < n && compare(&data[hi + 1], &data[hi]) == Ordering::Less {
+                    hi += 1;
+                }
+                hi += 1;
+                data[lo..hi].reverse();
+            } else {
+                while hi + 1 < n && compare(&data[hi + 1], &data[hi]) != Ordering::Less {
+                    hi += 1;
+                }
+                hi += 1;
+            }
         }
-        width *= 2;
+        let target = (lo + MIN_RUN).min(n);
+        if hi < target {
+            insertion_sort(&mut data[lo..target], &mut compare);
+            hi = target;
+        }
+        runs.push((lo, hi));
+        lo = hi;
+    }
+
+    while runs.len() > 1 {
+        let mut next = Vec::with_capacity(runs.len() / 2 + 1);
+        for pair in runs.chunks(2) {
+            match pair {
+                [(a_lo, a_hi), (_, b_hi)] => {
+                    merge_runs(&mut data[*a_lo..*b_hi], a_hi - a_lo, &mut compare);
+                    next.push((*a_lo, *b_hi));
+                }
+                [single] => next.push(*single),
+                _ => {}
+            }
+        }
+        runs = next;
     }
 }
 
@@ -48,11 +81,15 @@ where
 }
 
 /// Merges the sorted runs `run[..mid]` and `run[mid..]` in place, stably.
+/// The merge is skipped when the two runs are already in order.
 fn merge_runs<T, F>(run: &mut [T], mid: usize, compare: &mut F)
 where
     T: Clone,
     F: FnMut(&T, &T) -> Ordering,
 {
+    if mid == 0 || mid >= run.len() || compare(&run[mid], &run[mid - 1]) != Ordering::Less {
+        return;
+    }
     let mut merged = Vec::with_capacity(run.len());
     let (mut left, mut right) = (0, mid);
     while left < mid && right < run.len() {
@@ -111,5 +148,17 @@ mod tests {
         assert!(v
             .windows(2)
             .all(|w| w[0].0 < w[1].0 || (w[0].0 == w[1].0 && w[0].1 < w[1].1)));
+    }
+
+    #[test]
+    fn sorted_input_is_a_single_natural_run() {
+        let mut calls = 0usize;
+        let mut v: Vec<u32> = (0..1000).collect();
+        tim_sort_by(&mut v, |a, b| {
+            calls += 1;
+            a.cmp(b)
+        });
+        assert_eq!(v, (0..1000).collect::<Vec<_>>());
+        assert!(calls < 2000, "made {calls} comparisons");
     }
 }
