@@ -1,4 +1,12 @@
 //! Connected components of an undirected graph.
+//!
+//! Each unlabelled vertex starts a breadth-first search that labels everything
+//! it can reach with a fresh component id. Two vertices share a label exactly
+//! when a path connects them. The input must be symmetric, so that an edge
+//! seen from one side is also seen from the other.
+//!
+//! - Time: O(V + E)
+//! - Space: O(V)
 
 use std::collections::VecDeque;
 
@@ -6,6 +14,15 @@ use std::collections::VecDeque;
 ///
 /// Labels are `0, 1, 2, ...` in order of each component's smallest vertex.
 /// `adj` must be symmetric. Returns `None` for out-of-range neighbours.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::graph::connected_components::connected_components;
+///
+/// let adj = vec![vec![1], vec![0], vec![3], vec![2], vec![]];
+/// assert_eq!(connected_components(&adj), Some(vec![0, 0, 1, 1, 2]));
+/// ```
 pub fn connected_components(adj: &[Vec<usize>]) -> Option<Vec<usize>> {
     let n = adj.len();
     if adj.iter().flatten().any(|&v| v >= n) {
@@ -37,6 +54,15 @@ pub fn connected_components(adj: &[Vec<usize>]) -> Option<Vec<usize>> {
 /// Returns the number of vertices in each component, indexed by label.
 ///
 /// Returns `None` for out-of-range neighbours.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::graph::connected_components::component_sizes;
+///
+/// let adj = vec![vec![1], vec![0], vec![]];
+/// assert_eq!(component_sizes(&adj), Some(vec![2, 1]));
+/// ```
 pub fn component_sizes(adj: &[Vec<usize>]) -> Option<Vec<usize>> {
     let label = connected_components(adj)?;
     let count = label.iter().map(|&c| c + 1).max().unwrap_or(0);
