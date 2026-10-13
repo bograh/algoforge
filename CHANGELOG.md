@@ -287,3 +287,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `collections::sparse_vector`: Sparse vector
 - `sorting::pigeonhole_sort`: Pigeonhole sort
 - `graph::connected_components`: Connected components
+- `strings::text_justify`: Text justification

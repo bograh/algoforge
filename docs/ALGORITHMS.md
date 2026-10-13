@@ -154,6 +154,7 @@
 - [`run_length_encoding`](../src/strings/run_length_encoding.rs): Count-prefixed run compression for text with checked decoding, O(n) time to encode and decode.
 - [`soundex`](../src/strings/soundex.rs): American Soundex phonetic code: a letter plus three digits that group similar-sounding names, in O(n) time.
 - [`suffix_array`](../src/strings/suffix_array.rs): Lexicographically sorted suffix start positions by prefix doubling, O(n log^2 n) time and O(n) space.
+- [`text_justify`](../src/strings/text_justify.rs): Greedy full justification of words into fixed-width lines, O(n) time for n words and O(width) extra space per line.
 - [`trie`](../src/strings/trie.rs): Prefix tree of words with membership, prefix tests and sorted completion, O(L) per word of length L.
 - [`wildcard_match`](../src/strings/wildcard_match.rs): Glob-style matching with ? and * using star backtracking, O(n * m) worst case with no recursion.
 - [`word_frequency`](../src/strings/word_frequency.rs): Case-insensitive word counts over alphabetic runs, with top-n ranking, O(n log w) time and O(w) space.
