@@ -3,6 +3,64 @@
 /// Finds the two closest points in a set using divide and conquer.
 ///
 /// Returns `None` when fewer than two points are given.
-pub fn closest_pair(_points: &[(f64, f64)]) -> Option<((f64, f64), (f64, f64))> {
-    todo!()
+pub fn closest_pair(points: &[(f64, f64)]) -> Option<((f64, f64), (f64, f64))> {
+    if points.len() < 2 {
+        return None;
+    }
+    let mut sorted = points.to_vec();
+    sorted.sort_by(|a, b| a.0.total_cmp(&b.0).then(a.1.total_cmp(&b.1)));
+    let (_, p, q) = solve(&mut sorted);
+    Some((p, q))
+}
+
+fn distance(a: (f64, f64), b: (f64, f64)) -> f64 {
+    (a.0 - b.0).hypot(a.1 - b.1)
+}
+
+/// Solves a slice holding at least two points that is sorted by x on entry.
+/// On return the slice is sorted by y.
+fn solve(points: &mut [(f64, f64)]) -> (f64, (f64, f64), (f64, f64)) {
+    let n = points.len();
+    if n <= 3 {
+        let mut best = (f64::INFINITY, points[0], points[1]);
+        for (i, &p) in points.iter().enumerate() {
+            for &q in &points[i + 1..] {
+                let d = distance(p, q);
+                if d < best.0 {
+                    best = (d, p, q);
+                }
+            }
+        }
+        points.sort_by(|a, b| a.1.total_cmp(&b.1));
+        return best;
+    }
+    let mid = n / 2;
+    let mid_x = points[mid].0;
+    let (left, right) = points.split_at_mut(mid);
+    let from_left = solve(left);
+    let from_right = solve(right);
+    let mut best = if from_left.0 <= from_right.0 {
+        from_left
+    } else {
+        from_right
+    };
+    // Both halves are now sorted by y, so this stable sort merges two runs.
+    points.sort_by(|a, b| a.1.total_cmp(&b.1));
+    let strip: Vec<(f64, f64)> = points
+        .iter()
+        .copied()
+        .filter(|p| (p.0 - mid_x).abs() < best.0)
+        .collect();
+    for (i, &p) in strip.iter().enumerate() {
+        for &q in &strip[i + 1..] {
+            if q.1 - p.1 >= best.0 {
+                break;
+            }
+            let d = distance(p, q);
+            if d < best.0 {
+                best = (d, p, q);
+            }
+        }
+    }
+    best
 }
