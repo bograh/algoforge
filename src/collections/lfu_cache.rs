@@ -1,4 +1,15 @@
 //! Least-frequently-used cache with frequency buckets.
+//!
+//! Every cached entry has an access count, and entries that share a count form a
+//! bucket. Each bucket is an index-linked list kept in recency order, so its head
+//! is the least recently used entry of that count. A `min_freq` field tracks the
+//! lowest non-empty count, which means the eviction victim is always found in
+//! constant time. Each access moves an entry from its bucket to the bucket one
+//! count higher.
+//!
+//! - get, put, peek, frequency and contains: O(1) expected time
+//! - Space: O(capacity)
+//! - No `unsafe`: buckets link nodes by index into one `Vec`
 
 use std::collections::HashMap;
 use std::hash::Hash;
@@ -22,6 +33,19 @@ struct Bucket {
 
 /// A fixed-capacity cache that evicts the least frequently used entry when full,
 /// breaking ties by evicting the least recently used of those entries.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::collections::lfu_cache::LfuCache;
+///
+/// let mut cache = LfuCache::new(2);
+/// cache.put("a", 1);
+/// cache.put("b", 2);
+/// assert_eq!(cache.get(&"a"), Some(&1));
+/// assert_eq!(cache.put("c", 3), Some(("b", 2)));
+/// assert!(cache.contains(&"a"));
+/// ```
 #[derive(Debug)]
 pub struct LfuCache<K, V> {
     capacity: usize,
@@ -70,12 +94,35 @@ impl<K: Hash + Eq + Clone, V> LfuCache<K, V> {
     }
 
     /// Returns how many reads and writes `key` has seen, or `None` if it is not cached.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use algoforge::collections::lfu_cache::LfuCache;
+    ///
+    /// let mut cache = LfuCache::new(4);
+    /// cache.put("k", 0);
+    /// cache.get(&"k");
+    /// assert_eq!(cache.frequency(&"k"), Some(2));
+    /// ```
     pub fn frequency(&self, key: &K) -> Option<u64> {
         let idx = *self.map.get(key)?;
         Some(self.nodes[idx].freq)
     }
 
     /// Returns the value for `key` and counts the read as an access.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use algoforge::collections::lfu_cache::LfuCache;
+    ///
+    /// let mut cache = LfuCache::new(2);
+    /// cache.put(1, "one");
+    /// cache.put(2, "two");
+    /// assert_eq!(cache.get(&1), Some(&"one"));
+    /// assert_eq!(cache.get(&3), None);
+    /// ```
     pub fn get(&mut self, key: &K) -> Option<&V> {
         let idx = *self.map.get(key)?;
         self.bump(idx);
@@ -86,6 +133,16 @@ impl<K: Hash + Eq + Clone, V> LfuCache<K, V> {
     ///
     /// Returns the entry evicted to make room, if any. Updating an existing key
     /// never evicts. A zero-capacity cache returns the rejected pair.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use algoforge::collections::lfu_cache::LfuCache;
+    ///
+    /// let mut cache = LfuCache::new(1);
+    /// assert_eq!(cache.put('x', 1), None);
+    /// assert_eq!(cache.put('y', 2), Some(('x', 1)));
+    /// ```
     pub fn put(&mut self, key: K, value: V) -> Option<(K, V)> {
         if let Some(&idx) = self.map.get(&key) {
             self.nodes[idx].value = value;
