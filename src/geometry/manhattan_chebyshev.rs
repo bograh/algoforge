@@ -1,12 +1,14 @@
 //! Manhattan (L1) and Chebyshev (L-infinity) distances between integer points.
 
 /// Returns the Manhattan distance between `a` and `b`, or `None` if their
-/// dimensions differ.
+/// dimensions differ or the sum does not fit in `u64`.
 pub fn manhattan(a: &[i64], b: &[i64]) -> Option<u64> {
     if a.len() != b.len() {
         return None;
     }
-    Some(a.iter().zip(b).map(|(x, y)| x.abs_diff(*y)).sum())
+    a.iter()
+        .zip(b)
+        .try_fold(0u64, |acc, (x, y)| acc.checked_add(x.abs_diff(*y)))
 }
 
 /// Returns the Chebyshev distance between `a` and `b`, or `None` if their
@@ -58,5 +60,18 @@ mod tests {
     fn zero_dimensional_points_are_at_distance_zero() {
         assert_eq!(manhattan(&[], &[]), Some(0));
         assert_eq!(chebyshev(&[], &[]), Some(0));
+    }
+
+    #[test]
+    fn full_range_distance_fits_in_u64() {
+        assert_eq!(manhattan(&[i64::MIN], &[i64::MAX]), Some(u64::MAX));
+    }
+
+    #[test]
+    fn overflowing_sum_returns_none() {
+        assert_eq!(
+            manhattan(&[i64::MIN, i64::MIN], &[i64::MAX, i64::MAX]),
+            None
+        );
     }
 }
