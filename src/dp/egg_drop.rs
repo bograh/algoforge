@@ -11,20 +11,25 @@ pub fn min_trials(eggs: usize, floors: usize) -> Option<usize> {
     if eggs == 0 {
         return None;
     }
-    // With one egg, every floor must be tried from the bottom up.
-    let mut best: Vec<usize> = (0..=floors).collect();
-    for _ in 2..=eggs {
-        let mut next = vec![0; floors + 1];
-        for f in 1..=floors {
-            // Dropping from floor x: if the egg breaks, x - 1 floors remain with one fewer
-            // egg; if it survives, f - x floors remain above with the same eggs.
-            next[f] = (1..=f).fold(usize::MAX, |acc, x| {
-                acc.min(1 + best[x - 1].max(next[f - x]))
-            });
-        }
-        best = next;
+    // With t trials and e eggs, the largest range that can be resolved is
+    // C(t, 1) + C(t, 2) + ... + C(t, e) floors, which only grows with t.
+    (1..).find(|&t| covered(t, eggs) >= floors)
+}
+
+/// Returns how many floors `trials` drops can distinguish with `eggs` eggs, saturating
+/// at `usize::MAX`.
+fn covered(trials: usize, eggs: usize) -> usize {
+    let mut total: usize = 0;
+    // term holds C(trials, i) as i grows.
+    let mut term = 1usize;
+    for i in 1..=eggs.min(trials) {
+        term = match term.checked_mul(trials - i + 1) {
+            Some(product) => product / i,
+            None => return usize::MAX,
+        };
+        total = total.saturating_add(term);
     }
-    Some(best[floors])
+    total
 }
 
 #[cfg(test)]
@@ -47,6 +52,39 @@ mod tests {
     fn classic_two_egg_cases() {
         assert_eq!(min_trials(2, 10), Some(4));
         assert_eq!(min_trials(2, 100), Some(14));
+    }
+
+    /// Straight dynamic programme over (eggs, floors), used as an independent check.
+    fn dp_reference(eggs: usize, floors: usize) -> usize {
+        let mut best: Vec<usize> = (0..=floors).collect();
+        for _ in 2..=eggs {
+            let mut next = vec![0; floors + 1];
+            for f in 1..=floors {
+                next[f] = (1..=f).fold(usize::MAX, |acc, x| {
+                    acc.min(1 + best[x - 1].max(next[f - x]))
+                });
+            }
+            best = next;
+        }
+        best[floors]
+    }
+
+    #[test]
+    fn binomial_formula_matches_dynamic_programme() {
+        for eggs in 1..=5 {
+            for floors in 0..=40 {
+                let expected = if floors == 0 {
+                    0
+                } else {
+                    dp_reference(eggs, floors)
+                };
+                assert_eq!(
+                    min_trials(eggs, floors),
+                    Some(expected),
+                    "e={eggs} f={floors}"
+                );
+            }
+        }
     }
 
     #[test]
