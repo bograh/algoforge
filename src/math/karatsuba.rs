@@ -27,6 +27,30 @@ pub fn multiply(a: &[u32], b: &[u32]) -> Vec<u32> {
     trimmed(&add(&partial, &z0)).to_vec()
 }
 
+/// Converts a limb vector to a `u128`, or `None` if the value does not fit.
+pub fn to_u128(limbs: &[u32]) -> Option<u128> {
+    let limbs = trimmed(limbs);
+    if limbs.len() > 4 {
+        return None;
+    }
+    Some(
+        limbs
+            .iter()
+            .rev()
+            .fold(0, |acc, &d| (acc << 32) | u128::from(d)),
+    )
+}
+
+/// Converts a `u128` into trimmed little-endian limbs.
+pub fn from_u128(mut value: u128) -> Vec<u32> {
+    let mut out = Vec::new();
+    while value > 0 {
+        out.push(value as u32);
+        value >>= 32;
+    }
+    out
+}
+
 /// Drops trailing zero limbs.
 fn trimmed(v: &[u32]) -> &[u32] {
     let len = v.iter().rposition(|&d| d != 0).map_or(0, |i| i + 1);
@@ -109,12 +133,6 @@ mod tests {
         vec![x as u32, (x >> 32) as u32]
     }
 
-    fn value(v: &[u32]) -> u128 {
-        v.iter()
-            .rev()
-            .fold(0, |acc, &d| (acc << 32) | u128::from(d))
-    }
-
     fn lcg_limbs(seed: &mut u64, len: usize) -> Vec<u32> {
         (0..len)
             .map(|_| {
@@ -147,9 +165,18 @@ mod tests {
         for &a in &samples {
             for &b in &samples {
                 let product = multiply(&limbs(a), &limbs(b));
-                assert_eq!(value(&product), u128::from(a) * u128::from(b));
+                assert_eq!(to_u128(&product), Some(u128::from(a) * u128::from(b)));
             }
         }
+    }
+
+    #[test]
+    fn conversions_round_trip() {
+        for x in [0u128, 1, u128::from(u64::MAX), u128::MAX] {
+            assert_eq!(to_u128(&from_u128(x)), Some(x));
+        }
+        assert_eq!(to_u128(&[0, 0, 0, 0, 1]), None);
+        assert_eq!(to_u128(&[5, 0, 0, 0, 0]), Some(5));
     }
 
     #[test]
