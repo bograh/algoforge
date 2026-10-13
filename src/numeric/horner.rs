@@ -11,6 +11,22 @@ pub fn horner(coefficients: &[f64], x: f64) -> Option<f64> {
     Some(coefficients.iter().rev().fold(0.0, |acc, &c| acc * x + c))
 }
 
+/// Evaluates the polynomial and its derivative at `x` in one pass.
+///
+/// Returns `(p(x), p'(x))`, or `None` if `coefficients` is empty. The derivative
+/// comes from a second Horner accumulator, so it costs one extra multiply-add per
+/// coefficient, and it is what Newton's method needs.
+pub fn horner_with_derivative(coefficients: &[f64], x: f64) -> Option<(f64, f64)> {
+    if coefficients.is_empty() {
+        return None;
+    }
+    let (value, derivative) = coefficients
+        .iter()
+        .rev()
+        .fold((0.0, 0.0), |(p, dp), &c| (p * x + c, dp * x + p));
+    Some((value, derivative))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -18,6 +34,7 @@ mod tests {
     #[test]
     fn empty_polynomial_gives_none() {
         assert_eq!(horner(&[], 2.0), None);
+        assert_eq!(horner_with_derivative(&[], 2.0), None);
     }
 
     #[test]
@@ -52,5 +69,18 @@ mod tests {
     fn handles_negative_inputs() {
         // x^3 - x at x = -2 is -8 + 2 = -6.
         assert_eq!(horner(&[0.0, -1.0, 0.0, 1.0], -2.0), Some(-6.0));
+    }
+
+    #[test]
+    fn derivative_of_cubic() {
+        // p(x) = x^3 - x, so p'(x) = 3x^2 - 1; at x = -2 that is 11.
+        let (value, slope) = horner_with_derivative(&[0.0, -1.0, 0.0, 1.0], -2.0).unwrap();
+        assert_eq!(value, -6.0);
+        assert_eq!(slope, 11.0);
+    }
+
+    #[test]
+    fn derivative_of_constant_is_zero() {
+        assert_eq!(horner_with_derivative(&[4.0], 9.0), Some((4.0, 0.0)));
     }
 }
