@@ -1,22 +1,33 @@
 //! Distance from a point to a line segment.
 
-/// Returns the shortest distance from `point` to the segment `start..end`.
+/// Returns the point on the segment `start..end` that is closest to `point`.
 ///
-/// A zero-length segment is treated as a single point.
-pub fn point_segment_distance(point: (f64, f64), start: (f64, f64), end: (f64, f64)) -> f64 {
+/// The projection parameter is clamped to `[0, 1]`, so the result is always an
+/// endpoint or a point between them. A zero-length segment returns `start`.
+pub fn closest_point_on_segment(
+    point: (f64, f64),
+    start: (f64, f64),
+    end: (f64, f64),
+) -> (f64, f64) {
     let dx = end.0 - start.0;
     let dy = end.1 - start.1;
     let len_sq = dx * dx + dy * dy;
-    // Project the point onto the segment's line, then clamp to the segment.
     let t = if len_sq == 0.0 {
         0.0
     } else {
         let along = (point.0 - start.0) * dx + (point.1 - start.1) * dy;
         (along / len_sq).clamp(0.0, 1.0)
     };
-    let px = start.0 + t * dx;
-    let py = start.1 + t * dy;
-    ((point.0 - px).powi(2) + (point.1 - py).powi(2)).sqrt()
+    (start.0 + t * dx, start.1 + t * dy)
+}
+
+/// Returns the shortest distance from `point` to the segment `start..end`.
+///
+/// A zero-length segment is treated as a single point.
+pub fn point_segment_distance(point: (f64, f64), start: (f64, f64), end: (f64, f64)) -> f64 {
+    let (cx, cy) = closest_point_on_segment(point, start, end);
+    // `hypot` avoids overflow when the coordinates are very large.
+    (point.0 - cx).hypot(point.1 - cy)
 }
 
 #[cfg(test)]
@@ -25,6 +36,11 @@ mod tests {
 
     fn assert_close(a: f64, b: f64) {
         assert!((a - b).abs() < 1e-9, "{a} != {b}");
+    }
+
+    fn assert_point(p: (f64, f64), x: f64, y: f64) {
+        assert_close(p.0, x);
+        assert_close(p.1, y);
     }
 
     #[test]
@@ -65,5 +81,32 @@ mod tests {
     fn diagonal_segment() {
         let d = point_segment_distance((2.0, 0.0), (0.0, 0.0), (2.0, 2.0));
         assert_close(d, 2.0_f64.sqrt());
+    }
+
+    #[test]
+    fn closest_point_inside_segment() {
+        let p = closest_point_on_segment((4.0, 3.0), (0.0, 0.0), (10.0, 0.0));
+        assert_point(p, 4.0, 0.0);
+    }
+
+    #[test]
+    fn closest_point_is_clamped() {
+        let before = closest_point_on_segment((-3.0, 4.0), (0.0, 0.0), (10.0, 0.0));
+        assert_point(before, 0.0, 0.0);
+        let after = closest_point_on_segment((13.0, 4.0), (0.0, 0.0), (10.0, 0.0));
+        assert_point(after, 10.0, 0.0);
+    }
+
+    #[test]
+    fn zero_length_closest_point_is_start() {
+        let p = closest_point_on_segment((4.0, 5.0), (1.0, 1.0), (1.0, 1.0));
+        assert_point(p, 1.0, 1.0);
+    }
+
+    #[test]
+    fn huge_coordinates_do_not_overflow() {
+        let d = point_segment_distance((1e200, 0.0), (0.0, 0.0), (0.0, 0.0));
+        assert!(d.is_finite());
+        assert!((d - 1e200).abs() / 1e200 < 1e-9);
     }
 }
