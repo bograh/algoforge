@@ -8,6 +8,9 @@ pub fn stooge_sort<T: Ord>(data: &mut [T]) {
 }
 
 /// Sorts a slice with a custom comparator using stooge sort.
+///
+/// A slice that is already in order is detected with one linear scan and returned
+/// immediately, which avoids the expensive recursion for sorted input.
 pub fn stooge_sort_by<T, F>(data: &mut [T], mut compare: F)
 where
     F: FnMut(&T, &T) -> Ordering,
@@ -22,6 +25,12 @@ where
 {
     let n = data.len();
     if n < 2 {
+        return;
+    }
+    if data
+        .windows(2)
+        .all(|w| compare(&w[0], &w[1]) != Ordering::Greater)
+    {
         return;
     }
     if compare(&data[0], &data[n - 1]) == Ordering::Greater {
@@ -86,5 +95,18 @@ mod tests {
         expected.sort();
         stooge_sort(&mut v);
         assert_eq!(v, expected);
+    }
+
+    #[test]
+    fn already_sorted_input_is_left_alone() {
+        let mut calls = 0usize;
+        let mut v: Vec<u32> = (0..100).collect();
+        stooge_sort_by(&mut v, |a, b| {
+            calls += 1;
+            a.cmp(b)
+        });
+        assert_eq!(v, (0..100).collect::<Vec<_>>());
+        // One linear scan over 99 adjacent pairs, and no recursion.
+        assert_eq!(calls, 99);
     }
 }
