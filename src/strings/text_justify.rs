@@ -28,6 +28,12 @@ pub fn text_justify<S: AsRef<str>>(words: &[S], width: usize) -> Option<Vec<Stri
     Some(lines)
 }
 
+/// Justifies a paragraph by splitting it on whitespace first.
+pub fn justify_text(text: &str, width: usize) -> Option<Vec<String>> {
+    let words: Vec<&str> = text.split_whitespace().collect();
+    text_justify(&words, width)
+}
+
 fn render_line<S: AsRef<str>>(words: &[S], width: usize, is_last: bool) -> String {
     let letters: usize = words.iter().map(|w| w.as_ref().chars().count()).sum();
     let mut out = String::with_capacity(width);
@@ -103,5 +109,11 @@ mod tests {
     fn accepts_owned_strings() {
         let words = vec![String::from("ab"), String::from("cd")];
         assert_eq!(text_justify(&words, 5), Some(vec![String::from("ab cd")]));
+    }
+
+    #[test]
+    fn justify_text_ignores_extra_whitespace() {
+        let lines = justify_text("  the   quick\tbrown ", 9).unwrap();
+        assert_eq!(lines, ["the quick", "brown    "]);
     }
 }
