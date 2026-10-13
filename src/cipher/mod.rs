@@ -20,6 +20,7 @@ pub mod isbn;
 pub mod luhn;
 pub mod morse;
 pub mod one_time_pad;
+pub mod percent_encoding;
 pub mod playfair;
 pub mod polybius;
 pub mod porta;
