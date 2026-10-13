@@ -5,6 +5,7 @@ pub mod catalan;
 pub mod chinese_remainder;
 pub mod collatz;
 pub mod combinations;
+pub mod digital_root;
 pub mod euler_totient;
 pub mod extended_gcd;
 pub mod gcd_lcm;
