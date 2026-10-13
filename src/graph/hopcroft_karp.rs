@@ -72,6 +72,12 @@ fn dfs(
     false
 }
 
+/// Returns how many left vertices are matched in a matching produced by
+/// [`hopcroft_karp`].
+pub fn matching_size(matching: &[Option<usize>]) -> usize {
+    matching.iter().filter(|m| m.is_some()).count()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -168,5 +174,12 @@ mod tests {
             assert!(is_valid_matching(&adj, &m, right));
             assert_eq!(m.iter().flatten().count(), kuhn(&adj, right));
         }
+    }
+    #[test]
+    fn matching_size_counts_matched_pairs() {
+        assert_eq!(matching_size(&[Some(1), None, Some(0)]), 2);
+        assert_eq!(matching_size(&[]), 0);
+        let adj = vec![vec![0], vec![0]];
+        assert_eq!(matching_size(&hopcroft_karp(&adj, 1)), 1);
     }
 }
