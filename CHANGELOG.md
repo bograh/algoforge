@@ -118,3 +118,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `geometry::rotating_calipers`: Rotating calipers diameter
 - `cipher::autokey`: Autokey cipher
 - `dp::rod_cutting`: Rod cutting
+- `collections::avl_tree`: AVL tree
