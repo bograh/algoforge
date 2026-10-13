@@ -1,8 +1,28 @@
 //! Maximal square.
-
+//!
+//! Finds the largest square of `true` cells in a boolean grid. Each cell records
+//! the side of the largest all-true square that ends at it (bottom-right corner).
+//! That side is one more than the smallest of the three neighbours above, to the
+//! left and diagonally up-left, because any smaller square there would block it.
+//!
+//! - Time: O(rows * cols)
+//! - Space: O(cols), one row of sides; the grid must be rectangular
 /// Returns the area of the largest square made only of `true` cells in `grid`.
 ///
 /// Returns `None` if the rows do not all have the same length.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::dp::maximal_square::maximal_square_area;
+///
+/// let grid = vec![
+///     vec![true, false, true],
+///     vec![true, true, true],
+///     vec![true, true, true],
+/// ];
+/// assert_eq!(maximal_square_area(&grid), Some(4));
+/// ```
 pub fn maximal_square_area(grid: &[Vec<bool>]) -> Option<usize> {
     let cols = grid.first().map_or(0, Vec::len);
     if grid.iter().any(|row| row.len() != cols) {
