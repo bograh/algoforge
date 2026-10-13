@@ -227,3 +227,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `collections::chained_hash_map`: Chained hash map
 - `sorting::stooge_sort`: Stooge sort
 - `graph::dinic`: Dinic maximum flow
+- `geometry::pick_theorem`: Pick's theorem
