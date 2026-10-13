@@ -1,14 +1,19 @@
 //! Inverse of a square matrix by Gauss-Jordan elimination.
 
-const SINGULAR_EPS: f64 = 1e-12;
+/// Relative pivot threshold: a pivot below this fraction of the largest matrix
+/// entry is treated as zero.
+const RELATIVE_SINGULAR_EPS: f64 = 1e-12;
 
 /// Returns the inverse of the square matrix `a`, or `None` if `a` is not square
-/// or is singular.
+/// or is singular. Singularity is judged relative to the largest entry of `a`.
 pub fn inverse(a: &[Vec<f64>]) -> Option<Vec<Vec<f64>>> {
     let n = a.len();
     if a.iter().any(|row| row.len() != n) {
         return None;
     }
+    let scale = a.iter().flatten().fold(0.0_f64, |acc, &v| acc.max(v.abs()));
+    let threshold = RELATIVE_SINGULAR_EPS * scale;
+
     // Work on the augmented matrix [A | I].
     let mut m: Vec<Vec<f64>> = a
         .iter()
@@ -22,7 +27,7 @@ pub fn inverse(a: &[Vec<f64>]) -> Option<Vec<Vec<f64>>> {
 
     for col in 0..n {
         let pivot = (col..n).max_by(|&i, &j| m[i][col].abs().total_cmp(&m[j][col].abs()))?;
-        if m[pivot][col].abs() < SINGULAR_EPS {
+        if m[pivot][col].abs() <= threshold {
             return None;
         }
         m.swap(col, pivot);
@@ -41,6 +46,28 @@ pub fn inverse(a: &[Vec<f64>]) -> Option<Vec<Vec<f64>>> {
         }
     }
     Some(m.into_iter().map(|row| row[n..].to_vec()).collect())
+}
+
+/// Largest absolute entry of `a * inv - I`, a measure of how well `inv` inverts
+/// `a`. Returns `None` if the shapes are not square and equal.
+pub fn max_residual(a: &[Vec<f64>], inv: &[Vec<f64>]) -> Option<f64> {
+    let n = a.len();
+    if inv.len() != n || a.iter().chain(inv).any(|row| row.len() != n) {
+        return None;
+    }
+    let mut worst = 0.0_f64;
+    for (i, a_row) in a.iter().enumerate() {
+        for j in 0..n {
+            let entry: f64 = a_row
+                .iter()
+                .zip(inv)
+                .map(|(&aik, inv_row)| aik * inv_row[j])
+                .sum();
+            let target = if i == j { 1.0 } else { 0.0 };
+            worst = worst.max((entry - target).abs());
+        }
+    }
+    Some(worst)
 }
 
 #[cfg(test)]
@@ -110,5 +137,30 @@ mod tests {
     #[test]
     fn empty_matrix_inverts_to_empty() {
         assert_eq!(inverse(&[]), Some(vec![]));
+    }
+
+    #[test]
+    fn tiny_scale_is_not_mistaken_for_singular() {
+        let a = vec![vec![4e-20, 7e-20], vec![2e-20, 6e-20]];
+        let inv = inverse(&a).unwrap();
+        // The inverse of a * 1e-20 is (A^-1) * 1e20, so rescale before comparing.
+        let rescaled: Vec<Vec<f64>> = inv
+            .iter()
+            .map(|row| row.iter().map(|v| v * 1e-20).collect())
+            .collect();
+        assert_matrix_close(&rescaled, &[vec![0.6, -0.7], vec![-0.2, 0.4]]);
+    }
+
+    #[test]
+    fn residual_is_tiny_for_a_good_inverse() {
+        let a = vec![vec![4.0, 7.0], vec![2.0, 6.0]];
+        let inv = inverse(&a).unwrap();
+        assert!(max_residual(&a, &inv).unwrap() < 1e-9);
+    }
+
+    #[test]
+    fn residual_rejects_wrong_shapes() {
+        let a = vec![vec![1.0, 0.0], vec![0.0, 1.0]];
+        assert_eq!(max_residual(&a, &[vec![1.0]]), None);
     }
 }
