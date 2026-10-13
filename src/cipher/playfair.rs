@@ -69,3 +69,43 @@ fn encrypt_pair(square: &[char], a: char, b: char) -> (char, char) {
         (square[ra * SIZE + cb], square[rb * SIZE + ca])
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn encrypts_wikipedia_example() {
+        assert_eq!(
+            encrypt("Hide the gold in the tree stump", "PLAYFAIR EXAMPLE"),
+            "BMODZBXDNABEKUDMUIXMMOUVIF"
+        );
+    }
+
+    #[test]
+    fn splits_doubled_letters_and_pads_odd_length() {
+        assert_eq!(encrypt("HELLO", ""), "KCNVMP");
+        assert_eq!(encrypt("instruments", "MONARCHY"), "GATLMZCLRQXA");
+    }
+
+    #[test]
+    fn folds_j_into_i() {
+        assert_eq!(encrypt("JOIN", "KEY"), encrypt("IOIN", "KEY"));
+    }
+
+    #[test]
+    fn ignores_case_and_non_letters() {
+        assert_eq!(encrypt("hi there!", "key"), encrypt("HITHERE", "KEY"));
+    }
+
+    #[test]
+    fn empty_text_gives_empty_output() {
+        assert_eq!(encrypt("", "KEY"), "");
+        assert_eq!(encrypt("123 !?", "KEY"), "");
+    }
+
+    #[test]
+    fn repeated_key_letters_do_not_change_the_square() {
+        assert_eq!(encrypt("ABCD", "AAAA"), encrypt("ABCD", "A"));
+    }
+}
