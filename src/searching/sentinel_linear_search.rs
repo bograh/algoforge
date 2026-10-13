@@ -4,13 +4,10 @@
 pub fn sentinel_linear_search<T: PartialEq>(data: &mut Vec<T>, target: T) -> Option<usize> {
     let n = data.len();
     data.push(target);
-    let mut i = 0;
-    // The sentinel at index n always matches, so this loop cannot run past it.
-    while data[i] != data[n] {
-        i += 1;
-    }
+    // Scan the original elements; the sentinel at index n is the fallback.
+    let found = data[..n].iter().position(|x| *x == data[n]);
     data.pop();
-    (i < n).then_some(i)
+    found
 }
 
 #[cfg(test)]
@@ -43,5 +40,11 @@ mod tests {
         assert_eq!(v, ["a", "b", "c"]);
         assert_eq!(sentinel_linear_search(&mut v, "z"), None);
         assert_eq!(v, ["a", "b", "c"]);
+    }
+    #[test]
+    fn prefix_scan_finds_match_before_sentinel() {
+        let mut v = vec![5, 6, 7];
+        assert_eq!(sentinel_linear_search(&mut v, 7), Some(2));
+        assert_eq!(sentinel_linear_search(&mut v, 5), Some(0));
     }
 }
