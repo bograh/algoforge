@@ -52,3 +52,46 @@ impl BitSet {
         self.words.iter().map(|w| w.count_ones() as usize).sum()
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn set_get_and_clear_across_word_boundaries() {
+        let mut s = BitSet::new(130);
+        for i in [0, 63, 64, 65, 129] {
+            assert!(s.set(i));
+            assert_eq!(s.get(i), Some(true));
+        }
+        assert_eq!(s.get(1), Some(false));
+        assert!(s.clear(64));
+        assert_eq!(s.get(64), Some(false));
+        assert_eq!(s.count_ones(), 4);
+    }
+
+    #[test]
+    fn out_of_range_indices_are_rejected() {
+        let mut s = BitSet::new(10);
+        assert!(!s.set(10));
+        assert!(!s.clear(99));
+        assert_eq!(s.get(10), None);
+        assert_eq!(s.count_ones(), 0);
+        assert_eq!(s.capacity(), 10);
+    }
+
+    #[test]
+    fn setting_twice_counts_once() {
+        let mut s = BitSet::new(8);
+        s.set(3);
+        s.set(3);
+        assert_eq!(s.count_ones(), 1);
+    }
+
+    #[test]
+    fn empty_capacity() {
+        let s = BitSet::new(0);
+        assert_eq!(s.count_ones(), 0);
+        assert_eq!(s.get(0), None);
+    }
+}
