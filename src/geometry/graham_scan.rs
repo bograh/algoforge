@@ -17,10 +17,14 @@ fn dist_sq(a: (f64, f64), b: (f64, f64)) -> f64 {
 
 /// Returns the convex hull of `points` in counter-clockwise order.
 ///
-/// Collinear points on the hull boundary are dropped. Empty input gives an
-/// empty vector.
+/// Collinear points on the hull boundary are dropped. Duplicate points are
+/// removed first, so all-identical input yields a single point. Empty input
+/// gives an empty vector.
 pub fn convex_hull(points: &[(f64, f64)]) -> Vec<(f64, f64)> {
     let mut pts = points.to_vec();
+    // Duplicates would confuse the angular sort and the pivot removal.
+    pts.sort_by(|a, b| a.0.total_cmp(&b.0).then(a.1.total_cmp(&b.1)));
+    pts.dedup();
     // The pivot is the lowest point, ties broken by the smallest x.
     let Some(pivot_idx) = (0..pts.len()).min_by(|&i, &j| {
         pts[i]
@@ -116,5 +120,33 @@ mod tests {
                 assert!(cross(a, b, *p) >= -1e-9);
             }
         }
+    }
+
+    #[test]
+    fn all_identical_points_give_single_point() {
+        let pts = [(2.5, -1.0); 6];
+        assert_eq!(convex_hull(&pts), [(2.5, -1.0)]);
+    }
+
+    #[test]
+    fn duplicates_do_not_appear_twice() {
+        let pts = [
+            (0.0, 0.0),
+            (0.0, 0.0),
+            (3.0, 0.0),
+            (3.0, 0.0),
+            (0.0, 3.0),
+            (0.0, 3.0),
+        ];
+        let hull = convex_hull(&pts);
+        assert_eq!(hull.len(), 3);
+        assert!(signed_area(&hull) > 0.0);
+    }
+
+    #[test]
+    fn single_point_and_pair() {
+        assert_eq!(convex_hull(&[(1.0, 2.0)]), [(1.0, 2.0)]);
+        let pair = convex_hull(&[(0.0, 0.0), (1.0, 1.0), (0.0, 0.0)]);
+        assert_eq!(pair.len(), 2);
     }
 }
