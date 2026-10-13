@@ -36,3 +36,49 @@ fn mat_vec(matrix: &[Vec<f64>], v: &[f64]) -> Vec<f64> {
 fn dot(a: &[f64], b: &[f64]) -> f64 {
     a.iter().zip(b).map(|(x, y)| x * y).sum()
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn close(a: f64, b: f64) -> bool {
+        (a - b).abs() < 1e-9
+    }
+
+    #[test]
+    fn diagonal_matrix_returns_largest_entry() {
+        let m = vec![vec![2.0, 0.0], vec![0.0, 1.0]];
+        let (lambda, v) = dominant_eigen(&m, 1000, 1e-12).unwrap();
+        assert!(close(lambda, 2.0));
+        assert!(close(v[0].abs(), 1.0));
+        // The off-axis component decays like (1/2)^k, so it is only small, not tiny.
+        assert!(v[1].abs() < 1e-5);
+    }
+
+    #[test]
+    fn symmetric_matrix_with_eigenvalues_three_and_one() {
+        let m = vec![vec![2.0, 1.0], vec![1.0, 2.0]];
+        let (lambda, _) = dominant_eigen(&m, 1000, 1e-12).unwrap();
+        assert!(close(lambda, 3.0));
+    }
+
+    #[test]
+    fn zero_matrix_has_zero_eigenvalue() {
+        let m = vec![vec![0.0, 0.0], vec![0.0, 0.0]];
+        let (lambda, _) = dominant_eigen(&m, 10, 1e-12).unwrap();
+        assert!(close(lambda, 0.0));
+    }
+
+    #[test]
+    fn rejects_empty_and_non_square_input() {
+        assert_eq!(dominant_eigen(&[], 10, 1e-9), None);
+        let ragged = vec![vec![1.0, 2.0], vec![3.0]];
+        assert_eq!(dominant_eigen(&ragged, 10, 1e-9), None);
+    }
+
+    #[test]
+    fn gives_up_when_iterations_run_out() {
+        let m = vec![vec![2.0, 1.0], vec![1.0, 2.0]];
+        assert_eq!(dominant_eigen(&m, 0, 1e-12), None);
+    }
+}
