@@ -34,3 +34,34 @@ fn doubled(d: u32) -> u32 {
         x
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn known_valid_numbers() {
+        assert!(is_valid("79927398713"));
+        assert!(is_valid("4111111111111111"));
+        assert!(is_valid("378282246310005"));
+    }
+
+    #[test]
+    fn spaces_and_dashes_are_ignored() {
+        assert!(is_valid("4111 1111 1111 1111"));
+        assert!(is_valid("4111-1111-1111-1111"));
+    }
+
+    #[test]
+    fn wrong_check_digit_is_invalid() {
+        assert!(!is_valid("79927398710"));
+        assert!(!is_valid("4111 1111 1111 1112"));
+    }
+
+    #[test]
+    fn non_digits_and_empty_input_are_invalid() {
+        assert!(!is_valid(""));
+        assert!(!is_valid("12a4"));
+        assert!(!is_valid("   "));
+    }
+}
