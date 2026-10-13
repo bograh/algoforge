@@ -1,4 +1,11 @@
 //! Complex numbers.
+//!
+//! A complex number is a pair `re + im * i` with `i * i = -1`. The type implements
+//! addition, subtraction, multiplication and negation, plus polar helpers. Division
+//! returns `None` when the divisor is zero, instead of producing infinities.
+//!
+//! - Time: O(1) for every operation (`exp`, `arg` and `from_polar` call libm)
+//! - Space: O(1), the type is two `f64` values
 
 use std::ops::{Add, Mul, Neg, Sub};
 
@@ -16,6 +23,15 @@ pub struct Complex {
 
 impl Complex {
     /// Creates a complex number from its real and imaginary parts.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use algoforge::numeric::complex::Complex;
+    ///
+    /// let z = Complex::new(1.0, 2.0) * Complex::new(3.0, -1.0);
+    /// assert_eq!(z, Complex::new(5.0, 5.0));
+    /// ```
     pub const fn new(re: f64, im: f64) -> Self {
         Complex { re, im }
     }
@@ -47,6 +63,16 @@ impl Complex {
     }
 
     /// Divides by `rhs`, or returns `None` when `rhs` is (near) zero.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use algoforge::numeric::complex::Complex;
+    ///
+    /// let q = Complex::new(5.0, 5.0).checked_div(Complex::new(1.0, 2.0));
+    /// assert_eq!(q, Some(Complex::new(3.0, -1.0)));
+    /// assert_eq!(Complex::new(1.0, 0.0).checked_div(Complex::new(0.0, 0.0)), None);
+    /// ```
     pub fn checked_div(self, rhs: Self) -> Option<Self> {
         let denom = rhs.re * rhs.re + rhs.im * rhs.im;
         if denom < EPSILON {
