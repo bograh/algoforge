@@ -32,3 +32,47 @@ fn letter_index(c: char) -> Option<u8> {
         _ => None,
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn encrypts_published_vector() {
+        assert_eq!(
+            encrypt("DEFENDTHEEASTWALL", "FORTIFICATION").as_deref(),
+            Some("CKMPVCPVWPIWUJOGI")
+        );
+    }
+
+    #[test]
+    fn applies_the_map_twice_to_recover_the_text() {
+        let text = "DEFENDTHEEASTWALL";
+        let once = encrypt(text, "FORTIFICATION").unwrap();
+        assert_eq!(encrypt(&once, "FORTIFICATION").as_deref(), Some(text));
+    }
+
+    #[test]
+    fn single_key_letter_reflects_each_letter() {
+        assert_eq!(encrypt("abc", "a").as_deref(), Some("azy"));
+    }
+
+    #[test]
+    fn keeps_case_and_skips_non_letters_in_key_position() {
+        assert_eq!(
+            encrypt("Attack at dawn!", "lemon").as_deref(),
+            Some("Lltolb et lnpr!")
+        );
+    }
+
+    #[test]
+    fn key_without_letters_is_rejected() {
+        assert_eq!(encrypt("hello", ""), None);
+        assert_eq!(encrypt("hello", "42"), None);
+    }
+
+    #[test]
+    fn empty_text_gives_empty_output() {
+        assert_eq!(encrypt("", "key").as_deref(), Some(""));
+    }
+}
