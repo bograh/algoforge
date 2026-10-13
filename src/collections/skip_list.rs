@@ -1,4 +1,19 @@
 //! Skip list.
+//!
+//! A skip list keeps keys in a sorted linked list and adds express lanes. Each
+//! node is linked on a random number of levels, and every level above skips
+//! over roughly half of the nodes beneath it. A search starts on the top level
+//! and drops down whenever the next key overshoots, which gives logarithmic
+//! search without the rotations a balanced tree needs.
+//!
+//! Nodes live in a `Vec` arena and refer to each other by index, so the code
+//! uses no unsafe. Removed slots go on a free list and are reused. Node heights
+//! come from a seeded xorshift64 generator, so a seed and a sequence of
+//! operations always build the same structure.
+//!
+//! - Get, insert and remove: O(log n) expected, O(n) worst case
+//! - Iteration: O(n) in total, walking the bottom level
+//! - Space: O(n) expected links, about two per node
 
 /// Maximum number of levels a node can be linked on.
 const MAX_LEVEL: usize = 16;
@@ -36,6 +51,19 @@ struct Node<K, V> {
 }
 
 /// An ordered map backed by a skip list.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::collections::skip_list::SkipList;
+///
+/// let mut scores = SkipList::new();
+/// scores.insert("bob", 7);
+/// scores.insert("alice", 9);
+/// assert_eq!(scores.get(&"alice"), Some(&9));
+/// let names: Vec<&str> = scores.iter().map(|(name, _)| *name).collect();
+/// assert_eq!(names, ["alice", "bob"]);
+/// ```
 pub struct SkipList<K, V> {
     nodes: Vec<Node<K, V>>,
     free: Vec<usize>,
@@ -67,6 +95,17 @@ impl<K: Ord, V> SkipList<K, V> {
     }
 
     /// Inserts `value` under `key`, returning the previous value if the key was present.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use algoforge::collections::skip_list::SkipList;
+    ///
+    /// let mut list = SkipList::new();
+    /// assert_eq!(list.insert(1, "one"), None);
+    /// assert_eq!(list.insert(1, "uno"), Some("one"));
+    /// assert_eq!(list.get(&1), Some(&"uno"));
+    /// ```
     pub fn insert(&mut self, key: K, value: V) -> Option<V> {
         let update = self.predecessors(&key);
         if let Some(idx) = self.nodes[update[0]].forward[0] {
