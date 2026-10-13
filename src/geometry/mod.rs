@@ -23,3 +23,4 @@ pub mod rotating_calipers;
 pub mod segment_intersection;
 pub mod shoelace_area;
 pub mod sutherland_hodgman;
+pub mod vector_angle;
