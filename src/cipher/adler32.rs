@@ -1,4 +1,20 @@
 //! Adler-32 checksum as used by zlib (RFC 1950).
+//!
+//! Adler-32 keeps two running sums over the bytes. `a` starts at 1 and adds
+//! each byte, and `b` adds each new value of `a`. Both are kept modulo 65521,
+//! the largest prime below 2^16, and the checksum packs them as
+//! `(b << 16) | a`. Prime modulus values spread the bits, and the sums are
+//! cheap to update, so Adler-32 is much faster than CRC-32 in software. It is
+//! weaker at detecting errors in short inputs, so it suits zlib's trailer
+//! checks better than general integrity guarantees.
+//!
+//! The modulo is the expensive step, so [`Adler32::update`] reduces the sums
+//! once per chunk of 5500 bytes instead of after every byte. Within a chunk
+//! the sums stay below `2^32`, so the arithmetic cannot overflow. The state is
+//! two integers, which lets [`Adler32`] hash data as it arrives.
+//!
+//! - Time: O(n) for n bytes
+//! - Space: O(1) for the state, plus O(n) only when the input is a slice
 
 const MOD: u32 = 65521;
 /// Bytes processed between reductions. Keeps both sums inside `u32`:
@@ -6,6 +22,14 @@ const MOD: u32 = 65521;
 const CHUNK: usize = 5500;
 
 /// Computes the Adler-32 checksum of `data`.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::cipher::adler32::checksum;
+///
+/// assert_eq!(checksum(b"Wikipedia"), 0x11E6_0398);
+/// ```
 pub fn checksum(data: &[u8]) -> u32 {
     let mut hasher = Adler32::new();
     hasher.update(data);
@@ -13,6 +37,17 @@ pub fn checksum(data: &[u8]) -> u32 {
 }
 
 /// Incremental Adler-32 state, for data that arrives in pieces.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::cipher::adler32::{checksum, Adler32};
+///
+/// let mut hasher = Adler32::new();
+/// hasher.update(b"Wiki");
+/// hasher.update(b"pedia");
+/// assert_eq!(hasher.finish(), checksum(b"Wikipedia"));
+/// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Adler32 {
     a: u32,
