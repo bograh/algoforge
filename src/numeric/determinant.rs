@@ -1,7 +1,30 @@
 //! Determinant of a square matrix.
+//!
+//! The determinant is computed by Gaussian elimination with partial pivoting. Row
+//! swaps flip the sign, and the determinant is the product of the pivots in the
+//! resulting upper-triangular form. A column whose remaining entries are all zero
+//! means the matrix is singular, so the determinant is `0`.
+//!
+//! For integer matrices, [`determinant_exact`] uses the Bareiss algorithm instead.
+//! It avoids division by non-integers, so the answer is exact rather than a
+//! rounded floating-point result. Intermediate values stay minors of the input,
+//! and overflow is reported as `None` instead of wrapping.
+//!
+//! - Time: O(n^3) for both functions
+//! - Space: O(n^2) for the working copy
 
 /// Returns the determinant of the square matrix `a`, or `None` if `a` is not
 /// square. The determinant of the empty matrix is `1`.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::numeric::determinant::determinant;
+///
+/// let d = determinant(&[vec![1.0, 2.0], vec![3.0, 4.0]]).unwrap();
+/// assert!((d + 2.0).abs() < 1e-12);
+/// assert_eq!(determinant(&[vec![1.0, 2.0]]), None);
+/// ```
 pub fn determinant(a: &[Vec<f64>]) -> Option<f64> {
     let n = a.len();
     if a.iter().any(|row| row.len() != n) {
@@ -32,10 +55,19 @@ pub fn determinant(a: &[Vec<f64>]) -> Option<f64> {
 
 /// Exact determinant of an integer matrix using the Bareiss algorithm.
 ///
-/// Every intermediate value is an exact minor of the input, so the division
-/// in each step is exact and no rounding occurs. Arithmetic is done in `i128`
-/// with checked operations. Returns `None` if `a` is not square or an
-/// intermediate value overflows.
+/// Every intermediate value is an exact minor of the input, so the division in
+/// each step is exact and no rounding occurs. Arithmetic is done in `i128` with
+/// checked operations. Returns `None` if `a` is not square or an intermediate
+/// value overflows.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::numeric::determinant::determinant_exact;
+///
+/// let a = vec![vec![6, 1, 1], vec![4, -2, 5], vec![2, 8, 7]];
+/// assert_eq!(determinant_exact(&a), Some(-306));
+/// ```
 pub fn determinant_exact(a: &[Vec<i64>]) -> Option<i128> {
     let n = a.len();
     if a.iter().any(|row| row.len() != n) {
