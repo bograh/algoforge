@@ -61,3 +61,53 @@ pub fn tarjan_scc(adj: &[Vec<usize>]) -> Vec<Vec<usize>> {
     }
     components
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn sorted(mut comps: Vec<Vec<usize>>) -> Vec<Vec<usize>> {
+        for c in comps.iter_mut() {
+            c.sort_unstable();
+        }
+        comps.sort();
+        comps
+    }
+
+    #[test]
+    fn finds_cycles_and_singletons() {
+        // {0,1,2} is a cycle, 3 is a sink reached from it, 4 is isolated.
+        let adj = vec![vec![1], vec![2], vec![0, 3], vec![], vec![]];
+        assert_eq!(
+            sorted(tarjan_scc(&adj)),
+            vec![vec![0, 1, 2], vec![3], vec![4]]
+        );
+    }
+
+    #[test]
+    fn dag_has_only_singletons() {
+        let adj = vec![vec![1, 2], vec![3], vec![3], vec![]];
+        let comps = tarjan_scc(&adj);
+        assert_eq!(comps.len(), 4);
+        assert!(comps.iter().all(|c| c.len() == 1));
+    }
+
+    #[test]
+    fn two_cycles_joined_by_an_edge() {
+        let adj = vec![vec![1], vec![0, 2], vec![3], vec![2]];
+        assert_eq!(sorted(tarjan_scc(&adj)), vec![vec![0, 1], vec![2, 3]]);
+    }
+
+    #[test]
+    fn reverse_topological_order() {
+        // 0 -> 1 -> 2: sinks are emitted first.
+        let adj = vec![vec![1], vec![2], vec![]];
+        let comps = tarjan_scc(&adj);
+        assert_eq!(comps, vec![vec![2], vec![1], vec![0]]);
+    }
+
+    #[test]
+    fn empty_graph() {
+        assert!(tarjan_scc(&[]).is_empty());
+    }
+}
