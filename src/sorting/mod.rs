@@ -18,6 +18,7 @@ pub mod merge_sort;
 pub mod odd_even_sort;
 pub mod pancake_sort;
 pub mod patience_sort;
+pub mod pigeonhole_sort;
 pub mod quick_sort;
 pub mod radix_sort_lsd;
 pub mod radix_sort_msd;
