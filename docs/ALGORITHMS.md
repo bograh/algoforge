@@ -256,6 +256,7 @@
 - [`longest_palindromic_subsequence`](../src/dp/longest_palindromic_subsequence.rs): Length of the longest subsequence that reads the same both ways, O(n^2) time and O(n) space over any equality-comparable items.
 - [`matrix_chain`](../src/dp/matrix_chain.rs): Minimum scalar multiplications to multiply a chain of matrices, with the optimal parenthesization; O(n^3) time and O(n^2) space.
 - [`max_product_subarray`](../src/dp/max_product_subarray.rs): Finds the largest product over non-empty contiguous subarrays by tracking both the largest and smallest product ending at each position, O(n) time and O(1) space.
+- [`maximal_square`](../src/dp/maximal_square.rs): Area of the largest all-true square in a boolean grid via a bottom-right side DP, O(rows * cols) time and O(cols) space.
 - [`min_path_sum`](../src/dp/min_path_sum.rs): Cheapest right-and-down path through a cost grid, returning None for empty or ragged grids; O(rows * cols) time and O(cols) space.
 - [`optimal_bst`](../src/dp/optimal_bst.rs): Minimum expected search cost of a BST over weighted sorted keys via interval DP, O(n^2) time with Knuth's bound and O(n^2) space.
 - [`palindrome_partitioning`](../src/dp/palindrome_partitioning.rs): Minimum cuts to split a sequence into palindromes via a palindrome table and prefix DP, O(n^2) time and space.
