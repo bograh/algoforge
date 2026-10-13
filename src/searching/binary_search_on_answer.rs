@@ -1,7 +1,27 @@
 //! Binary search on the answer.
-
+//!
+//! Many optimisation problems are "find the smallest value that works", where
+//! "works" is a yes/no test that gets monotonically easier as the value grows.
+//! Instead of computing the answer directly, bisect the range of possible answers
+//! and ask the predicate at each midpoint. Typical uses include minimal capacities,
+//! integer roots and thresholds.
+//!
+//! The predicate must not change between calls. If it is not monotone, the result
+//! is some boundary of the range rather than a meaningful answer.
+//!
+//! - Time: O(log(hi - lo)) predicate calls
+//! - Space: O(1)
 /// Returns the smallest `x` in `lo..=hi` for which `pred` is true. `pred` must be
 /// false for a prefix of the range and true afterwards.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::searching::binary_search_on_answer::min_satisfying;
+///
+/// // Smallest integer whose square is at least 10.
+/// assert_eq!(min_satisfying(0, 100, |x| x * x >= 10), Some(4));
+/// ```
 pub fn min_satisfying<F>(lo: u64, hi: u64, mut pred: F) -> Option<u64>
 where
     F: FnMut(u64) -> bool,
@@ -23,6 +43,15 @@ where
 
 /// Returns the largest `x` in `lo..=hi` for which `pred` is true. `pred` must be
 /// true for a prefix of the range and false afterwards.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::searching::binary_search_on_answer::max_satisfying;
+///
+/// // Largest integer whose square is at most 10.
+/// assert_eq!(max_satisfying(0, 100, |x| x * x <= 10), Some(3));
+/// ```
 pub fn max_satisfying<F>(lo: u64, hi: u64, mut pred: F) -> Option<u64>
 where
     F: FnMut(u64) -> bool,
