@@ -10,6 +10,7 @@ pub mod lcp_array;
 pub mod levenshtein;
 pub mod longest_common_prefix;
 pub mod longest_common_substring;
+pub mod longest_unique_substring;
 pub mod manacher;
 pub mod minimum_window_substring;
 pub mod palindrome;

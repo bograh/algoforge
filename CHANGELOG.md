@@ -246,3 +246,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `sorting::tim_sort`: Tim sort
 - `graph::hungarian`: Hungarian assignment
 - `geometry::vector_angle`: Vector angle
+- `strings::longest_unique_substring`: Longest substring without repeating characters
