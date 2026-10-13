@@ -2,6 +2,7 @@
 
 pub mod a_star_grid;
 pub mod adjacency_list;
+pub mod articulation_points;
 pub mod bellman_ford;
 pub mod bfs;
 pub mod boruvka_mst;
