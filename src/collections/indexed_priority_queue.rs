@@ -1,4 +1,14 @@
 //! Indexed priority queue.
+//!
+//! Keys are the integers `0..capacity`, so the queue can keep a `positions` table
+//! that maps every key to its slot in the heap. The heap stores keys, and the
+//! priorities live in a separate table indexed by key. Because each key knows
+//! where it sits, `contains` is a table lookup, and `update` or `remove` can
+//! start the sift at the key's slot instead of searching for it.
+//!
+//! - `insert`, `pop_min`, `update`, `remove`: O(log n)
+//! - `peek_min`, `contains`, `len`: O(1)
+//! - Space: O(capacity) for the position and priority tables
 
 /// A min-priority queue whose keys are the integers `0..capacity`.
 ///
@@ -65,6 +75,17 @@ impl<P: Ord> IndexedPriorityQueue<P> {
     }
 
     /// Removes and returns the key with the smallest priority, and that priority.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use algoforge::collections::indexed_priority_queue::IndexedPriorityQueue;
+    ///
+    /// let mut queue = IndexedPriorityQueue::new(3);
+    /// queue.insert(0, 9);
+    /// queue.insert(2, 4);
+    /// assert_eq!(queue.pop_min(), Some((2, 4)));
+    /// ```
     pub fn pop_min(&mut self) -> Option<(usize, P)> {
         let last = self.heap.len().checked_sub(1)?;
         self.swap_slots(0, last);
