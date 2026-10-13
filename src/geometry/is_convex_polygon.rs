@@ -1,4 +1,15 @@
 //! Convexity test for simple polygons.
+//!
+//! A polygon is convex when every turn has the same direction and the edges
+//! wind around the polygon exactly once. The check takes the sign of the cross
+//! product at each vertex, rejects repeated vertices, and sums the exterior
+//! angles, which must add up to one full turn (2π in absolute value). A star
+//! such as a pentagram turns the same way everywhere but winds twice, so it is
+//! rejected by the winding test.
+//!
+//! - Time: O(n)
+//! - Space: O(1)
+//! - Tolerance: cross products within 1e-12 count as straight
 
 use std::f64::consts::TAU;
 
@@ -12,8 +23,19 @@ const EPS: f64 = 1e-12;
 ///
 /// Collinear vertices are allowed. Polygons with fewer than three points, with
 /// repeated consecutive vertices, or whose vertices are all collinear are not
-/// convex. Star polygons turn the same way at every vertex but wind around more
-/// than once, so the total turning angle must be exactly one full turn.
+/// convex.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::geometry::is_convex_polygon::is_convex_polygon;
+///
+/// let square = [(0.0, 0.0), (1.0, 0.0), (1.0, 1.0), (0.0, 1.0)];
+/// assert!(is_convex_polygon(&square));
+///
+/// let arrowhead = [(0.0, 0.0), (2.0, 1.0), (0.0, 2.0), (0.5, 1.0)];
+/// assert!(!is_convex_polygon(&arrowhead));
+/// ```
 pub fn is_convex_polygon(points: &[Point]) -> bool {
     let n = points.len();
     if n < 3 {
