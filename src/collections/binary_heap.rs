@@ -99,3 +99,81 @@ impl<T> Default for BinaryHeap<T> {
         Self::new()
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn empty_heap() {
+        let mut heap: BinaryHeap<i32> = BinaryHeap::default();
+        assert!(heap.is_empty());
+        assert_eq!(heap.len(), 0);
+        assert_eq!(heap.peek(), None);
+        assert_eq!(heap.pop(), None);
+        assert!(heap.into_sorted_vec().is_empty());
+    }
+
+    #[test]
+    fn pops_in_descending_order() {
+        let mut heap = BinaryHeap::new();
+        for value in [5, 1, 8, 3, 9, 2] {
+            heap.push(value);
+        }
+        let mut popped = Vec::new();
+        while let Some(value) = heap.pop() {
+            popped.push(value);
+        }
+        assert_eq!(popped, [9, 8, 5, 3, 2, 1]);
+    }
+
+    #[test]
+    fn peek_shows_max_without_removing() {
+        let mut heap = BinaryHeap::new();
+        heap.push(4);
+        heap.push(7);
+        assert_eq!(heap.peek(), Some(&7));
+        assert_eq!(heap.len(), 2);
+    }
+
+    #[test]
+    fn duplicates_are_kept() {
+        let mut heap = BinaryHeap::new();
+        for value in [2, 2, 2, 1] {
+            heap.push(value);
+        }
+        assert_eq!(heap.into_sorted_vec(), [1, 2, 2, 2]);
+    }
+
+    #[test]
+    fn into_sorted_vec_is_ascending() {
+        let mut heap = BinaryHeap::new();
+        for value in ["pear", "apple", "fig"] {
+            heap.push(value);
+        }
+        assert_eq!(heap.into_sorted_vec(), ["apple", "fig", "pear"]);
+    }
+
+    #[test]
+    fn matches_a_vector_model_under_random_operations() {
+        let mut state: u64 = 7;
+        let mut heap = BinaryHeap::new();
+        let mut model: Vec<u32> = Vec::new();
+        for _ in 0..1000 {
+            state = state
+                .wrapping_mul(6364136223846793005)
+                .wrapping_add(1442695040888963407);
+            if (state >> 60) % 3 == 0 && !model.is_empty() {
+                let max_index = (0..model.len()).max_by_key(|&i| model[i]).unwrap_or(0);
+                let expected = model.swap_remove(max_index);
+                assert_eq!(heap.pop(), Some(expected));
+            } else {
+                let value = (state >> 32) as u32;
+                model.push(value);
+                heap.push(value);
+            }
+            assert_eq!(heap.len(), model.len());
+            assert_eq!(heap.peek(), model.iter().max());
+        }
+    }
+}
