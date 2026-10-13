@@ -29,3 +29,49 @@ pub fn circumcircle(a: (f64, f64), b: (f64, f64), c: (f64, f64)) -> Option<Circl
         radius: ux.hypot(uy),
     })
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn assert_close(a: f64, b: f64) {
+        assert!((a - b).abs() < 1e-9, "{a} != {b}");
+    }
+
+    #[test]
+    fn right_triangle_center_is_hypotenuse_midpoint() {
+        let c = circumcircle((0.0, 0.0), (4.0, 0.0), (0.0, 3.0)).expect("triangle");
+        assert_close(c.center.0, 2.0);
+        assert_close(c.center.1, 1.5);
+        assert_close(c.radius, 2.5);
+    }
+
+    #[test]
+    fn equilateral_triangle_radius() {
+        let s = 3.0_f64.sqrt();
+        let c = circumcircle((0.0, 0.0), (2.0, 0.0), (1.0, s)).expect("triangle");
+        assert_close(c.center.0, 1.0);
+        assert_close(c.center.1, s / 3.0);
+        assert_close(c.radius, 2.0 / 3.0_f64.sqrt());
+    }
+
+    #[test]
+    fn collinear_points_give_none() {
+        assert!(circumcircle((0.0, 0.0), (1.0, 1.0), (2.0, 2.0)).is_none());
+    }
+
+    #[test]
+    fn all_three_vertices_are_equidistant_from_center() {
+        let pts = [(1.3, -0.7), (4.1, 2.2), (-2.5, 3.9)];
+        let c = circumcircle(pts[0], pts[1], pts[2]).expect("triangle");
+        for p in pts {
+            let d = (p.0 - c.center.0).hypot(p.1 - c.center.1);
+            assert_close(d, c.radius);
+        }
+    }
+
+    #[test]
+    fn identical_points_give_none() {
+        assert!(circumcircle((1.0, 1.0), (1.0, 1.0), (1.0, 1.0)).is_none());
+    }
+}
