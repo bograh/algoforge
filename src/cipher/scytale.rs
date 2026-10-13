@@ -1,9 +1,28 @@
 //! Scytale transposition cipher.
+//!
+//! The scytale is a Spartan rod: the strip of leather is wrapped around it and
+//! the message is written along the rod, so the text reads as scrambled rows
+//! when unwrapped. This is a columnar transposition. The plaintext is written
+//! into rows of `columns` characters (the rod's circumference). The ciphertext
+//! reads those columns top to bottom, left to right. Decryption reverses the
+//! reading order. The cipher only moves characters around, so it offers no
+//! secrecy against anyone who can try different column counts.
+//!
+//! - Time: O(n) for a text of n characters
+//! - Space: O(n) for the character buffer and output
 
 /// Encrypts `text` by writing it in rows of `columns` characters and reading the
 /// result column by column.
 ///
 /// The last row is padded with spaces. Returns `None` if `columns` is zero.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::cipher::scytale::encrypt;
+///
+/// assert_eq!(encrypt("HELLOWORLD", 5).as_deref(), Some("HWEOLRLLOD"));
+/// ```
 pub fn encrypt(text: &str, columns: usize) -> Option<String> {
     if columns == 0 {
         return None;
@@ -23,6 +42,15 @@ pub fn encrypt(text: &str, columns: usize) -> Option<String> {
 /// Reverses [`encrypt`], returning the plaintext including any trailing padding.
 ///
 /// Returns `None` if `columns` is zero or `text` does not fill whole columns.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::cipher::scytale::{decrypt, encrypt};
+///
+/// let cipher = encrypt("HELLO", 3).unwrap();
+/// assert_eq!(decrypt(&cipher, 3).as_deref(), Some("HELLO "));
+/// ```
 pub fn decrypt(text: &str, columns: usize) -> Option<String> {
     if columns == 0 {
         return None;
