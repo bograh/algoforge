@@ -72,6 +72,7 @@
 
 ## numeric
 
+- [`central_tendency`](../src/numeric/central_tendency.rs): Mean, median and mode of a slice; O(n) mean and median, O(n log n) mode.
 - [`gaussian_elimination`](../src/numeric/gaussian_elimination.rs): Solves dense linear systems by forward elimination with partial pivoting and back substitution; O(n^3) time, O(n^2) space.
 - [`lu_decomposition`](../src/numeric/lu_decomposition.rs): Factorises a square matrix as P*A = L*U with partial pivoting; O(n^3) once, then O(n^2) per solve.
 - [`matrix`](../src/numeric/matrix.rs): Dense row-major matrix type with shape-checked multiplication, transpose and fast exponentiation; O(m k n) per product, O(log e) products for a power.
