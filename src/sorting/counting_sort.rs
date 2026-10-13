@@ -1,9 +1,33 @@
 //! Counting sort.
+//!
+//! A non-comparison sort for keys drawn from a bounded integer range. It counts how
+//! many times each key occurs, turns the counts into starting offsets, and then
+//! places every element directly at its final position. Since no comparisons are
+//! made, it can beat the O(n log n) bound when the key range is small.
+//!
+//! [`counting_sort`] sorts plain `u32` values and indexes its buckets from the
+//! minimum value, so the cost depends on the spread of the data rather than its
+//! magnitude. [`counting_sort_by_key`] works on any element type with an integer
+//! key in `0..=max_key`, and keeps equal keys in their original order.
+//!
+//! - Time: O(n + k), where k is the number of buckets (`max - min + 1` or `max_key + 1`)
+//! - Space: O(n + k)
+//! - Stable: [`counting_sort_by_key`] is stable; [`counting_sort`] is indistinguishable for plain values
 
 /// Sorts a slice of `u32` values by counting occurrences of each value.
 ///
 /// Counts are indexed from the minimum value rather than from zero, so a slice
 /// of large but tightly clustered values needs only `max - min + 1` buckets.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::sorting::counting_sort::counting_sort;
+///
+/// let mut v = vec![3, 1, 2, 1];
+/// counting_sort(&mut v);
+/// assert_eq!(v, [1, 1, 2, 3]);
+/// ```
 pub fn counting_sort(data: &mut [u32]) {
     let (Some(&min), Some(&max)) = (data.iter().min(), data.iter().max()) else {
         return;
@@ -23,6 +47,19 @@ pub fn counting_sort(data: &mut [u32]) {
 }
 
 /// Stably sorts `data` by a key in `0..=max_key`, returning `None` if a key is out of range.
+///
+/// On `None`, `data` is left unchanged. The function also returns `None` when
+/// `max_key` is `usize::MAX`, because the bucket count would overflow.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::sorting::counting_sort::counting_sort_by_key;
+///
+/// let mut v = vec![("pear", 2), ("fig", 0), ("plum", 2)];
+/// assert_eq!(counting_sort_by_key(&mut v, 2, |p| p.1), Some(()));
+/// assert_eq!(v, [("fig", 0), ("pear", 2), ("plum", 2)]);
+/// ```
 pub fn counting_sort_by_key<T: Clone, F>(data: &mut [T], max_key: usize, mut key: F) -> Option<()>
 where
     F: FnMut(&T) -> usize,
