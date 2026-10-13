@@ -1,6 +1,25 @@
-//! Stack.
+//! A last-in, first-out stack.
+//!
+//! Values are kept in a `Vec` with the top at the end, so every operation is a
+//! constant-time operation on the end of the vector. The stack grows and shrinks
+//! with the `Vec`, and iteration walks from the top down.
+//!
+//! - Push, pop, peek and len: O(1) amortised for push, O(1) otherwise
+//! - Space: O(n)
 
 /// A last-in, first-out stack.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::collections::stack::Stack;
+///
+/// let mut stack = Stack::new();
+/// stack.push('a');
+/// stack.push('b');
+/// assert_eq!(stack.pop(), Some('b'));
+/// assert_eq!(stack.peek(), Some(&'a'));
+/// ```
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Stack<T> {
     items: Vec<T>,
@@ -18,6 +37,17 @@ impl<T> Stack<T> {
     }
 
     /// Removes and returns the top value, or `None` if the stack is empty.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use algoforge::collections::stack::Stack;
+    ///
+    /// let mut stack: Stack<i32> = Stack::new();
+    /// assert_eq!(stack.pop(), None);
+    /// stack.push(7);
+    /// assert_eq!(stack.pop(), Some(7));
+    /// ```
     pub fn pop(&mut self) -> Option<T> {
         self.items.pop()
     }
