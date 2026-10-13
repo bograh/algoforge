@@ -2,6 +2,7 @@
 
 pub mod binary_search;
 pub mod binary_search_on_answer;
+pub mod count_occurrences;
 pub mod exponential_search;
 pub mod fibonacci_search;
 pub mod find_peak_element;
