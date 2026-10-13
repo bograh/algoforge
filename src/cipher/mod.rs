@@ -23,5 +23,6 @@ pub mod playfair;
 pub mod polybius;
 pub mod rail_fence;
 pub mod rot13;
+pub mod scytale;
 pub mod vigenere;
 pub mod xor_cipher;
