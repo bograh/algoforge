@@ -98,6 +98,17 @@ impl<K: Ord, V> SkipList<K, V> {
         self.nodes[idx].value.as_ref()
     }
 
+    /// Returns a mutable reference to the value stored under `key`.
+    pub fn get_mut(&mut self, key: &K) -> Option<&mut V> {
+        let idx = self.find(key)?;
+        self.nodes[idx].value.as_mut()
+    }
+
+    /// Returns `true` if `key` is present.
+    pub fn contains_key(&self, key: &K) -> bool {
+        self.find(key).is_some()
+    }
+
     /// Removes `key`, returning its value if it was present.
     pub fn remove(&mut self, key: &K) -> Option<V> {
         let update = self.predecessors(key);
@@ -186,6 +197,17 @@ impl<K: Ord, V> SkipList<K, V> {
 impl<K: Ord, V> Default for SkipList<K, V> {
     fn default() -> Self {
         Self::new()
+    }
+}
+
+impl<K: Ord, V> FromIterator<(K, V)> for SkipList<K, V> {
+    /// Builds a list from pairs. A later pair with the same key replaces the earlier value.
+    fn from_iter<I: IntoIterator<Item = (K, V)>>(iter: I) -> Self {
+        let mut list = Self::new();
+        for (key, value) in iter {
+            list.insert(key, value);
+        }
+        list
     }
 }
 
@@ -290,5 +312,31 @@ mod tests {
         let pairs: Vec<(u64, u64)> = list.iter().map(|(k, v)| (*k, *v)).collect();
         let expected: Vec<(u64, u64)> = model.into_iter().collect();
         assert_eq!(pairs, expected);
+    }
+
+    #[test]
+    fn get_mut_edits_the_value_in_place() {
+        let mut list: SkipList<&str, Vec<i32>> = SkipList::new();
+        list.insert("xs", vec![1]);
+        if let Some(values) = list.get_mut(&"xs") {
+            values.push(2);
+        }
+        assert_eq!(list.get(&"xs"), Some(&vec![1, 2]));
+        assert!(list.get_mut(&"missing").is_none());
+    }
+
+    #[test]
+    fn contains_key_reports_membership() {
+        let list: SkipList<i32, char> = [(4, 'd'), (8, 'h')].into_iter().collect();
+        assert!(list.contains_key(&4));
+        assert!(!list.contains_key(&5));
+        assert_eq!(list.len(), 2);
+    }
+
+    #[test]
+    fn collect_keeps_the_last_value_for_duplicate_keys() {
+        let list: SkipList<&str, i32> = [("k", 1), ("j", 2), ("k", 3)].into_iter().collect();
+        assert_eq!(list.len(), 2);
+        assert_eq!(list.get(&"k"), Some(&3));
     }
 }
