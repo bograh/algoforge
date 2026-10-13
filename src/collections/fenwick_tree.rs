@@ -8,6 +8,24 @@ pub struct FenwickTree {
 }
 
 impl FenwickTree {
+    /// Builds a tree whose values are `values`, in O(n) time.
+    pub fn from_slice(values: &[i64]) -> Self {
+        let n = values.len();
+        let mut tree: Vec<i64> = vec![0; n + 1];
+        tree[1..].copy_from_slice(values);
+        // Pushing each finished slot into its parent gives every slot its full sum.
+        let mut i = 1;
+        while i <= n {
+            let parent = i + lowbit(i);
+            if parent <= n {
+                let value = tree[i];
+                tree[parent] += value;
+            }
+            i += 1;
+        }
+        Self { tree }
+    }
+
     /// Creates a tree of `n` zeros.
     pub fn with_len(n: usize) -> Self {
         Self {
@@ -152,5 +170,26 @@ mod tests {
             let expected: i64 = naive[start..end].iter().sum();
             assert_eq!(tree.range_sum(start, end), Some(expected));
         }
+    }
+
+    #[test]
+    fn from_slice_matches_incremental_adds() {
+        let values: Vec<i64> = (0..37).map(|i| (i * 7 % 13) - 6).collect();
+        let built = FenwickTree::from_slice(&values);
+        let mut added = FenwickTree::with_len(values.len());
+        for (i, &value) in values.iter().enumerate() {
+            assert!(added.add(i, value));
+        }
+        assert_eq!(built.len(), values.len());
+        for end in 0..=values.len() {
+            assert_eq!(built.prefix_sum(end), added.prefix_sum(end));
+        }
+    }
+
+    #[test]
+    fn from_empty_slice_is_empty() {
+        let tree = FenwickTree::from_slice(&[]);
+        assert!(tree.is_empty());
+        assert_eq!(tree.prefix_sum(0), Some(0));
     }
 }
