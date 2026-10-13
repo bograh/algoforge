@@ -79,3 +79,75 @@ pub fn hungarian(cost: &[Vec<i64>]) -> Option<(i64, Vec<usize>)> {
         .sum();
     Some((total, assignment))
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Exhaustive minimum over all injective row-to-column maps (for square matrices).
+    fn brute(cost: &[Vec<i64>]) -> i64 {
+        fn go(cost: &[Vec<i64>], row: usize, used: &mut Vec<bool>) -> i64 {
+            if row == cost.len() {
+                return 0;
+            }
+            let mut best = i64::MAX;
+            for j in 0..cost.len() {
+                if !used[j] {
+                    used[j] = true;
+                    best = best.min(cost[row][j] + go(cost, row + 1, used));
+                    used[j] = false;
+                }
+            }
+            best
+        }
+        go(cost, 0, &mut vec![false; cost.len()])
+    }
+
+    #[test]
+    fn classic_three_by_three() {
+        let cost = vec![vec![4, 1, 3], vec![2, 0, 5], vec![3, 2, 2]];
+        let (total, assign) = hungarian(&cost).expect("valid matrix");
+        assert_eq!(total, 5);
+        assert_eq!(assign.len(), 3);
+        let mut cols = assign.clone();
+        cols.sort();
+        assert_eq!(cols, [0, 1, 2]);
+    }
+
+    #[test]
+    fn matches_brute_force_on_pseudo_random_square_matrices() {
+        let mut seed: u64 = 7;
+        for _ in 0..100 {
+            let n = 1 + (seed as usize % 5);
+            let cost: Vec<Vec<i64>> = (0..n)
+                .map(|_| {
+                    (0..n)
+                        .map(|_| {
+                            seed = seed.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1);
+                            ((seed >> 33) % 50) as i64 - 10
+                        })
+                        .collect()
+                })
+                .collect();
+            let (total, assign) = hungarian(&cost).expect("valid matrix");
+            assert_eq!(total, brute(&cost), "cost = {cost:?}");
+            let recomputed: i64 = assign.iter().enumerate().map(|(i, &j)| cost[i][j]).sum();
+            assert_eq!(recomputed, total);
+        }
+    }
+
+    #[test]
+    fn rectangular_matrix_with_fewer_rows() {
+        let cost = vec![vec![1, 2, 3], vec![1, 0, 9]];
+        let (total, assign) = hungarian(&cost).expect("valid matrix");
+        assert_eq!(total, 1);
+        assert_eq!(assign, [0, 1]);
+    }
+
+    #[test]
+    fn invalid_shapes_return_none() {
+        assert_eq!(hungarian(&[vec![1], vec![2], vec![3]]), None);
+        assert_eq!(hungarian(&[vec![1, 2], vec![3]]), None);
+        assert_eq!(hungarian(&[]), Some((0, vec![])));
+    }
+}
