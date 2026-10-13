@@ -27,6 +27,7 @@ pub mod kosaraju_scc;
 pub mod kruskal_mst;
 pub mod lca_binary_lifting;
 pub mod prim_mst;
+pub mod spfa;
 pub mod tarjan_scc;
 pub mod topological_sort_dfs;
 pub mod topological_sort_kahn;
