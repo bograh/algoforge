@@ -13,6 +13,7 @@ pub mod lu_decomposition;
 pub mod matrix;
 pub mod matrix_inverse;
 pub mod monte_carlo_pi;
+pub mod moving_average;
 pub mod newton_raphson;
 pub mod runge_kutta;
 pub mod secant;
