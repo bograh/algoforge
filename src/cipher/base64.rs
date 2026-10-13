@@ -22,9 +22,10 @@ pub fn encode(data: &[u8]) -> String {
     out
 }
 
-/// Decodes standard padded Base64. Returns `None` for invalid input.
+/// Decodes standard padded Base64, ignoring ASCII whitespace such as line breaks.
+/// Returns `None` for invalid input.
 pub fn decode(text: &str) -> Option<Vec<u8>> {
-    let bytes = text.as_bytes();
+    let bytes: Vec<u8> = text.bytes().filter(|b| !b.is_ascii_whitespace()).collect();
     if bytes.len() % 4 != 0 {
         return None;
     }
@@ -110,5 +111,11 @@ mod tests {
         assert_eq!(decode("Z==="), None);
         assert_eq!(decode("ab=c"), None);
         assert_eq!(decode("Zg==Zg=="), None);
+    }
+
+    #[test]
+    fn decode_skips_line_breaks_and_spaces() {
+        assert_eq!(decode("Zm9v\r\nYmFy\n").as_deref(), Some(&b"foobar"[..]));
+        assert_eq!(decode("Zg==\n").as_deref(), Some(&b"f"[..]));
     }
 }
