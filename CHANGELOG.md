@@ -106,3 +106,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `bits::bit_set`: Bit set
 - `geometry::jarvis_march`: Jarvis march convex hull
 - `cipher::playfair`: Playfair cipher
+- `math::pollard_rho`: Pollard's rho factorisation
