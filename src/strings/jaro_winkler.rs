@@ -57,3 +57,53 @@ pub fn jaro_winkler_similarity(a: &str, b: &str) -> f64 {
         .count();
     j + prefix as f64 * 0.1 * (1.0 - j)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const EPS: f64 = 1e-3;
+
+    #[test]
+    fn martha_marhta_reference_value() {
+        let s = jaro_winkler_similarity("MARTHA", "MARHTA");
+        assert!((s - 0.961).abs() < EPS);
+        assert!((jaro_similarity("MARTHA", "MARHTA") - 0.944).abs() < EPS);
+    }
+
+    #[test]
+    fn dwayne_duane_reference_value() {
+        let s = jaro_winkler_similarity("DWAYNE", "DUANE");
+        assert!((s - 0.840).abs() < EPS);
+    }
+
+    #[test]
+    fn dixon_dicksonx_reference_value() {
+        let s = jaro_winkler_similarity("DIXON", "DICKSONX");
+        assert!((s - 0.813).abs() < EPS);
+    }
+
+    #[test]
+    fn identical_strings_have_similarity_one() {
+        assert!((jaro_winkler_similarity("crate", "crate") - 1.0).abs() < 1e-12);
+    }
+
+    #[test]
+    fn disjoint_strings_have_similarity_zero() {
+        assert!(jaro_similarity("abc", "xyz").abs() < 1e-12);
+    }
+
+    #[test]
+    fn empty_strings() {
+        assert!((jaro_similarity("", "") - 1.0).abs() < 1e-12);
+        assert!(jaro_similarity("", "abc").abs() < 1e-12);
+        assert!(jaro_similarity("abc", "").abs() < 1e-12);
+    }
+
+    #[test]
+    fn similarity_is_symmetric() {
+        let ab = jaro_winkler_similarity("DWAYNE", "DUANE");
+        let ba = jaro_winkler_similarity("DUANE", "DWAYNE");
+        assert!((ab - ba).abs() < 1e-12);
+    }
+}
