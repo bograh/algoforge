@@ -109,3 +109,100 @@ fn strongly_connected(graph: &[Vec<usize>], reverse: &[Vec<usize>]) -> Vec<usize
     }
     comp
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Brute force over all assignments, used as the reference.
+    fn brute_force_satisfiable(num_vars: usize, clauses: &[(i64, i64)]) -> bool {
+        (0u32..(1 << num_vars)).any(|mask| {
+            let value = |lit: i64| {
+                let v = (mask >> (lit.unsigned_abs() - 1)) & 1 == 1;
+                if lit > 0 {
+                    v
+                } else {
+                    !v
+                }
+            };
+            clauses.iter().all(|&(a, b)| value(a) || value(b))
+        })
+    }
+
+    fn satisfies(clauses: &[(i64, i64)], assignment: &[bool]) -> bool {
+        let value = |lit: i64| {
+            let v = assignment[lit.unsigned_abs() as usize - 1];
+            if lit > 0 {
+                v
+            } else {
+                !v
+            }
+        };
+        clauses.iter().all(|&(a, b)| value(a) || value(b))
+    }
+
+    #[test]
+    fn finds_forced_assignment() {
+        // (x1 or x2) and (not x1 or x2) force x2; (not x2 or x3) forces x3.
+        let clauses = [(1, 2), (-1, 2), (-2, 3)];
+        let a = two_sat(3, &clauses).unwrap().unwrap();
+        assert!(a[1] && a[2]);
+        assert!(satisfies(&clauses, &a));
+    }
+
+    #[test]
+    fn detects_unsatisfiable_pair() {
+        assert_eq!(two_sat(1, &[(1, 1), (-1, -1)]), Ok(None));
+    }
+
+    #[test]
+    fn empty_formula_is_satisfiable() {
+        let a = two_sat(3, &[]).unwrap().unwrap();
+        assert_eq!(a.len(), 3);
+    }
+
+    #[test]
+    fn rejects_invalid_literals() {
+        assert_eq!(two_sat(2, &[(0, 1)]), Err(TwoSatError::InvalidLiteral(0)));
+        assert_eq!(two_sat(2, &[(1, 3)]), Err(TwoSatError::InvalidLiteral(3)));
+        assert_eq!(two_sat(2, &[(-3, 1)]), Err(TwoSatError::InvalidLiteral(-3)));
+    }
+
+    #[test]
+    fn matches_brute_force_on_pseudo_random_formulas() {
+        // Fixed-seed LCG keeps the formulas deterministic.
+        let mut state: u64 = 0x1234_5678_9abc_def1;
+        let mut next = move |bound: u64| {
+            state = state
+                .wrapping_mul(6_364_136_223_846_793_005)
+                .wrapping_add(1_442_695_040_888_963_407);
+            (state >> 33) % bound
+        };
+        for num_vars in 1..=5usize {
+            for _ in 0..40 {
+                let count = next(10) as usize;
+                let clauses: Vec<(i64, i64)> = (0..count)
+                    .map(|_| {
+                        let mut lit = || {
+                            let v = next(num_vars as u64) as i64 + 1;
+                            if next(2) == 0 {
+                                v
+                            } else {
+                                -v
+                            }
+                        };
+                        (lit(), lit())
+                    })
+                    .collect();
+                let expected = brute_force_satisfiable(num_vars, &clauses);
+                match two_sat(num_vars, &clauses).unwrap() {
+                    Some(a) => {
+                        assert!(expected, "solver found a model for an unsat formula");
+                        assert!(satisfies(&clauses, &a));
+                    }
+                    None => assert!(!expected, "solver missed a model"),
+                }
+            }
+        }
+    }
+}
