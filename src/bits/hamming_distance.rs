@@ -11,6 +11,21 @@ pub fn hamming_distance(a: u64, b: u64) -> u32 {
     count
 }
 
+/// Sums the bit differences between two byte slices of equal length.
+///
+/// Returns `None` if the slices differ in length.
+pub fn hamming_distance_bytes(a: &[u8], b: &[u8]) -> Option<usize> {
+    if a.len() != b.len() {
+        return None;
+    }
+    let total = a
+        .iter()
+        .zip(b)
+        .map(|(x, y)| (x ^ y).count_ones() as usize)
+        .sum::<usize>();
+    Some(total)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -38,5 +53,22 @@ mod tests {
         let b = 0b0110_1100;
         assert_eq!(hamming_distance(a, b), hamming_distance(b, a));
         assert_eq!(hamming_distance(a, b), 6);
+    }
+
+    #[test]
+    fn bytes_sum_bit_differences() {
+        let a = [0b1111_0000u8, 0x00, 0xFF];
+        let b = [0b0000_1111u8, 0x01, 0x00];
+        assert_eq!(hamming_distance_bytes(&a, &b), Some(8 + 1 + 8));
+    }
+
+    #[test]
+    fn bytes_reject_length_mismatch() {
+        assert_eq!(hamming_distance_bytes(&[1, 2], &[1]), None);
+    }
+
+    #[test]
+    fn empty_bytes_have_zero_distance() {
+        assert_eq!(hamming_distance_bytes(&[], &[]), Some(0));
     }
 }
