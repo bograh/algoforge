@@ -7,11 +7,16 @@ fn collect<T: Clone>(
     current: &mut Vec<T>,
     out: &mut Vec<Vec<T>>,
 ) {
-    if current.len() == k {
+    let needed = k - current.len();
+    if needed == 0 {
         out.push(current.clone());
         return;
     }
     for (i, item) in items.iter().enumerate().skip(start) {
+        // Too few items remain from here on to fill the slots still needed.
+        if items.len() - i < needed {
+            break;
+        }
         current.push(item.clone());
         collect(items, k, i + 1, current, out);
         current.pop();
@@ -23,6 +28,9 @@ fn collect<T: Clone>(
 /// Results are in lexicographic order of positions. `k == 0` yields one empty
 /// combination, and `k > items.len()` yields none.
 pub fn combinations<T: Clone>(items: &[T], k: usize) -> Vec<Vec<T>> {
+    if k > items.len() {
+        return Vec::new();
+    }
     let mut out = Vec::new();
     let mut current = Vec::with_capacity(k);
     collect(items, k, 0, &mut current, &mut out);
@@ -75,6 +83,15 @@ mod tests {
                 assert_eq!(combinations(&items[..n], k).len(), expected, "C({n},{k})");
             }
         }
+    }
+
+    #[test]
+    fn large_search_is_complete() {
+        let items: Vec<u32> = (0..10).collect();
+        let all = combinations(&items, 5);
+        assert_eq!(all.len(), 252);
+        assert_eq!(all.first(), Some(&vec![0, 1, 2, 3, 4]));
+        assert_eq!(all.last(), Some(&vec![5, 6, 7, 8, 9]));
     }
 
     #[test]
