@@ -1,8 +1,28 @@
 //! Closest pair of points.
+//!
+//! Points are sorted by x and split in half. Each half is solved recursively,
+//! and the best distance `d` found so far limits the strip around the dividing
+//! line that must still be checked. Inside that strip, points are ordered by y,
+//! so each one is compared with only a few neighbours before the scan stops.
+//!
+//! - Time: O(n log n) overall; the initial sort dominates and every level of
+//!   the recursion does linear work
+//! - Space: O(n) for the sorted copy and the strip buffer
 
 /// Finds the two closest points in a set using divide and conquer.
 ///
 /// Returns `None` when fewer than two points are given.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::geometry::closest_pair::closest_pair;
+///
+/// let points = [(0.0, 0.0), (5.0, 5.0), (1.0, 1.0), (9.0, 0.0)];
+/// let (p, q) = closest_pair(&points).unwrap();
+/// let d = (p.0 - q.0).hypot(p.1 - q.1);
+/// assert!((d - 2.0_f64.sqrt()).abs() < 1e-9);
+/// ```
 pub fn closest_pair(points: &[(f64, f64)]) -> Option<((f64, f64), (f64, f64))> {
     if points.len() < 2 {
         return None;
@@ -68,6 +88,16 @@ fn solve(points: &mut [(f64, f64)]) -> (f64, (f64, f64), (f64, f64)) {
 /// Returns the distance between the closest pair of points.
 ///
 /// Returns `None` when fewer than two points are given.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::geometry::closest_pair::closest_pair_distance;
+///
+/// let points = [(0.0, 0.0), (5.0, 5.0), (1.0, 1.0), (9.0, 0.0)];
+/// let d = closest_pair_distance(&points).unwrap();
+/// assert!((d - 2.0_f64.sqrt()).abs() < 1e-9);
+/// ```
 pub fn closest_pair_distance(points: &[(f64, f64)]) -> Option<f64> {
     closest_pair(points).map(|(p, q)| distance(p, q))
 }
