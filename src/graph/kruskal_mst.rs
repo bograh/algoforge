@@ -1,4 +1,12 @@
 //! Minimum spanning tree with Kruskal's algorithm.
+//!
+//! Sorts all edges by weight and adds each one that connects two different
+//! components, tracked with a disjoint-set (union-find) structure. Path halving
+//! and union by size keep the set operations almost constant time. Rejecting
+//! edges within a component prevents cycles, so the result is a tree.
+//!
+//! - Time: O(E log E) for the sort, plus near-linear union-find work
+//! - Space: O(V + E)
 
 /// Total weight and edges `(u, v, weight)` of a spanning tree or forest.
 pub type Mst = (u64, Vec<(usize, usize, u64)>);
@@ -6,6 +14,17 @@ pub type Mst = (u64, Vec<(usize, usize, u64)>);
 /// Returns a minimum spanning tree over `n` vertices from an undirected edge list.
 ///
 /// Returns `None` if the graph is disconnected or an endpoint is out of range.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::graph::kruskal_mst::kruskal_mst;
+///
+/// let edges = [(0, 1, 1), (1, 2, 2), (0, 2, 3)];
+/// let (total, tree) = kruskal_mst(3, &edges).unwrap();
+/// assert_eq!(total, 3);
+/// assert_eq!(tree.len(), 2);
+/// ```
 pub fn kruskal_mst(n: usize, edges: &[(usize, usize, u64)]) -> Option<Mst> {
     let (total, chosen) = kruskal(n, edges)?;
     (chosen.len() + 1 >= n).then_some((total, chosen))
@@ -73,6 +92,17 @@ impl DisjointSet {
 ///
 /// Unlike [`kruskal_mst`], disconnected inputs are accepted. Returns `None`
 /// only for an out-of-range endpoint.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::graph::kruskal_mst::kruskal_forest;
+///
+/// let edges = [(0, 1, 2), (2, 3, 5)];
+/// let (total, forest) = kruskal_forest(4, &edges).unwrap();
+/// assert_eq!(total, 7);
+/// assert_eq!(forest.len(), 2);
+/// ```
 pub fn kruskal_forest(n: usize, edges: &[(usize, usize, u64)]) -> Option<Mst> {
     kruskal(n, edges)
 }
