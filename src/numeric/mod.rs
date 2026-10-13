@@ -5,6 +5,7 @@ pub mod central_tendency;
 pub mod determinant;
 pub mod gaussian_elimination;
 pub mod horner;
+pub mod lagrange_interpolation;
 pub mod linear_regression;
 pub mod lu_decomposition;
 pub mod matrix;
