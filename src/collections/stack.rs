@@ -9,32 +9,32 @@ pub struct Stack<T> {
 impl<T> Stack<T> {
     /// Creates an empty stack.
     pub fn new() -> Self {
-        todo!()
+        Self { items: Vec::new() }
     }
 
     /// Pushes `value` onto the top of the stack.
-    pub fn push(&mut self, _value: T) {
-        todo!()
+    pub fn push(&mut self, value: T) {
+        self.items.push(value);
     }
 
     /// Removes and returns the top value, or `None` if the stack is empty.
     pub fn pop(&mut self) -> Option<T> {
-        todo!()
+        self.items.pop()
     }
 
     /// Returns a reference to the top value without removing it.
     pub fn peek(&self) -> Option<&T> {
-        todo!()
+        self.items.last()
     }
 
     /// Returns the number of values on the stack.
     pub fn len(&self) -> usize {
-        todo!()
+        self.items.len()
     }
 
     /// Returns `true` if the stack holds no values.
     pub fn is_empty(&self) -> bool {
-        todo!()
+        self.items.is_empty()
     }
 }
 
