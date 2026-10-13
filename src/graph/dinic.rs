@@ -1,9 +1,32 @@
 //! Dinic's maximum flow.
-
+//!
+//! Dinic's algorithm repeats two steps until the sink is unreachable. A BFS builds
+//! a level graph from the source over residual edges. A DFS then sends blocking
+//! flow along level-increasing edges, using a per-vertex pointer so each edge is
+//! abandoned once it is useless. Each phase lengthens the shortest augmenting path.
+//!
+//! Capacities are `i64`; reverse edges start with capacity zero and grow as flow
+//! is pushed, which is how augmenting paths can undo earlier decisions.
+//!
+//! - Time: O(V^2 E) in general, O(E sqrt V) for unit-capacity networks
+//! - Space: O(V + E)
 use std::collections::VecDeque;
 
 /// A directed flow network with integer capacities.
 #[derive(Debug, Clone)]
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::graph::dinic::Dinic;
+///
+/// let mut g = Dinic::new(4);
+/// g.add_edge(0, 1, 3);
+/// g.add_edge(0, 2, 2);
+/// g.add_edge(1, 3, 2);
+/// g.add_edge(2, 3, 3);
+/// assert_eq!(g.max_flow(0, 3), 4);
+/// ```
 pub struct Dinic {
     /// Indices into `edges` of the edges leaving each vertex.
     adj: Vec<Vec<usize>>,
@@ -100,6 +123,17 @@ impl Dinic {
 /// Returns, for each vertex, whether it is reachable from `s` in the residual
 /// network. Call after `max_flow`: the edges from reachable to unreachable vertices
 /// then form a minimum cut.
+///
+/// # Examples
+///
+/// ```
+/// use algoforge::graph::dinic::{min_cut_side, Dinic};
+///
+/// let mut g = Dinic::new(2);
+/// g.add_edge(0, 1, 7);
+/// assert_eq!(g.max_flow(0, 1), 7);
+/// assert_eq!(min_cut_side(&g, 0), vec![true, false]);
+/// ```
 pub fn min_cut_side(graph: &Dinic, s: usize) -> Vec<bool> {
     let mut seen = vec![false; graph.adj.len()];
     seen[s] = true;
