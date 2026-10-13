@@ -1,5 +1,6 @@
 //! Dynamic programming problems.
 
+pub mod burst_balloons;
 pub mod climbing_stairs;
 pub mod coin_change_min;
 pub mod coin_change_ways;
