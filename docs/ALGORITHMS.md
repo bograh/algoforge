@@ -22,6 +22,7 @@
 
 ## bits
 
+- [`gray_code`](../src/bits/gray_code.rs): Reflected binary Gray code encode and decode; consecutive codes differ in exactly one bit. O(1) per value for 64-bit words.
 - [`popcount`](../src/bits/popcount.rs): Counts set bits in a u64; Kernighan's loop runs once per set bit, and the SWAR form runs in constant time.
 
 ## graph
