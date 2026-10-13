@@ -78,3 +78,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `cipher::vigenere`: Vigenere cipher
 - `numeric::newton_raphson`: Newton-Raphson method
 - `collections::circular_buffer`: Circular buffer
+- `searching::upper_bound`: Upper bound
