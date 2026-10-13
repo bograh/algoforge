@@ -88,3 +88,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `bits::is_power_of_two`: Is power of two
 - `geometry::point_in_polygon`: Point in polygon
 - `cipher::affine`: Affine cipher
+- `numeric::secant`: Secant method
