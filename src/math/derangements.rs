@@ -50,3 +50,46 @@ fn build(
         used[value] = false;
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn counts_known_values() {
+        assert_eq!(count(0), Some(1));
+        assert_eq!(count(1), Some(0));
+        assert_eq!(count(4), Some(9));
+        assert_eq!(count(5), Some(44));
+        assert_eq!(count(6), Some(265));
+        assert_eq!(count(10), Some(1_334_961));
+    }
+
+    #[test]
+    fn lists_derangements_of_three() {
+        assert_eq!(derangements(3), vec![vec![1, 2, 0], vec![2, 0, 1]]);
+    }
+
+    #[test]
+    fn enumeration_matches_count() {
+        for n in 0..=7 {
+            assert_eq!(derangements(n).len() as u64, count(n).unwrap());
+        }
+    }
+
+    #[test]
+    fn no_element_stays_fixed_and_result_is_a_permutation() {
+        for d in derangements(6) {
+            let mut sorted = d.clone();
+            sorted.sort_unstable();
+            assert_eq!(sorted, (0..6).collect::<Vec<_>>());
+            assert!(d.iter().enumerate().all(|(i, &v)| i != v));
+        }
+    }
+
+    #[test]
+    fn reports_overflow() {
+        assert_eq!(count(20), Some(895_014_631_192_902_121));
+        assert_eq!(count(25), None);
+    }
+}
