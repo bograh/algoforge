@@ -53,6 +53,13 @@ pub fn euler_path(adj: &[Vec<usize>]) -> Option<Vec<usize>> {
     (path.len() == total_edges + 1).then_some(path)
 }
 
+/// Returns an Eulerian circuit (a walk that starts and ends at the same vertex), or
+/// `None` if the graph has no Eulerian circuit.
+pub fn euler_circuit(adj: &[Vec<usize>]) -> Option<Vec<usize>> {
+    let walk = euler_path(adj)?;
+    (walk.first() == walk.last()).then_some(walk)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -107,5 +114,10 @@ mod tests {
     #[test]
     fn graph_without_edges_gives_single_vertex() {
         assert_eq!(euler_path(&[vec![], vec![]]), Some(vec![0]));
+    }
+    #[test]
+    fn circuit_requires_the_walk_to_close() {
+        assert!(euler_circuit(&[vec![1], vec![0]]).is_some());
+        assert_eq!(euler_circuit(&[vec![1], vec![]]), None);
     }
 }
