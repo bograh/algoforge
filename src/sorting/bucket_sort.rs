@@ -2,17 +2,26 @@
 
 use std::cmp::Ordering;
 
-/// Sorts a slice of `f64` values in `[0, 1)` by distributing them into buckets.
+/// Sorts a slice of finite `f64` values by distributing them into buckets.
 ///
-/// Returns `None`, leaving `data` unchanged, if any value is outside `[0, 1)`.
+/// Values are scaled from the observed `[min, max]` range onto the buckets, so
+/// any finite inputs are accepted. Returns `None`, leaving `data` unchanged,
+/// if any value is NaN or infinite.
 pub fn bucket_sort(data: &mut [f64]) -> Option<()> {
-    if data.iter().any(|&x| !(0.0..1.0).contains(&x)) {
+    if data.iter().any(|x| !x.is_finite()) {
         return None;
     }
     let n = data.len();
+    if n < 2 {
+        return Some(());
+    }
+    let min = data.iter().copied().fold(f64::INFINITY, f64::min);
+    let max = data.iter().copied().fold(f64::NEG_INFINITY, f64::max);
+    let span = max - min;
     let mut buckets: Vec<Vec<f64>> = vec![Vec::new(); n];
     for &x in data.iter() {
-        let index = ((x * n as f64) as usize).min(n.saturating_sub(1));
+        let scaled = if span > 0.0 { (x - min) / span } else { 0.0 };
+        let index = ((scaled * n as f64) as usize).min(n - 1);
         buckets[index].push(x);
     }
     let mut i = 0;
@@ -67,16 +76,27 @@ mod tests {
     }
 
     #[test]
-    fn rejects_values_outside_unit_interval() {
-        let mut high = vec![0.1, 1.0];
-        assert_eq!(bucket_sort(&mut high), None);
-        assert_eq!(high, [0.1, 1.0]);
-
-        let mut negative = vec![-0.1, 0.2];
-        assert_eq!(bucket_sort(&mut negative), None);
-
+    fn rejects_non_finite_values() {
         let mut nan = vec![0.3, f64::NAN];
         assert_eq!(bucket_sort(&mut nan), None);
+        assert!(nan[0] == 0.3);
+
+        let mut inf = vec![0.1, f64::INFINITY];
+        assert_eq!(bucket_sort(&mut inf), None);
+    }
+
+    #[test]
+    fn sorts_negative_and_out_of_unit_values() {
+        let mut v = vec![3.5, -2.0, 0.0, 10.25, -0.5];
+        bucket_sort(&mut v).unwrap();
+        assert_eq!(v, [-2.0, -0.5, 0.0, 3.5, 10.25]);
+    }
+
+    #[test]
+    fn constant_input_is_unchanged() {
+        let mut v = vec![4.0; 6];
+        bucket_sort(&mut v).unwrap();
+        assert_eq!(v, [4.0; 6]);
     }
 
     #[test]
